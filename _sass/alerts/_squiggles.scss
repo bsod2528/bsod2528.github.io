@@ -1,0 +1,5 @@
+@mixin squiggle-bg($file) {
+    background-image: url("/assets/images/squiggles/#{$file}");
+    background-repeat: repeat;
+    background-size: 220px 120px;
+}

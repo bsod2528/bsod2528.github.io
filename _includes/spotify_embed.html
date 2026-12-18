@@ -1,0 +1,48 @@
+{% if include.tracks %}
+{% assign sp_items = include.tracks | split: "," %}
+<div class="spotify-embed-list">
+    {% for item in sp_items %}
+        {% assign parts = item | split: "|" %}
+        {% assign sp_id = parts[0] | strip %}
+        {% assign sp_title = parts[1] | default: "Spotify track" | strip %}
+    <div class="music-player spotify-player">
+        <div class="music-player-top spotify-player-top">
+            <span class="spotify-player-num">#0{{ forloop.index }}</span>
+            <div class="music-player-meta">
+                <span class="music-player-title">{{ sp_title }}</span>
+                <span class="music-player-sub">unrequited love &middot; spotify</span>
+            </div>
+            <a href="https://open.spotify.com/track/{{ sp_id }}" target="_blank" rel="noopener" class="spotify-player-ext">open &#x2197;</a>
+            <button type="button" class="music-player-fold-btn spotify-fold-btn" aria-expanded="false" aria-label="Toggle {{ sp_title | escape }} player">[+]</button>
+        </div>
+        <div class="spotify-fold-clip" aria-hidden="true">
+            <div class="spotify-fold-inner">
+                <div class="spotify-embed-frame">
+                    <iframe src="https://open.spotify.com/embed/track/{{ sp_id }}?utm_source=generator&theme=0" title="{{ sp_title | escape }}" width="100%" height="80" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% elsif include.track %}
+<div class="music-player spotify-player">
+    <div class="music-player-top spotify-player-top">
+        <span class="spotify-player-num">&#9834;</span>
+        <div class="music-player-meta">
+            <span class="music-player-title">{{ include.title | default: "Spotify track" }}</span>
+            <span class="music-player-sub">spotify &middot; preview</span>
+        </div>
+        <a href="https://open.spotify.com/track/{{ include.track | strip }}" target="_blank" rel="noopener" class="spotify-player-ext">open &#x2197;</a>
+        <button type="button" class="music-player-fold-btn spotify-fold-btn" aria-expanded="false" aria-label="Toggle Spotify player">[+]</button>
+    </div>
+    <div class="spotify-fold-clip" aria-hidden="true">
+        <div class="spotify-fold-inner">
+            <div class="spotify-embed-frame">
+                <iframe src="https://open.spotify.com/embed/track/{{ include.track | strip }}?utm_source=generator&theme=0" title="{{ include.title | default: 'Spotify track' | escape }}" width="100%" height="80" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+<script src="/assets/js/music_player.js?v={{ site.time | date: '%s' }}"></script>

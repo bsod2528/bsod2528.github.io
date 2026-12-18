@@ -1,0 +1,37 @@
+<div class="contact-card" id="contact-card">
+    <div class="contact-head">
+        <span class="contact-cmd">&gt; send_mail --via worker</span>
+        <span class="contact-note">relayed straight to my inbox</span>
+    </div>
+    <form class="contact-form" id="contact-form" novalidate>
+        <div class="contact-row">
+            <label class="contact-field">
+                <span class="contact-label">name <span class="contact-req">*</span></span>
+                <input type="text" name="name" id="contact-name" required maxlength="100" autocomplete="name" placeholder="your name or handle" />
+            </label>
+            <label class="contact-field">
+                <span class="contact-label">email <span class="contact-req">*</span></span>
+                <input type="email" name="email" id="contact-email" required maxlength="160" autocomplete="email" placeholder="you@example.com" />
+            </label>
+        </div>
+        <label class="contact-field">
+            <span class="contact-label">subject</span>
+            <input type="text" name="subject" id="contact-subject" maxlength="140" placeholder="collab, feedback, chip design, music..." />
+        </label>
+        <label class="contact-field">
+            <span class="contact-label-row">
+                <span class="contact-label">message <span class="contact-req">*</span></span>
+                <span class="contact-counter" id="contact-counter">0 / 3000</span>
+            </span>
+            <textarea name="message" id="contact-message" rows="5" required minlength="5" maxlength="3000" placeholder="write your message here..."></textarea>
+        </label>
+        <div class="contact-hp" aria-hidden="true">
+            <label>website <input type="text" name="website" id="contact-website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <div class="contact-actions">
+            <button type="submit" class="contact-submit" id="contact-submit">send message</button>
+            <div class="contact-status" id="contact-status" role="status" aria-live="polite"></div>
+        </div>
+    </form>
+</div>
+<script src="/assets/js/contact.js?v={{ site.time | date: '%s' }}"></script>

@@ -1,41 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <script src="/assets/js/init_theme.js"></script>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-        <!-- primary meta tags -->
-        <meta name="title" content="bsod's hub">
-        <meta name="theme-color" content="#FFADAD">
-        <meta name="description" content="yes, this is bluescreen's profile &#128511;">
-
-        <!-- open graph / facebook -->
-        <meta property="og:type" content="website">
-        <meta property="og:url" content="https://bsod2528.github.io/">
-        <meta property="og:title" content="bsod's hub">
-        <meta property="og:description" content="yes, this is bluescreen's profile &#128511;">
-        <meta property="og:image" content="https://bsod2528.github.io/media/embed.png">
-
-        <!-- twitter -->
-        <meta property="twitter:card" content="summary_large_image">
-        <meta property="twitter:domain" content="https://bsod2528.github.io">
-        <meta property="twitter:url" content="https://bsod2528.github.io/">
-        <meta property="twitter:title" content="bsod's hub">
-        <meta property="twitter:description" content="yes, this is bluescreen's profile &#128511;">
-        <meta property="twitter:image" content="https://bsod2528.github.io/media/embed.png">
-
-        <link rel="icon" type="image/gif" href="/assets/images/bsod.gif">
-        <link rel="stylesheet" type="text/css" href="/assets/css/styles.css">
-
-        <title>{{ page.title }}</title>
-    </head>
+<html lang="en" data-page-music="{{ page.music | default: '' }}" data-page-url="{{ page.url }}">
+    {% include head.html %}
     <body>
+        <div class="post-progress" id="post-progress" aria-hidden="true"></div>
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
         <div class="container">
-            <div class="sparkles">
-                <img class="sparkles" src="/assets/images/sparkles.png">
-            </div>
+            {% include sparkles.html %}
             <div class="child-container">
                 <div class="sidenav">
                     {% if page.sidenav %}
@@ -43,40 +13,89 @@
                     {% endif %}
                 </div>
                 <div class="content">
-                    <nav>
-                        {% for item in site.data.navigation %}
-                        <a href="{{item.link}}" {% if page.url == item.link %}class="current"{% endif %}>
-                            {{ item.name }}
-                        </a>
-                        {% endfor %}
-                    </nav>
-                    {% if page.anchor %}
-                        {% include anchor_headings.html html=content anchorBody="&#x1F517;" anchorClass="anchor" %}
-                    {% else %}
-                        <h1>{{ page.title }}</h1>
-                        <div class="post-media-wrapper">
-                            <img class="post-media" src="{{ page.media }}">
+                    {% include site_nav.html %}
+
+                    {% assign words = content | number_of_words %}
+                    {% assign reading_time = words | divided_by: 200 %}
+                    <div class="post-notebook-wrap">
+                        <div class="post-spiral" aria-hidden="true"></div>
+                        <div class="post-sheet-drop">
+                            <div class="post-notebook" id="post-notebook" data-post-slug="{{ page.url }}">
+                                <header class="post-header">
+                                    <div class="post-header-top">
+                                        <div class="post-header-meta">
+                                            {% if page.blog_no %}<span class="post-no">#{{ page.blog_no }}</span>{% endif %}
+                                            <span class="post-date">{{ page.date | date_to_string }}</span>
+                                            <span class="post-meta-sep" aria-hidden="true">·</span>
+                                            <span class="post-read-stat">
+                                                {% if reading_time == 1 %}1 min{% elsif reading_time < 1 %}&lt; 1 min{% else %}{{ reading_time }} mins{% endif %} read ({{ words }} words)
+                                            </span>
+                                            <span class="post-meta-sep post-eng-head-sep" aria-hidden="true" hidden>·</span>
+                                            <span class="post-live-stat" id="post-head-live" title="Active readers right now" hidden><span class="post-live-dot" aria-hidden="true"></span><span id="post-live-count">1</span> reading</span>
+                                            <span class="post-meta-sep post-eng-head-sep" aria-hidden="true" hidden>·</span>
+                                            <span class="post-views-stat" id="post-head-reads" hidden><span id="post-reads-count">—</span> reads</span>
+                                        </div>
+                                        <button type="button" class="post-copy-link" id="post-copy-link" title="Copy link to this post">[copy link]</button>
+                                    </div>
+
+                                    <h1 class="post-title">{{ page.title }}</h1>
+
+                                    {% if page.media %}
+                                    <div class="post-media-wrapper">
+                                        <img class="post-media" src="{{ page.media }}" alt="{{ page.title }}">
+                                    </div>
+                                    {% endif %}
+
+                                    {% if page.tags.size > 0 %}
+                                    <div class="post-tags-bar">
+                                        <span class="post-tags-label">{% if page.tags.size > 1 %}tags:{% else %}tag:{% endif %}</span>
+                                        <div class="post-tags-list">
+                                            {% for tag in page.tags %}
+                                            <a class="post-tag-link" href="/pages/tags.html#{{ tag }}">{{ tag }}</a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </header>
+                            </div>
                         </div>
-                        <br>
-                        <span class="b-details">Written On: {{ page.date | date_to_string }}</span> -
-                        {% if page.tags.size > 1 %}
-                            {% for tag in page.tags %}
-                                <a href="/pages/tags.html#{{tag}}"><span class="b-tag">{{ tag }}</span></a>
-                                {% unless forloop.last %} | {% endunless %}
-                            {% endfor %}
-                        {% else %}
-                            <a href="/pages/tags.html#{{page.tags}}"><span class="b-tag">{{ page.tags | join: " | " }}</span></a>
-                        {% endif %}
-                        <br><br>
-                        <span class="b-number">Blog No.: {{ page.blog_no }}</span>
-                        {{ content }}
-                    {% endif %}
-                    <hr>
-                    <script src="https://keepandroidopen.org/banner.js?animation=on&hidebutton=on"></script>
-                    <div class="footer">
-                        With <span class="heart">&#128156;</span> -- bsod2528 && <a href="/pages/stats.html">Site Stats</a> && <a href="https://bsod2528.github.io/feed.xml">RSS Feed</a> && <a href="/pages/dump.html">Dump</a>
-                        <br>
                     </div>
+
+                    <div class="post-body-wrap">
+                        <div class="post-sheet-drop post-sheet-drop--bottom">
+                            <div class="post-body-tear" id="post-body-tear" aria-hidden="true"></div>
+                            <div class="post-body-sheet" id="post-body-sheet">
+                                <article class="post-body" id="post-body">
+                                    {% if page.anchor %}
+                                        {% include anchor_headings.html html=content anchorBody="&#x1F517;" anchorClass="anchor" %}
+                                    {% else %}
+                                        {{ content }}
+                                    {% endif %}
+                                </article>
+                                <div class="post-eng-bar" id="post-eng-bar" data-post-slug="{{ page.url }}">
+                                    <div class="post-eng-metrics">
+                                        <span class="post-eng-live" title="Active readers right now"><span class="post-live-dot" aria-hidden="true"></span><strong id="post-eng-live-count">—</strong> reading now</span>
+                                        <span class="post-meta-sep" aria-hidden="true">·</span>
+                                        <span class="post-eng-reads"><strong id="post-eng-reads-count">—</strong> total reads</span>
+                                    </div>
+                                    <button type="button" class="post-like-btn" id="post-like-btn" aria-pressed="false" title="Like this post">
+                                        <span class="post-like-heart" aria-hidden="true">&#9829;</span>
+                                        <span class="post-like-text" id="post-like-text">like</span>
+                                        <span class="post-like-count" id="post-like-count">—</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if page.previous or page.next %}
+                    {% capture post_mid_links %}<div class="post-backlinks"><a href="/pages/blog.html">latest blogs</a><span class="post-meta-sep" aria-hidden="true">&amp;&amp;</span><a href="/pages/archive.html">archives</a><span class="post-meta-sep" aria-hidden="true">&amp;&amp;</span><a href="/pages/tags.html">all tags</a></div>{% endcapture %}
+                    <div class="post-nav-wrap">
+                        {% include paginate.html back=page.previous.url _back=page.previous.title mid=post_mid_links next=page.next.url _next=page.next.title %}
+                    </div>
+                    {% endif %}
+
+                    {% include footer.html %}
                 </div>
                 <div class="toc">
                     {% if page.toc %}
@@ -85,12 +104,6 @@
                 </div>
             </div>
         </div>
-        <button class="scroll-top" id="scroll-top" title="Scroll to top">⬆️</button>
-        <button class="theme-toggle" id="theme-toggle" title="Toggle light/dark mode">◑</button>
-        <script src="/assets/js/theme.js"></script>
-        <script src="/assets/js/prism.js"></script>
-        <script src="/assets/js/go_up.js"></script>
-        <script src="/assets/js/scroll.js"></script>
-        <script src="/assets/js/responsive.js"></script>
+        {% include layout_scripts.html post=true %}
     </body>
 </html>

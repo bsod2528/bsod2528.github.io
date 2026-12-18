@@ -1,95 +1,236 @@
 .command {
-    padding: 25px;
-    background-color: rgb(151, 150, 253);
+    margin: 10px 0 22px;
+    padding: 14px 16px;
+    font-size: 0.94em;
+    background-color: color-mix(in srgb, var(--card-bg) 48%, transparent);
+    border: 1px solid var(--card-border);
+    border-left: 3px solid var(--link);
+    box-sizing: border-box;
+    transition:
+        background-color 0.25s ease,
+        border-color 0.2s ease;
 
-    .c-sub {
-        width: 90%;
-        margin: 0 auto;
-    }
-
-    .c-line {
-        color: rgb(0, 0, 0);
-        width: 100%;
+    &:hover {
+        border-color: var(--link);
     }
 
     .c-signature {
-        outline-style: solid;
-        outline-color: rgb(255, 255, 255);
-        color: white;
-        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 12px;
+        background-color: var(--box-bg);
+        border: 1px solid var(--card-border);
         box-sizing: border-box;
+        font-size: 1em;
+    }
 
-        background-color: rgb(58, 58, 58);
+    .c-sig-text {
+        min-width: 0;
+        word-break: break-word;
+        line-height: 1.45;
+    }
 
-        .c-req-arg {
-            color: rgb(251, 255, 0);
+    .c-prompt-dot {
+        color: var(--hr);
+        font-weight: 700;
+        margin-right: 4px;
+        user-select: none;
+    }
 
-            &::before {
-                content: "\003C";
-            }
+    .c-base {
+        color: var(--heading);
+        font-weight: 800;
+    }
 
-            &::after {
-                content: "\003E";
-            }
-        }
-
-        .c-op-arg {
-            color: rgb(0, 255, 0);
-
-            &::before {
-                content: "\005B";
-            }
-
-            &::after {
-                content: "\005D";
-            }
-        }
+    .c-req-arg {
+        color: var(--nav-link);
+        font-weight: 700;
 
         &::before {
-            content: "Syntax: ";
-            font-weight: bolder;
+            content: "\003C";
+        }
+
+        &::after {
+            content: "\003E";
+        }
+    }
+
+    .c-op-arg {
+        color: var(--toc-link);
+        font-weight: 700;
+
+        &::before {
+            content: "\005B";
+        }
+
+        &::after {
+            content: "\005D";
+        }
+    }
+
+    .c-copy-btn {
+        font-family: "Noto Sans Mono", monospace;
+        font-size: 0.85em;
+        font-weight: 700;
+        padding: 2px 4px;
+        background: transparent;
+        border: none;
+        color: var(--toc-link);
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: color 0.15s ease;
+
+        &:hover {
+            color: var(--link);
+        }
+
+        &.is-copied {
+            color: var(--nav-link);
         }
     }
 
     .c-info {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
         margin-top: 10px;
-        padding: 10px;
-        box-sizing: border-box;
-        outline-style: solid;
-        outline-color: rgb(255, 255, 255);
-        background-color: rgb(71, 0, 165);
+        font-size: 1em;
+    }
 
-        .c-alias, .c-desc, .c-cooldown, .c-flags, .c-example, .c-concur {
-            color: white;
+    .c-row {
+        display: grid;
+        grid-template-columns: 126px 1fr;
+        gap: 10px;
+        align-items: baseline;
+        padding: 4px 0;
+        border-bottom: 1px dashed var(--card-border);
 
-            &::before {
-                color: white;
-                font-weight: bolder;
-            }
+        &:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+    }
+
+    .c-k {
+        color: var(--toc-link);
+        font-size: 1em;
+        opacity: 0.88;
+    }
+
+    .c-v {
+        color: var(--fg);
+        min-width: 0;
+        word-break: break-word;
+        line-height: 1.5;
+    }
+
+    .c-aliases {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .c-alias-chip {
+        display: inline-block;
+        padding: 1px 7px;
+        font-size: 1em;
+        font-weight: 700;
+        background-color: var(--box-bg);
+        border: 1px solid var(--card-border);
+        color: var(--heading);
+    }
+
+    .c-code-pill {
+        display: inline-block;
+        padding: 1px 6px;
+        font-size: 1em;
+        background-color: var(--code-bg);
+        color: var(--heading);
+        border: 1px solid var(--card-border);
+    }
+
+    .c-subs {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--card-border);
+    }
+
+    .c-subs-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .c-subs-label {
+        font-size: 0.9em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--nav-link);
+    }
+
+    .c-subs-toggle {
+        font-family: "Noto Sans Mono", monospace;
+        font-size: 0.9em;
+        font-weight: 700;
+        padding: 2px 7px;
+        background: transparent;
+        border: 1px solid var(--card-border);
+        color: var(--toc-link);
+        cursor: pointer;
+
+        &:hover {
+            border-color: var(--link);
+            color: var(--heading);
+        }
+    }
+
+    .c-subs-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-left: 14px;
+        border-left: 1px dashed var(--card-border);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .c-sub {
+        padding: 10px 12px;
+        background-color: color-mix(in srgb, var(--box-bg) 55%, transparent);
+        border: 1px solid var(--card-border);
+    }
+}
+
+@media only screen and (max-width: 576px) {
+    .command {
+        margin: 8px 0 16px;
+        padding: 11px 12px;
+        font-size: 0.92em;
+
+        .c-signature {
+            padding: 7px 9px;
+            gap: 8px;
         }
 
-        .c-cooldown::before {
-            content: "Cooldown: ";
+        .c-row {
+            grid-template-columns: 1fr;
+            gap: 2px;
         }
 
-        .c-alias::before {
-            content: "Alias: ";
+        .c-subs-list {
+            padding-left: 10px;
+            gap: 10px;
         }
 
-        .c-desc::before {
-            content: "Description: ";
-        }
-
-        .c-flags::before {
-            content: "Flags: ";
-        }
-
-        .c-example::before {
-            content: "Example: ";
-        }
-
-        .c-concur::before {
-            content: "Concurreny: ";
+        .c-sub {
+            padding: 8px 10px;
         }
     }
 }

@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Assembler
+tab_title: site.tech.vr16.assembler
 toc: true
 order: 3
 anchor: true
@@ -10,7 +11,7 @@ collection: vr16-docs
 
 # Assembler Working
 
-VR16 CPU [Home Page](/pages/projects/vr16.html)
+VR16 CPU [Home Page](/pages/ventures/vr16.html)
 {:.info}
 
 Well as the name suggests, this explains how the assembler works hehe.

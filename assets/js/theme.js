@@ -2,7 +2,10 @@
     function applyTheme(theme) {
         document.documentElement.setAttribute("data-theme", theme);
         var btn = document.getElementById("theme-toggle");
-        if (btn) btn.textContent = theme === "light" ? "🌙" : "☀️";
+        if (btn) {
+            var icon = btn.querySelector(".theme-icon") || btn;
+            icon.textContent = theme === "light" ? "\u263E" : "\u2600\uFE0E";
+        }
     }
 
     var btn = document.getElementById("theme-toggle");

@@ -1,19 +1,17 @@
 ---
 layout: default
 title: Discord Cog
+tab_title: site.tech.geralt.discord
 toc: true
 anchor: true
 sidenav: true
-collection: geralt_docs
+collection: geralt-docs
 ---
 # Discord Cog
 
 Common commands present in each bot which allow us to view basic information on user and the particular guild.
 
-<span class="cb">&lt;arg&gt;</span> = required argument.<br>
-<span class="cb">[arg]</span> = optional argument.<br>
-No need to type out <> and [].
-{:.info}
+{% include command_legend.html %}
 
 ## Avatar
 {%

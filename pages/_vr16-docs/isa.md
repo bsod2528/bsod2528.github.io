@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Instruction Set
+tab_title: site.tech.vr16.isa
 toc: true
 order: 2
 anchor: true
@@ -8,7 +9,7 @@ sidenav: true
 collection: vr16-docs
 ---
 
-VR16 CPU [Home Page](/pages/projects/vr16.html)
+VR16 CPU [Home Page](/pages/ventures/vr16.html)
 {:.info}
 
 # VR16-ISA
@@ -196,8 +197,8 @@ mov
 
 {%
     include paginate.html
-	back="/vr16-docs/compiler.html"
-    next="/pages/projects/working.html"
-	_back="Compiler"
-    _next="Working"
+	back="/vr16-docs/working.html"
+    next="/vr16-docs/assembler.html"
+	_back="Working"
+    _next="Assembler"
 %}

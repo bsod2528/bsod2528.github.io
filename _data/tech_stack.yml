@@ -1,0 +1,23 @@
+languages:
+  - name: "C"
+    knowledge: "+++"
+    practical: "--"
+  - name: "Python"
+    knowledge: "++++++"
+    practical: "-----"
+  - name: "Verilog"
+    knowledge: "+++"
+    practical: "----"
+  - name: "SystemVerilog"
+    knowledge: "+"
+    practical: "--"
+  - name: "PostgreSQL"
+    knowledge: "++"
+    practical: "---"
+
+tools:
+  - name: "Git"
+  - name: "Zed"
+  - name: "Windows 11 && Fedora dual boot"
+  - name: "WSL2 using Ubuntu"
+  - name: "Obsidian && Syncthing"

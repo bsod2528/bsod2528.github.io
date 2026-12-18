@@ -1,0 +1,189 @@
+---
+generated_at: '2026-12-18T17:57:43Z'
+synced_date: '2026-12-18'
+releases_count: 2
+unique_songs_count: 4
+cuts_count: 5
+platforms_live: 4
+platforms_total: 5
+genre: Pop
+total_views: 677
+single_views: 414
+ep_views: 263
+you_combined_views: 492
+ep_runtime_sec: 569
+ep_runtime: '9:29'
+total_runtime_sec: 731
+total_runtime: '12:11'
+total_words: 749
+total_unique_words: 393
+total_lines: 130
+total_sections: 13
+platforms:
+- id: youtube
+  name: YouTube Music
+  url: https://www.youtube.com/playlist?list=OLAK5uy_lLh5QLenn64E4AYxq0nReedtJHcuNEb2Y
+  live: true
+  status: live
+  metric: 677 plays
+  note: 5 cuts live
+  color: "#ff4757"
+- id: spotify
+  name: Spotify
+  url: https://open.spotify.com/album/45alOs7RNrRLIcg5GJ6Ab7
+  live: true
+  status: live
+  metric: 2 releases (5 cuts)
+  note: plays private
+  color: "#1db954"
+- id: apple
+  name: Apple Music
+  url: https://music.apple.com/in/album/unrequited-love-ep/1895156810
+  live: true
+  status: live
+  metric: Pop · 2 releases
+  note: plays private
+  genre: Pop
+  color: "#fa243c"
+- id: tidal
+  name: Tidal
+  url: https://tidal.com/album/518176351/u
+  live: true
+  status: live
+  metric: 2 releases
+  note: plays private
+  color: "#00d2ff"
+- id: bandcamp
+  name: Bandcamp
+  url: ''
+  live: false
+  status: pending
+  metric: setting up
+  note: not live yet
+  color: "#629aa9"
+single:
+  key: you-single
+  release: single
+  order: 0
+  title: you (single)
+  url: "/pages/ventures/you.html"
+  featuring: ''
+  instrumental: false
+  views: 414
+  duration_sec: 162
+  duration_label: '2:42'
+  published: '2026-04-23T03:04:25-07:00'
+  video_id: 98tWE9E7BH8
+  yt_url: https://music.youtube.com/watch?v=98tWE9E7BH8
+  words: 201
+  unique_words: 116
+  lyric_lines: 36
+  sections: 2
+  commits: 2
+tracks:
+- key: you-single
+  release: single
+  order: 0
+  title: you (single)
+  url: "/pages/ventures/you.html"
+  featuring: ''
+  instrumental: false
+  views: 414
+  duration_sec: 162
+  duration_label: '2:42'
+  published: '2026-04-23T03:04:25-07:00'
+  video_id: 98tWE9E7BH8
+  yt_url: https://music.youtube.com/watch?v=98tWE9E7BH8
+  words: 201
+  unique_words: 116
+  lyric_lines: 36
+  sections: 2
+  commits: 2
+  share_pct: 61.2
+- key: wbu
+  release: ep
+  order: 1
+  title: whispers of a bond untold
+  url: "/unrequited-love/wbu.html"
+  featuring: ''
+  instrumental: false
+  views: 81
+  duration_sec: 168
+  duration_label: '2:48'
+  published: '2026-05-19T03:02:04-07:00'
+  video_id: gF1kaRTX3ZM
+  yt_url: https://music.youtube.com/watch?v=gF1kaRTX3ZM
+  words: 266
+  unique_words: 119
+  lyric_lines: 44
+  sections: 6
+  commits: 2
+  share_pct: 12.0
+- key: ad
+  release: ep
+  order: 2
+  title: awkward distance
+  url: "/unrequited-love/ad.html"
+  featuring: nshanted
+  instrumental: false
+  views: 62
+  duration_sec: 146
+  duration_label: '2:26'
+  published: '2026-05-19T03:01:49-07:00'
+  video_id: tyqHKsXYsiY
+  yt_url: https://music.youtube.com/watch?v=tyqHKsXYsiY
+  words: 259
+  unique_words: 142
+  lyric_lines: 43
+  sections: 5
+  commits: 2
+  share_pct: 9.2
+- key: wi
+  release: ep
+  order: 3
+  title: what if
+  url: "/unrequited-love/wi.html"
+  featuring: ''
+  instrumental: true
+  views: 42
+  duration_sec: 96
+  duration_label: '1:36'
+  published: '2026-05-19T03:02:39-07:00'
+  video_id: tNy_1RYMdew
+  yt_url: https://music.youtube.com/watch?v=tNy_1RYMdew
+  words: 23
+  unique_words: 16
+  lyric_lines: 7
+  sections: 0
+  commits: 2
+  share_pct: 6.2
+- key: you
+  release: ep
+  order: 4
+  title: you
+  url: "/unrequited-love/you.html"
+  featuring: ''
+  instrumental: false
+  views: 78
+  duration_sec: 159
+  duration_label: '2:39'
+  published: '2026-05-19T03:04:52-07:00'
+  video_id: 2XTOWJNug5M
+  yt_url: https://music.youtube.com/watch?v=2XTOWJNug5M
+  words: 201
+  unique_words: 116
+  lyric_lines: 36
+  sections: 2
+  commits: 2
+  share_pct: 11.5
+snippets:
+- label: ending snippet
+  path: "/assets/you_ending_snippet.mp3"
+  duration_sec: 30.9
+  bitrate_kbps: 192
+  size_kb: 724.3
+- label: 'snippet #2'
+  path: "/assets/you_snippet_2.mp3"
+  duration_sec: 7.3
+  bitrate_kbps: 320
+  size_kb: 287.9

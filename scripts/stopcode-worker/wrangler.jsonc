@@ -1,0 +1,37 @@
+{
+  "name": "website",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-01-01",
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "api.bsod2528.site",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "COUNTER",
+        "class_name": "HitCounter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["HitCounter"]
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ]
+}

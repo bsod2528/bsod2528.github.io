@@ -1,0 +1,37 @@
+<div class="nf-wrap" id="sc-wrap">
+    <div class="nf-card">
+        <div class="nf-screen sc-screen">
+            <div class="nf-bsod-frown" aria-hidden="true">;)</div>
+            <p class="nf-bsod-lead">CRITICAL_PROCESS_RICKROLLED — QR recovery resolved cleanly.</p>
+            <div class="sc-stats-row">
+                <div class="sc-stat-box">
+                    <span class="sc-stat-k">global qr/404 hits</span>
+                    <strong class="sc-stat-v" id="sc-global-count">...</strong>
+                    <span class="sc-stat-note" id="sc-status">syncing live counter</span>
+                </div>
+                <div class="sc-stat-box">
+                    <span class="sc-stat-k">your browser count</span>
+                    <strong class="sc-stat-v" id="sc-local-count">1</strong>
+                    <span class="sc-stat-note">saved in localStorage</span>
+                </div>
+            </div>
+        </div>
+        <div class="sc-player-wrap">
+            <div class="sc-player-frame">
+                <video id="sc-video" class="sc-video" src="{{ '/assets/videos/stopcode.mp4' | relative_url }}" autoplay loop playsinline controls preload="auto"></video>
+                <button type="button" class="sc-sound-overlay" id="sc-sound-overlay" hidden>tap anywhere for full volume &#x1F50A;</button>
+            </div>
+            <div class="sc-caption">
+                <span>&ldquo;never gonna give you up&rdquo;</span>
+                <button type="button" class="sc-unmute" id="sc-unmute" hidden>[unmute sound]</button>
+            </div>
+        </div>
+        <div class="nf-actions">
+            <a href="/" class="nf-btn nf-btn--primary">cd ~ (escape home)</a>
+            <a href="/404.html" class="nf-btn">back to bsod 404</a>
+            <a href="/pages/ventures/unrequited-love.html" class="nf-btn">listen to actual imav music</a>
+            <a href="/pages/graph.html" class="nf-btn">open site graph</a>
+        </div>
+    </div>
+</div>
+<script src="/assets/js/stopcode.js?v={{ site.time | date: '%s' }}"></script>

@@ -1,3 +1,9 @@
-<div class="post-media-wrapper">
-    <img class="post-media" src="{{ include.src }}" alt="Description of image">
+{% if page.url contains "/pages/ventures/" %}
+<div class="post-media-wrapper post-media-wrapper--full">
+    <img class="post-media" src="{{ include.src }}" alt="{{ include.alt | default: 'Description of image' }}">
 </div>
+{% else %}
+<div class="post-media-wrapper post-media-wrapper--inline">
+    <img class="post-media" src="{{ include.src }}" alt="{{ include.alt | default: 'Description of image' }}">
+</div>
+{% endif %}

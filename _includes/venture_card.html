@@ -1,0 +1,100 @@
+{% assign venture = include.venture %}
+{% assign repo_dates = nil %}
+{% if venture.repo %}
+    {% assign repo_dates = site.data.venture_dates[venture.repo] %}
+{% endif %}
+{% assign raw_start = repo_dates.first_commit | default: venture.start_date | default: venture.date %}
+{% assign start_date = raw_start %}
+{% if raw_start and raw_start.size == 7 %}
+    {% assign start_date = raw_start | append: "-01" %}
+{% endif %}
+{% assign end_date = repo_dates.last_commit | default: venture.date %}
+{% assign start_display = "" %}
+{% if start_date %}
+    {% if raw_start.size == 7 %}
+        {% assign start_display = start_date | date: "%b %Y" %}
+    {% else %}
+        {% assign start_display = start_date | date: "%d %b %Y" %}
+    {% endif %}
+{% endif %}
+{% assign end_display = "" %}
+{% if end_date %}
+    {% assign end_display = end_date | date: "%d %b %Y" %}
+{% endif %}
+{% assign date_label = "" %}
+{% if start_date and end_date %}
+    {% if venture.start_date %}
+        {% capture date_label %}Started {{ start_display }} · Released {{ end_display }}{% endcapture %}
+    {% elsif start_date != end_date %}
+        {% capture date_label %}{{ start_display }} - {{ end_display }}{% endcapture %}
+    {% else %}
+        {% assign date_label = start_display %}
+    {% endif %}
+{% endif %}
+<div class="venture-container{% if venture.embed %} venture-container--media{% endif %}"
+     id="venture-{{ include.index }}"
+     data-category="{{ venture.category }}"
+     data-title="{{ venture.title | escape }}"
+     {% if venture.repo %}data-repo="{{ venture.repo }}"{% endif %}
+     {% if start_date %}data-start="{{ start_date }}"{% endif %}
+     {% if end_date %}data-end="{{ end_date }}"{% endif %}
+     {% if date_label != "" %}data-date-label="{{ date_label | escape }}"{% endif %}>
+    <div class="v-card-body">
+        <div class="v-header">
+            <h2 class="v-title">{{ venture.title }}</h2>
+            {% if venture.badge %}
+            <span class="v-badge{% if venture.category == 'music' %} v-badge--music{% endif %}">{{ venture.badge }}</span>
+            {% endif %}
+        </div>
+        <div class="v-dates">
+            {% if date_label != "" %}
+            <span class="v-date-pill" title="{% if venture.repo %}First commit: {{ start_date }} | Last commit: {{ end_date }}{% elsif venture.start_date %}Started: {{ raw_start }} | Released: {{ end_date }}{% else %}Date: {{ start_date }}{% endif %}">{{ date_label }}</span>
+            {% elsif venture.repo %}
+            <span class="v-date-pill v-date-pill--loading">Fetching commit dates...</span>
+            {% endif %}
+        </div>
+        <p class="v-description">{{ venture.description }}</p>
+        {% if venture.languages %}
+        <div class="v-languages">
+            <div class="v-lang-bar">
+                {% for lang in venture.languages %}
+                <div class="v-lang-seg" style="--bar-width: {{ lang.percent }}%; background-color: {{ lang.color }};" data-lang="{{ lang.name }}" data-pct="{{ lang.percent }}" data-color="{{ lang.color }}"></div>
+                {% endfor %}
+            </div>
+            <div class="v-lang-legend">
+                {% for lang in venture.languages %}
+                <span class="v-lang-item"><span class="v-lang-dot" style="background-color: {{ lang.color }};"></span>{{ lang.name }} <span class="v-lang-pct">{{ lang.percent }}%</span></span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% assign source_href = venture.source_url %}
+        {% if source_href == nil and venture.repo %}
+            {% capture source_href %}https://github.com/{{ venture.repo }}{% endcapture %}
+        {% endif %}
+        {% if source_href or venture.read_more or venture.embed %}
+        <div class="v-actions">
+            {% if source_href %}
+            <a href="{{ source_href }}" class="v-link">Source Code <img src="/assets/images/github-dark.svg" class="v-link-icon" alt="" aria-hidden="true"></a>
+            {% endif %}
+            {% if venture.read_more %}
+            <a href="{{ venture.read_more }}" class="v-link v-link--primary">Read More <img src="/assets/images/arrow-right.svg" class="v-link-arrow" alt="" aria-hidden="true"></a>
+            {% elsif venture.embed %}
+            <a href="{{ venture.embed.url }}" class="v-link v-link--primary">{% if venture.category == 'music' %}Listen &amp; Notes{% else %}Inspect{% endif %} <img src="/assets/images/arrow-right.svg" class="v-link-arrow" alt="" aria-hidden="true"></a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    {% if venture.embed %}
+    {% assign media_label = venture.embed.title | remove: "📄 " | strip %}
+    <a href="{{ venture.embed.url }}" class="v-media-stage" aria-label="Open {{ venture.title | escape }}">
+        <img src="{{ venture.embed.image }}" class="v-media-backdrop" alt="" aria-hidden="true" loading="lazy">
+        <div class="v-media-frame">
+            <img src="{{ venture.embed.image }}" class="v-media-img" alt="{{ venture.embed.alt | default: venture.title }}">
+        </div>
+        {% if media_label != "" %}
+        <span class="v-media-cue">{{ media_label }} ↗</span>
+        {% endif %}
+    </a>
+    {% endif %}
+</div>

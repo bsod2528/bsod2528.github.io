@@ -1,0 +1,113 @@
+profile:
+  name: Vishal Srivatsava
+  handles:
+    - "@bsod2528"
+    - "imav"
+  bio: music (imav) · chip design · code
+  avatar: /assets/images/bsod.gif
+  avatar_alt: bsod2528 avatar
+
+releases:
+  - kicker: latest release · debut ep
+    title: unrequited love
+    released: 20 may 2026
+    subtitle: 4 tracks · out on all platforms
+    cover: /assets/images/music/unrequited_love.png
+    cover_alt: unrequited love EP cover
+    page_url: /pages/ventures/unrequited-love.html
+    accent: "#9a63ff"
+    platforms:
+      - label: Spotify
+        url: https://open.spotify.com/album/45alOs7RNrRLIcg5GJ6Ab7
+        color: "#1db954"
+      - label: YouTube
+        url: https://www.youtube.com/watch?v=gF1kaRTX3ZM&list=OLAK5uy_lLh5QLenn64E4AYxq0nReedtJHcuNEb2Y
+        color: "#ff4757"
+      - label: Apple Music
+        url: https://music.apple.com/in/album/unrequited-love-ep/1895156810
+        color: "#fa243c"
+      - label: Tidal
+        url: https://tidal.com/album/518176351/u
+        color: "#00d2ff"
+
+  - kicker: debut single · track 04
+    title: you
+    released: 24 apr 2026
+    subtitle: out on all streaming platforms
+    cover: /assets/images/music/you_cover.png
+    cover_alt: you single cover
+    page_url: /pages/ventures/you.html
+    accent: "#ff869a"
+    platforms:
+      - label: Spotify
+        url: https://open.spotify.com/album/2ATQBiPoVuSogAdMz0utgj?si=6a997d96399e478b
+        color: "#1db954"
+      - label: YouTube
+        url: https://music.youtube.com/watch?v=98tWE9E7BH8&si=TmZBPJ0Fw_EtGMlR
+        color: "#ff4757"
+      - label: Apple Music
+        url: https://music.apple.com/us/song/you/1887411732
+        color: "#fa243c"
+      - label: Tidal
+        url: https://tidal.com/track/509537626/u
+        color: "#00d2ff"
+
+groups:
+  - heading: imav · artist profiles
+    items:
+      - title: Spotify Artist
+        sub: imav
+        url: https://open.spotify.com/artist/0sPl7UmkWTw30SL77XYGKh
+        accent: "#1db954"
+        external: true
+      - title: YouTube Music / Channel
+        sub: "@imav releases & visualizers"
+        url: https://www.youtube.com/channel/UCSgkA3y-YX7QYZOr7ZdAg7w
+        accent: "#ff4757"
+        external: true
+      - title: Apple Music Artist
+        sub: imav
+        url: https://music.apple.com/us/artist/imav/1887411211
+        accent: "#fa243c"
+        external: true
+
+  - heading: socials & projects
+    items:
+      - title: GitHub
+        sub: bsod2528 · VR16, Geralt, CORDIC
+        url: https://github.com/bsod2528
+        accent: "#9a63ff"
+        external: true
+      - title: Discord
+        sub: "@bsod2528"
+        url: https://discord.com/users/750979369001811982
+        accent: "#5865f2"
+        external: true
+      - title: Steam
+        sub: gaming profile
+        url: https://steamcommunity.com/id/bsod2528/
+        accent: "#56d4dd"
+        external: true
+      - title: Spotify Listener Profile
+        sub: playlists & rotation
+        url: https://open.spotify.com/user/hsne7tb0pgowleur3x60ieu1w?si=3ca3469db62f4501
+        accent: "#1db954"
+        external: true
+
+  - heading: website
+    items:
+      - title: Portfolio & Blog
+        sub: bsod2528.site
+        url: /
+        accent: "#ff869a"
+        external: false
+      - title: Ventures
+        sub: music, chips, bots
+        url: /pages/ventures.html
+        accent: "#56d4dd"
+        external: false
+      - title: Send a Message
+        sub: contact form straight to inbox
+        url: /pages/about.html#contact
+        accent: "#9a63ff"
+        external: false

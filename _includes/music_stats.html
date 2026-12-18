@@ -1,0 +1,114 @@
+{% assign ms = site.data.music_stats %}
+{% if ms and ms.tracks and ms.tracks.size > 0 %}
+{% assign music_colors = "#ff4757,#9a63ff,#f783ac,#4dabf7,#ffa94d" | split: "," %}
+{% assign ep_you_views = 0 %}
+{% for t in ms.tracks %}
+    {% if t.key == "you" %}
+        {% assign ep_you_views = t.views %}
+    {% endif %}
+{% endfor %}
+<div class="stats-section{% if include.embedded %} stats-section--embedded{% endif %}">
+    {% unless include.embedded %}
+    <div class="stats-section-head">
+        <h2 id="music-stats">Music Stats</h2>
+        <span class="stats-badge">{{ ms.total_views }} yt plays &middot; {{ ms.platforms_live }}/{{ ms.platforms_total }} platforms live</span>
+    </div>
+    {% endunless %}
+    <div class="stats-card">
+        <div class="stats-summary-line">
+            <span><strong class="stats-count" data-count="{{ ms.total_views }}">{{ ms.total_views }}</strong> youtube plays</span>
+            <span class="stats-sep">&amp;&amp;</span>
+            <span><strong class="stats-count" data-count="{{ ms.unique_songs_count }}">{{ ms.unique_songs_count }}</strong> songs ({{ ms.ep_runtime }} EP)</span>
+            {% if ms.platforms_live %}
+            <span class="stats-sep">&amp;&amp;</span>
+            <span><strong>{{ ms.platforms_live }}/{{ ms.platforms_total }}</strong> platforms live</span>
+            {% endif %}
+            <span class="stats-sep">&amp;&amp;</span>
+            <span><strong class="stats-count" data-count="{{ ms.total_words }}">{{ ms.total_words }}</strong> lyric words</span>
+        </div>
+        <div class="stats-dna-bar stats-music-bar" id="stats-music-bar" aria-label="Combined release play breakdown">
+            {% for t in ms.tracks %}
+                {% assign seg_color = music_colors[forloop.index0] | default: "#9a63ff" %}
+                {% if t.views > 0 %}
+            <div class="stats-dna-seg stats-music-seg" data-track="{{ t.key }}" data-title="{{ t.title }}" data-release="{{ t.release }}" data-views="{{ t.views }}" data-pct="{{ t.share_pct }}" data-dur="{{ t.duration_label }}" data-words="{{ t.words }}" data-color="{{ seg_color }}" style="width: {{ t.share_pct }}%; background-color: {{ seg_color }};"></div>
+                {% endif %}
+            {% endfor %}
+        </div>
+        <div class="stats-music-meta">
+            <div class="stats-music-chips">
+                <span class="stats-music-chip"><em>you</em> combined: <strong>{{ ms.you_combined_views }}</strong> ({{ ms.single_views }} single + {{ ep_you_views }} EP)</span>
+                <span class="stats-music-chip"><em>unrequited love</em> EP: <strong>{{ ms.ep_views }}</strong> plays &middot; {{ ms.total_lines }} lines</span>
+            </div>
+            <span class="stats-music-note">auto-synced {{ ms.synced_date }}</span>
+        </div>
+        {% if ms.platforms and ms.platforms.size > 0 %}
+        <div class="stats-fold">
+            <div class="stats-fold-bar">
+                <button type="button" class="stats-fold-toggle" aria-expanded="false" data-fold-label="platforms ({{ ms.platforms_live }}/{{ ms.platforms_total }} live)">[+] show platforms ({{ ms.platforms_live }}/{{ ms.platforms_total }} live)</button>
+                {% if ms.genre != "" %}<span class="stats-music-note">{{ ms.genre | downcase }}</span>{% endif %}
+            </div>
+            <div class="stats-fold-clip" aria-hidden="true">
+                <div class="stats-fold-inner">
+                    <div class="stats-music-plats" aria-label="Streaming platform availability and stats">
+                        {% for p in ms.platforms %}
+                            {% if p.url != "" %}
+                        <a href="{{ p.url }}" target="_blank" rel="noopener" class="stats-music-plat{% unless p.live %} is-pending{% endunless %}" style="--plat-color: {{ p.color }};">
+                            <span class="stats-music-plat-head"><i class="stats-ext-dot" style="background-color: {{ p.color }};"></i>{{ p.name }}</span>
+                            <span class="stats-music-plat-val">{{ p.metric }}</span>
+                            <span class="stats-music-plat-note">{{ p.note }}</span>
+                        </a>
+                            {% else %}
+                        <span class="stats-music-plat{% unless p.live %} is-pending{% endunless %}" style="--plat-color: {{ p.color }};">
+                            <span class="stats-music-plat-head"><i class="stats-ext-dot" style="background-color: {{ p.color }};"></i>{{ p.name }}</span>
+                            <span class="stats-music-plat-val">{{ p.metric }}</span>
+                            <span class="stats-music-plat-note">{{ p.note }}</span>
+                        </span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        <div class="stats-fold">
+            <div class="stats-fold-bar">
+                <button type="button" class="stats-fold-toggle" aria-expanded="false" data-fold-label="all {{ ms.cuts_count }} cuts &amp; lyrics">[+] show all {{ ms.cuts_count }} cuts &amp; lyrics</button>
+                <span class="stats-music-note">{{ ms.total_unique_words }} unique lyric words</span>
+            </div>
+            <div class="stats-fold-clip" aria-hidden="true">
+                <div class="stats-fold-inner">
+                    <div class="stats-music-list" id="stats-music-list">
+                        {% for t in ms.tracks %}
+                            {% assign seg_color = music_colors[forloop.index0] | default: "#9a63ff" %}
+                        <div class="stats-music-row" data-track="{{ t.key }}" style="--row-accent: {{ seg_color }};">
+                            <div class="stats-music-main">
+                                <span class="stats-ext-badge"><i class="stats-ext-dot" style="background-color: {{ seg_color }};"></i>{% if t.release == "single" %}single{% else %}#0{{ t.order }}{% endif %}</span>
+                                <a href="{{ t.url | relative_url }}" class="stats-music-title">{{ t.title }}</a>
+                                {% if t.featuring != "" %}<span class="stats-music-tag">feat. {{ t.featuring }}</span>{% elsif t.instrumental %}<span class="stats-music-tag">instrumental</span>{% endif %}
+                            </div>
+                            <div class="stats-music-nums">
+                                <span class="stats-music-dur">{{ t.duration_label }}</span>
+                                <span class="stats-music-words">{% if t.instrumental %}note{% else %}{{ t.words }}w &middot; {{ t.unique_words }}u{% endif %}</span>
+                                <a href="{{ t.yt_url }}" target="_blank" rel="noopener" class="stats-music-plays">{{ t.views }} <span>({{ t.share_pct }}%)</span></a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if ms.snippets and ms.snippets.size > 0 %}
+                    <div class="stats-music-snippets">
+                        <span class="stats-music-note">hosted previews:</span>
+                        {% for sn in ms.snippets %}
+                        <span class="stats-music-snip">{{ sn.label }} ({{ sn.duration_sec }}s &middot; {{ sn.bitrate_kbps }} kbps &middot; {{ sn.size_kb }} KB)</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% if include.embedded %}
+<div class="stats-tooltip" id="stats-tooltip" role="tooltip" aria-hidden="true"></div>
+<script src="/assets/js/stats.js?v={{ site.time | date: '%s' }}"></script>
+{% endif %}
+{% endif %}

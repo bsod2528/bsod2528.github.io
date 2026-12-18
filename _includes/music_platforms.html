@@ -1,0 +1,17 @@
+<div class="music-platforms">
+    {% if include.spotify %}
+    <span class="music-platform-slip" style="--platform-color: #1db954;"><a class="music-platform-btn" href="{{ include.spotify }}" target="_blank" rel="noopener">Spotify</a></span>
+    <span class="music-platform-sep" aria-hidden="true">&amp;&amp;</span>
+    {% endif %}
+    {% if include.youtube %}
+    <span class="music-platform-slip" style="--platform-color: #ff2a2a;"><a class="music-platform-btn" href="{{ include.youtube }}" target="_blank" rel="noopener">YouTube Music</a></span>
+    <span class="music-platform-sep" aria-hidden="true">&amp;&amp;</span>
+    {% endif %}
+    {% if include.apple %}
+    <span class="music-platform-slip" style="--platform-color: #f23c8a;"><a class="music-platform-btn" href="{{ include.apple }}" target="_blank" rel="noopener">Apple Music</a></span>
+    <span class="music-platform-sep" aria-hidden="true">&amp;&amp;</span>
+    {% endif %}
+    {% if include.tidal %}
+    <span class="music-platform-slip" style="--platform-color: #56d4dd;"><a class="music-platform-btn" href="{{ include.tidal }}" target="_blank" rel="noopener">Tidal</a></span>
+    {% endif %}
+</div>

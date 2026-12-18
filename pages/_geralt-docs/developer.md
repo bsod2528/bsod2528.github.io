@@ -1,20 +1,18 @@
 ---
 layout: default
 title: Developer Cog
+tab_title: site.tech.geralt.developer
 toc: true
 anchor: true
 sidenav: true
-collection: geralt_docs
+collection: geralt-docs
 ---
 
 # Developer Cog
 
 These commands are only accessible by the developer.
 
-<span class="cb">&lt;arg&gt;</span> = required argument.<br>
-<span class="cb">[arg]</span> = optional argument.<br>
-No need to type out <> and [].
-{:.info}
+{% include command_legend.html %}
 
 ## Blacklist
 {%
@@ -138,7 +136,7 @@ No need to type out <> and [].
 
 {%
     include paginate.html
-	back="/pages/projects/geralt.html"
+	back="/pages/ventures/geralt.html"
 	next="/geralt-docs/discord.html"
 	_back="Geralt"
 	_next="Discord Cog"

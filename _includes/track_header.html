@@ -1,0 +1,38 @@
+{% assign th_artist = include.artist | default: page.artist | default: "imav" %}
+{% assign th_feat = include.featuring | default: page.featuring %}
+{% assign th_order = include.order | default: page.order | default: 1 %}
+{% assign th_total = include.total | default: page.total_tracks | default: site.unrequited-love.size | default: 4 %}
+{% assign th_album = include.album | default: page.album | default: "unrequited love" %}
+{% assign th_album_url = include.album_url | default: page.album_url | default: "/pages/ventures/unrequited-love.html" %}
+{% assign th_released = include.released | default: page.released | default: "20 may 2026" %}
+{% assign th_single_released = include.single_released | default: page.single_released %}
+{% assign th_single_url = include.single_url | default: page.single_url %}
+{% assign th_instrumental = include.instrumental | default: page.instrumental %}
+{% capture th_order_pad %}{% if th_order < 10 %}0{% endif %}{{ th_order }}{% endcapture %}
+{% capture th_total_pad %}{% if th_total < 10 %}0{% endif %}{{ th_total }}{% endcapture %}
+{% capture th_suffix %}track {{ th_order_pad }} of {{ th_total_pad }}{% endcapture %}
+<div class="music-track-sheet">
+    <div class="music-track-sheet-top">
+        {% include music_kicker.html artist=th_artist featuring=th_feat suffix=th_suffix %}
+        <span class="music-track-format">{% if th_single_released and th_single_released != "" %}single · {% endif %}{% if th_instrumental %}instrumental{% else %}lyrics &amp; credits{% endif %}</span>
+    </div>
+    <div class="music-track-title" role="heading" aria-level="1">{{ page.title }}</div>
+    <div class="music-track-foot">
+        <div class="music-track-origin">
+            {% if th_single_released and th_single_released != "" %}
+            {% if th_single_url and th_single_url != "" %}<a href="{{ th_single_url }}">single</a><span>:</span>{% else %}<span>single:</span>{% endif %} <strong>{{ th_single_released }}</strong>
+            <span class="music-platform-sep" aria-hidden="true">·</span>
+            <span>ep:</span> <a href="{{ th_album_url }}">{{ th_album }}</a> <strong>({{ th_released }})</strong>
+            {% else %}
+            <span>ep:</span> <a href="{{ th_album_url }}">{{ th_album }}</a>
+            <span class="music-platform-sep" aria-hidden="true">·</span>
+            <span>release date:</span> <strong>{{ th_released }}</strong>
+            {% endif %}
+        </div>
+        <div class="music-track-jumps">
+            <a href="#credits">credits</a>
+            <span class="music-platform-sep" aria-hidden="true">&amp;&amp;</span>
+            <a href="#lyrics">lyrics</a>
+        </div>
+    </div>
+</div>

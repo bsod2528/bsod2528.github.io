@@ -1,9 +1,28 @@
-<div class="sidenav">
-	<div class="sn-child"> <!--I wanted to add a background colour, but no lol.-->
-		<ul>
+{% assign matched_venture = nil %}
+{% for v in site.data.ventures %}
+	{% if v.stats_url %}
+		{% if page.url == v.read_more or page.url == v.stats_url %}
+			{% assign matched_venture = v %}
+			{% break %}
+		{% endif %}
+		{% if include.collection and v.collection == include.collection %}
+			{% assign matched_venture = v %}
+			{% break %}
+		{% endif %}
+	{% endif %}
+{% endfor %}
+<div class="sn-child">
+	<ul>
+		{% if matched_venture %}
+			<li><a href="{{ matched_venture.read_more }}"{% if page.url == matched_venture.read_more %} class="is-current"{% endif %}>{{ matched_venture.title }}</a></li>
+		{% endif %}
+		{% if include.collection %}
 			{% for doc in site[include.collection] %}
-				<li><a href="{{ doc.url }}">{{ doc.title }}</a></li>
+				<li><a href="{{ doc.url }}"{% if page.url == doc.url %} class="is-current"{% endif %}>{{ doc.title }}</a></li>
 			{% endfor %}
-		</ul>
-	</div>
+		{% endif %}
+		{% if matched_venture and matched_venture.stats_url %}
+			<li><a href="{{ matched_venture.stats_url }}"{% if page.url == matched_venture.stats_url %} class="is-current"{% endif %}>Stats</a></li>
+		{% endif %}
+	</ul>
 </div>

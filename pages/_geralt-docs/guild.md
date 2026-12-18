@@ -1,19 +1,17 @@
 ---
 layout: default
 title: Guild Cog
+tab_title: site.tech.geralt.guild
 toc: true
 anchor: true
 sidenav: true
-collection: geralt_docs
+collection: geralt-docs
 ---
 # Guild Cog
 
 Tools for admins to manage the guild efficiently.
 
-<span class="cb">&lt;arg&gt;</span> = required argument.<br>
-<span class="cb">[arg]</span> = optional argument.<br>
-No need to type out <> and [].
-{:.info}
+{% include command_legend.html %}
 
 ## Emote
 {%

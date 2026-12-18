@@ -1,8 +1,85 @@
+@use "squiggles";
+
 .caption {
     width: 100%;
     color: var(--fg);
-    background-color: var(--box-bg);
+    background-color: color-mix(in srgb, var(--box-bg) 70%, transparent);
+    @include squiggles.squiggle-bg("caption.svg");
+    border-left: 3px solid var(--hr);
     padding: 10px;
     box-sizing: border-box;
     transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.caption.caption-fold {
+    padding: 0;
+}
+
+.caption-fold-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 3px 10px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed transparent;
+    font-family: "Noto Sans Mono", monospace;
+    font-size: 0.72em;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--toc-link);
+    cursor: pointer;
+    text-align: left;
+    transition:
+        color 0.15s ease,
+        border-color 0.2s ease;
+
+    &:hover {
+        color: var(--heading);
+    }
+}
+
+.caption-fold.is-open > .caption-fold-btn {
+    border-bottom-color: color-mix(in srgb, var(--card-border) 65%, transparent);
+}
+
+.caption-fold-state {
+    color: var(--nav-link);
+    flex-shrink: 0;
+}
+
+.caption-fold-clip {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.18s ease;
+}
+
+.caption-fold.is-open > .caption-fold-clip {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.caption-fold-inner {
+    overflow: hidden;
+    min-height: 0;
+    padding: 0 10px;
+    transition: padding 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.caption-fold.is-open > .caption-fold-clip > .caption-fold-inner {
+    padding: 6px 10px 8px;
+}
+
+.caption-fold-body {
+    margin: 0;
+    font-size: 0.9em;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
 }

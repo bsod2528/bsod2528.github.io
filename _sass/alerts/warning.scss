@@ -1,7 +1,12 @@
+@use "squiggles";
+
 .warning {
     width: 100%;
-    color: black;
-    background-color: rgb(255, 247, 129);
+    color: #1a1200;
+    background-color: rgba(255, 243, 110, 0.85);
+    @include squiggles.squiggle-bg("warning.svg");
+    border: 1px solid rgba(180, 83, 9, 0.25);
+    border-left: 3px solid rgb(180, 83, 9);
     padding: 10px;
     box-sizing: border-box;
 }

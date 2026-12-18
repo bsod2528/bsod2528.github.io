@@ -1,0 +1,11 @@
+<div class="music-tracklist">
+    {% assign sorted_songs = site[include.collection] | sort: "order" %}
+    {% for song in sorted_songs %}
+    <a class="music-tracklist-row" href="{{ song.url }}">
+        <span class="music-tracklist-num">0{{ song.order }}</span>
+        <span class="music-tracklist-title">{{ song.title }}{% if song.featuring %} <span class="music-tracklist-feat">ft. {{ song.featuring }}</span>{% endif %}</span>
+        <span class="music-tracklist-tag">{% if song.single_released %}single · {% endif %}{% if song.instrumental %}instrumental{% else %}lyrics · credits{% endif %}</span>
+        <span class="music-tracklist-go">&rarr;</span>
+    </a>
+    {% endfor %}
+</div>

@@ -1,0 +1,45 @@
+<head>
+    <meta charset="utf-8">
+    {% if page.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+    <script src="/assets/js/init_theme.js?v={{ site.time | date: '%s' }}"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- primary meta tags -->
+    <meta name="title" content="bsod's site">
+    <meta name="theme-color" content="#FFADAD">
+    <meta name="description" content="yes, this is bluescreen's profile &#128511;">
+
+    <!-- open graph / facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bsod2528.site/">
+    <meta property="og:title" content="bsod's site">
+    <meta property="og:description" content="yes, this is bluescreen's profile &#128511;">
+    <meta property="og:image" content="https://bsod2528.site/assets/images/embed.png">
+
+    <!-- twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:domain" content="https://bsod2528.site">
+    <meta property="twitter:url" content="https://bsod2528.site/">
+    <meta property="twitter:title" content="bsod's site">
+    <meta property="twitter:description" content="yes, this is bluescreen's profile &#128511;">
+    <meta property="twitter:image" content="https://bsod2528.site/assets/images/embed.png">
+
+    <link rel="icon" type="image/gif" href="/assets/images/bsod.gif">
+    <link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/bsod.png">
+    <link rel="stylesheet" type="text/css" href="/assets/css/styles.css?v={{ site.time | date: '%s' }}">
+
+    {%- assign tab_title = page.tab_title -%}
+    {%- unless tab_title -%}
+      {%- if page.layout == "post" and page.blog_no -%}
+        {%- assign tab_title = "site.blog." | append: page.blog_no -%}
+      {%- elsif page.collection == "vr16-docs" and page.slug -%}
+        {%- assign tab_title = "site.tech.vr16." | append: page.slug -%}
+      {%- elsif page.collection == "geralt-docs" and page.slug -%}
+        {%- assign tab_title = "site.tech.geralt." | append: page.slug -%}
+      {%- elsif page.collection == "unrequited-love" and page.slug -%}
+        {%- assign tab_title = "site.music.ul." | append: page.slug -%}
+      {%- endif -%}
+    {%- endunless -%}
+    <title>{{ tab_title | default: page.title }}</title>
+</head>

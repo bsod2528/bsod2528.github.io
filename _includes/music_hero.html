@@ -1,0 +1,43 @@
+<div class="music-hero">
+    <div class="music-hero-art">
+        <img src="{{ include.cover }}" alt="{{ include.cover_alt | default: include.title | escape }}">
+    </div>
+    <div class="music-hero-meta">
+        {% include music_kicker.html artist=include.artist ft=include.ft suffix=include.suffix %}
+        <h1 id="{{ include.id }}" class="music-hero-title">{{ include.title }}</h1>
+        <div class="music-specs">
+            {% if include.started %}
+            <div class="music-spec-row">
+                <span class="music-spec-k">started</span>
+                <span class="music-spec-v">{{ include.started }}</span>
+            </div>
+            {% endif %}
+            {% if include.released %}
+            <div class="music-spec-row">
+                <span class="music-spec-k">release date</span>
+                <span class="music-spec-v">{{ include.released }}</span>
+            </div>
+            {% endif %}
+            {% if include.track_label and include.track_val %}
+            <div class="music-spec-row">
+                <span class="music-spec-k">{{ include.track_label }}</span>
+                <span class="music-spec-v">{{ include.track_val }}</span>
+            </div>
+            {% endif %}
+            {% if include.status %}
+            <div class="music-spec-row">
+                <span class="music-spec-k">status</span>
+                <span class="music-spec-v">{{ include.status }}</span>
+            </div>
+            {% endif %}
+        </div>
+        {% if include.note %}<p class="music-liner-note">{{ include.note }}</p>{% endif %}
+        {% if include.link1_url or include.link2_url %}
+        <div class="music-hero-links">
+            {% if include.link1_url %}<a href="{{ include.link1_url }}">{{ include.link1_text }}</a>{% endif %}
+            {% if include.link1_url and include.link2_url %}<span class="music-platform-sep" aria-hidden="true">&amp;&amp;</span>{% endif %}
+            {% if include.link2_url %}<a href="{{ include.link2_url }}">{{ include.link2_text }}</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>

@@ -1,11 +1,14 @@
 ---
 layout: default
 title: what if
+tab_title: site.music.ul.what-if
 order: 3
+instrumental: true
 toc: true
 anchor: true
 sidenav: false
-collection: unrequited_love
+collection: unrequited-love
+music: track
 credits:
   produced: "imav"
   recorded: "imav"
@@ -14,24 +17,10 @@ credits:
   composed: "imav"
 ---
 
-EP Home Page: [click here](/pages/projects/unrequited-love.html)
-{:.info}
-
+{% include track_header.html instrumental=true %}
 
 # Credits
-{% if page.credits %}
-  <div class="credits">
-    <ul>
-      {% for credit in page.credits %}
-        <li>
-          <strong>{{ credit[0] }}</strong>
-          <span class="dash">—</span>
-          <span class="value">{{ credit[1] }}</span>
-        </li>
-      {% endfor %}
-    </ul>
-  </div>
-{% endif %}
+{% include track_credits.html %}
 
 # Lyrics
 NA - this is an instrumental.

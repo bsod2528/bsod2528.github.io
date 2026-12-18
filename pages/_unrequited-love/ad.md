@@ -1,11 +1,16 @@
 ---
 layout: default
 title: awkward distance
+tab_title: site.music.ul.awkward-distance
 order: 2
+featuring: "nshanted"
+singers: "imav & nshanted"
+rapper: "nshanted"
 toc: true
 anchor: true
 sidenav: false
-collection: unrequited_love
+collection: unrequited-love
+music: track
 credits:
   lyrics: "nshanted & imav"
   produced: "imav"
@@ -15,23 +20,10 @@ credits:
   composed: "nshanted & imav"
 ---
 
-EP Home Page: [click here](/pages/projects/unrequited-love.html)
-{:.info}
+{% include track_header.html %}
 
 # Credits
-{% if page.credits %}
-  <div class="credits">
-    <ul>
-      {% for credit in page.credits %}
-        <li>
-          <strong>{{ credit[0] }}</strong>
-          <span class="dash">—</span>
-          <span class="value">{{ credit[1] }}</span>
-        </li>
-      {% endfor %}
-    </ul>
-  </div>
-{% endif %}
+{% include track_credits.html %}
 
 # Lyrics
 ## Verse 1
@@ -43,9 +35,9 @@ The distance that been awkward
 When I sleep it’s all her  
 Her spirit told me we’re meant to be  
 
-You left me besotted
-Can’t you hear me calling
-Or feel my fondness for us
+You left me besotted  
+Can’t you hear me calling  
+Or feel my fondness for us  
 
 Wondering what could have been faulted  
 I should’ve kept it all within  

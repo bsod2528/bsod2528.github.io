@@ -1,0 +1,38 @@
+<div class="music-player" data-music-player{% if include.page_url %} data-page-url="{{ include.page_url }}"{% endif %}{% if include.spotify %} data-spotify="{{ include.spotify }}"{% endif %}{% if include.youtube %} data-youtube="{{ include.youtube }}"{% endif %}{% if include.apple %} data-apple="{{ include.apple }}"{% endif %}{% if include.tidal %} data-tidal="{{ include.tidal }}"{% endif %}>
+    <audio preload="metadata" src="{{ include.src }}"></audio>
+    <div class="music-player-top">
+        <button type="button" class="music-player-btn" aria-label="Play {{ include.title | default: 'audio snippet' }}" aria-pressed="false"><span class="music-player-icon" aria-hidden="true"></span></button>
+        <div class="music-player-meta">
+            <span class="music-player-title">{{ include.title | default: "audio snippet" }}</span>
+            {% if include.subtitle %}<span class="music-player-sub">{{ include.subtitle }}</span>{% endif %}
+        </div>
+        <span class="music-player-time">0:00 / --:--</span>
+        <button type="button" class="music-player-fold-btn" aria-expanded="false" aria-label="Show volume rocker" title="Volume rocker">[+]</button>
+    </div>
+    <div class="music-player-controls">
+        <div class="music-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="music-seek" role="slider" tabindex="0" aria-label="Seek audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="music-seek-fill"></div>
+        </div>
+    </div>
+    <div class="music-player-fold-clip" aria-hidden="true">
+        <div class="music-player-fold-inner">
+            <div class="music-player-extra">
+                <div class="music-vol-group" aria-label="Volume rocker">
+                    <button type="button" class="music-ctrl-btn music-vol-mute" title="Mute or unmute" aria-pressed="false">vol</button>
+                    <div class="music-vol-rocker">
+                        <button type="button" class="music-ctrl-btn music-vol-step" data-vol-step="-0.1" aria-label="Decrease volume">-</button>
+                        <div class="music-vol-slider" role="slider" tabindex="0" aria-label="Volume level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                            <div class="music-vol-fill" style="width: 100%;"></div>
+                        </div>
+                        <button type="button" class="music-ctrl-btn music-vol-step" data-vol-step="0.1" aria-label="Increase volume">+</button>
+                    </div>
+                    <span class="music-vol-pct">100%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/assets/js/music_player.js?v={{ site.time | date: '%s' }}"></script>

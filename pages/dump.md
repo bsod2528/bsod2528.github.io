@@ -1,11 +1,12 @@
 ---
 layout: default
-title: Dump
+title: site.dump
 toc: true
 anchor: false
 sidenav: false
 ---
 # Dump
+{% capture dump_body %}
 ## 2026
 ### July
 - j\*b
@@ -15,11 +16,11 @@ sidenav: false
 
 ### May
 - Got a job at Mirabilis Design as an R&D Engineer as I won in the hackathon conducted by them.
-- Released [unrequited love](/pages/projects/unrequited-love.html) on all platforms.
+- Released [unrequited love](/pages/ventures/unrequited-love.html) on all platforms.
 
 ### April
 Setup gitea so I can visualise my git repo that init in my obsidian vault hehe. I didn't want to upload it to github so yeha.
-- <a href="./projects/you_single.html">you</a> has been released and I've become an ear worm to few people hehe.
+- <a href="/pages/ventures/you.html">you</a> has been released and I've become an ear worm to few people hehe.
 - Attended mirabilis design hackathon
 
 ### March
@@ -64,3 +65,5 @@ Setup gitea so I can visualise my git repo that init in my obsidian vault hehe. 
 - starting gate exam prep.
 - started 60 days x 20km winter challenge for cycling.
 - finished reading marutigeeta book and started reading the illiad.
+{% endcapture %}
+{% include dump_log.html body=dump_body cmd="./now.sh --timeline" %}

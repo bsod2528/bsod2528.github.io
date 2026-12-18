@@ -1,0 +1,393 @@
+.tags-page {
+    --tg-rest: var(--mp-a, var(--link));
+    --tg-hover: var(--mp-b, var(--nav-link));
+    margin-top: 12px;
+}
+
+[data-music-flip="true"] .tags-page {
+    --tg-rest: var(--mp-b, var(--nav-link));
+    --tg-hover: var(--mp-a, var(--link));
+}
+
+.tags-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 7px 11px;
+    margin-bottom: 12px;
+    background-color: color-mix(in srgb, var(--box-bg) 42%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tg-rest) 60%, var(--card-border));
+    border-left: 2px solid var(--tg-rest);
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+
+    &:hover {
+        border-color: var(--tg-hover);
+        border-left-color: var(--tg-hover);
+    }
+}
+
+.tags-path {
+    font-weight: 700;
+    color: var(--heading);
+    font-size: 0.98em;
+
+    .tags-path-meta {
+        font-size: 0.84em;
+        color: var(--toc-link);
+    }
+}
+
+.tags-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tags-action-btn {
+    font-family: "Noto Sans Mono", monospace;
+    font-size: 0.78em;
+    font-weight: 700;
+    padding: 3px 9px;
+    background-color: color-mix(in srgb, var(--box-bg) 52%, transparent);
+    border: 1px solid var(--card-border);
+    color: var(--nav-link);
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        color 0.15s ease,
+        transform 0.14s ease;
+
+    &:hover {
+        border-color: var(--tg-hover);
+        color: var(--link-hover);
+        transform: translate(-1px, -1px);
+    }
+}
+
+.tags-search {
+    font-family: "Noto Sans Mono", monospace;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 0.86em;
+    padding: 7px 11px;
+    margin-bottom: 14px;
+    background-color: color-mix(in srgb, var(--box-bg) 56%, transparent);
+    color: var(--fg);
+    border: 1px solid color-mix(in srgb, var(--tg-rest) 48%, var(--card-border));
+    outline: none;
+    transition: border-color 0.2s ease;
+
+    &:focus {
+        border-color: var(--tg-hover);
+    }
+}
+
+.tags-tree {
+    padding: 14px 16px;
+    background-color: color-mix(in srgb, var(--card-bg) 38%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tg-rest) 68%, var(--card-border));
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--card-border) 50%, transparent);
+    box-sizing: border-box;
+    transition:
+        background-color 0.25s ease,
+        border-color 0.2s ease;
+
+    &:hover {
+        border-color: var(--tg-hover);
+    }
+}
+
+.tags-root {
+    font-weight: 700;
+    color: var(--tg-rest);
+    margin-bottom: 6px;
+    transition: color 0.2s ease;
+}
+
+.tag-dirs {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 18px;
+}
+
+.tag-dir {
+    position: relative;
+    padding: 4px 0;
+
+    &::before {
+        content: "";
+        position: absolute;
+        left: -12px;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background-color: var(--card-border);
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: -12px;
+        top: 16px;
+        width: 10px;
+        height: 1px;
+        background-color: var(--card-border);
+    }
+
+    &:last-child::before,
+    &.is-last-visible::before {
+        bottom: auto;
+        height: 16px;
+    }
+
+    &.is-targeted > .tag-dir-row {
+        background-color: color-mix(in srgb, var(--tg-hover) 14%, transparent);
+        border-color: var(--tg-hover);
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.tag-dir-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 3px 6px;
+    border: 1px solid transparent;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+
+    &:hover {
+        background-color: color-mix(in srgb, var(--box-bg) 52%, transparent);
+    }
+}
+
+.tag-dir-left {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+}
+
+.tag-dir-toggle {
+    font-family: "Noto Sans Mono", monospace;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--nav-link);
+    font-weight: 700;
+    font-size: 0.85em;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    &:hover {
+        color: var(--link-hover);
+    }
+}
+
+.tag-dir-label {
+    display: inline-flex;
+    align-items: baseline;
+    cursor: pointer;
+}
+
+.tag-dir-name {
+    margin: 0;
+    font-size: 1em;
+    font-weight: 700;
+    color: var(--heading);
+    line-height: 1.4;
+
+    .anchor {
+        padding-left: 16px;
+    }
+}
+
+.tag-dir-slash {
+    color: var(--nav-link);
+    font-weight: 700;
+}
+
+.tag-dir-count {
+    font-size: 0.8em;
+    color: var(--toc-link);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.tag-files-clip {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease;
+}
+
+.tag-dir.is-open > .tag-files-clip {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.tag-files-inner {
+    overflow: hidden;
+    min-height: 0;
+    padding: 0;
+    transition: padding 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tag-dir.is-open > .tag-files-clip > .tag-files-inner {
+    padding: 2px 0 6px;
+}
+
+.tag-files {
+    list-style: none;
+    margin: 0 0 0 8px;
+    padding: 0 0 0 18px;
+}
+
+.tag-file {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 6px;
+    transition:
+        background-color 0.15s ease,
+        transform 0.12s ease;
+
+    &::before {
+        content: "";
+        position: absolute;
+        left: -12px;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background-color: var(--card-border);
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: -12px;
+        top: 14px;
+        width: 10px;
+        height: 1px;
+        background-color: var(--card-border);
+    }
+
+    &:last-child::before,
+    &.is-last-visible::before {
+        bottom: auto;
+        height: 14px;
+    }
+
+    &:hover {
+        background-color: color-mix(in srgb, var(--box-bg) 52%, transparent);
+
+        &::after {
+            background-color: var(--tg-hover);
+        }
+
+        .tag-file-title {
+            color: var(--link-hover);
+        }
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.tag-file-main {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+}
+
+.tag-file-no {
+    font-size: 0.82em;
+    color: var(--nav-link);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.tag-file-title {
+    font-size: 0.92em;
+    word-break: break-word;
+}
+
+.tag-file-meta {
+    font-size: 0.78em;
+    color: var(--fg);
+    opacity: 0.72;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.tags-empty {
+    padding: 14px;
+    text-align: center;
+    color: var(--fg);
+    opacity: 0.8;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+@media only screen and (max-width: 576px) {
+    .tags-toolbar {
+        gap: 8px 10px;
+        margin-bottom: 10px;
+    }
+
+    .tags-path {
+        font-size: 0.96em;
+    }
+
+    .tags-action-btn {
+        font-size: 0.76em;
+        padding: 2px 7px;
+    }
+
+    .tags-search {
+        font-size: 0.84em;
+        padding: 6px 9px;
+        margin-bottom: 12px;
+    }
+
+    .tags-tree {
+        padding: 10px 12px;
+        box-shadow: 3px 3px 0 color-mix(in srgb, var(--card-border) 50%, transparent);
+    }
+
+    .tag-dirs {
+        padding-left: 14px;
+    }
+
+    .tag-file {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    .tag-file-title {
+        font-size: 0.88em;
+    }
+
+    .tag-file-meta {
+        font-size: 0.75em;
+    }
+}

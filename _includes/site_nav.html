@@ -1,0 +1,9 @@
+<nav>
+    {% for item in site.data.navigation %}
+    <a href="{{ item.link }}" {% if page.url == item.link %}class="current"{% endif %}>
+        {{ item.name }}
+    </a>
+    {% endfor %}
+    <button type="button" class="term-path-toggle" id="term-path-toggle" aria-expanded="true" aria-controls="term-path-body" title="Toggle terminal path">&gt;_</button>
+</nav>
+{% include page_path.html %}

@@ -1,19 +1,17 @@
 ---
 layout: default
 title: Tags Cog
+tab_title: site.tech.geralt.tags
 toc: true
 anchor: true
 sidenav: true
-collection: geralt_docs
+collection: geralt-docs
 ---
 # Tags Cog
 
 A simple way to send a particular content upon being requested multiple times or to send content for trolling to. Either way, it is very useful
 
-<span class="cb">&lt;arg&gt;</span> = required argument.<br>
-<span class="cb">[arg]</span> = optional argument.<br>
-No need to type out <> and [].
-{:.info}
+{% include command_legend.html %}
 
 ## Tag Delete
 {%
@@ -120,6 +118,5 @@ No need to type out <> and [].
 	back="/geralt-docs/moderation.html"
 	next="/geralt-docs/utility.html"
 	_back="Moderation Cog"
-	_next="Utility
-     Cog"
+	_next="Utility Cog"
 %}

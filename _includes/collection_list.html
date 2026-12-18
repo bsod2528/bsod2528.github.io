@@ -1,0 +1,10 @@
+{% if include.sort %}
+{% assign col_docs = site[include.collection] | sort: include.sort %}
+{% else %}
+{% assign col_docs = site[include.collection] %}
+{% endif %}
+<ul>
+    {% for doc in col_docs %}
+    <li><a href="{{ doc.url }}">{{ doc.title }}</a></li>
+    {% endfor %}
+</ul>

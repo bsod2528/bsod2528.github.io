@@ -1,6 +1,6 @@
 .cb {
-    color: rgb(255, 255, 255);
-    background-color: rgb(51, 44, 44);
+    color: var(--heading);
+    background-color: var(--code-bg);
 }
 
 .gta {
@@ -15,16 +15,16 @@
 
 .fc {
     color: white;
-    background-color: #6666fd;
+    background-color: #4848e8;
 }
 
 .html {
     color: rgb(255, 255, 255);
-    background-color: #e34c26;
+    background-color: #c23616;
 }
 
 .sql {
-    color: rgb(255, 255, 255);
+    color: #140c00;
     background-color: #e38c00;
 }
 
@@ -45,7 +45,7 @@
 
 .scss {
     color: white;
-    background-color: #c6538c;
+    background-color: #a83870;
 }
 
 .shell {

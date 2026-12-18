@@ -1,0 +1,121 @@
+.toc {
+    position: sticky;
+    top: 20px;
+    align-self: flex-start;
+    height: auto;
+    padding: 0 14px 0 24px;
+    box-sizing: border-box;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+
+    .toc-toggle {
+        display: none;
+    }
+
+    .table-of-contents {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 0.8em;
+
+        ul {
+            list-style: none;
+            margin: 2px 0 2px 0;
+            padding: 0 0 0 20px;
+        }
+
+        li {
+            margin: 2px 0;
+            padding: 1px 0;
+        }
+
+        a {
+            display: inline-block;
+            width: auto;
+            height: auto;
+            padding: 1px 0;
+            color: var(--toc-link);
+            font-weight: 500;
+            text-decoration: none;
+            line-height: 1.45;
+            word-break: break-word;
+            transition: color 0.15s ease;
+
+            &::before {
+                content: none;
+                color: var(--card-border);
+                transition: color 0.15s ease;
+            }
+
+            &:hover {
+                color: var(--link-hover);
+
+                &::before {
+                    color: var(--link);
+                }
+            }
+
+            &.is-active {
+                color: var(--nav-link);
+                font-weight: 700;
+
+                &::before {
+                    color: var(--nav-link);
+                }
+            }
+        }
+
+        ul a::before {
+            content: "- ";
+        }
+
+        ul ul a::before {
+            content: "> ";
+        }
+    }
+}
+
+.toc.is-mobile-toc {
+    position: static;
+    align-self: stretch;
+    max-height: none;
+    overflow: visible;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 12px 0;
+
+    .toc-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 4px 0 8px;
+        background: transparent;
+        border: none;
+        font-family: "Noto Sans Mono", monospace;
+        font-size: 0.82em;
+        font-weight: 700;
+        color: var(--toc-link);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--heading);
+        }
+    }
+
+    .toc-body {
+        display: block;
+        padding-bottom: 8px;
+    }
+
+    .table-of-contents {
+        padding-left: 6px;
+        font-size: 0.82em;
+    }
+
+    &.is-collapsed {
+        .toc-body {
+            display: none;
+        }
+    }
+}

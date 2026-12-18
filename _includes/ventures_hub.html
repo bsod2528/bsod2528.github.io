@@ -1,0 +1,21 @@
+{% assign categories = site.data.ventures | map: "category" | uniq %}
+<div class="v-filter">
+    <button class="v-filter-btn active" data-filter="all">all <span class="v-count"></span></button>
+    {% for cat in categories %}
+    <button class="v-filter-btn" data-filter="{{ cat }}">{{ cat }} <span class="v-count"></span></button>
+    {% endfor %}
+    <span class="v-filter-sep" aria-hidden="true">|</span>
+    <button type="button" class="v-filter-cal" id="v-cal-toggle-btn" aria-expanded="false" aria-controls="venture-calendar-wrap">calendar</button>
+</div>
+<div class="v-calendar-wrap" id="venture-calendar-wrap">
+    <div class="v-calendar-inner">
+        <div class="v-calendar" id="venture-calendar"></div>
+    </div>
+</div>
+<div class="venture-grid">
+    {% for venture in site.data.ventures %}
+    {% include venture_card.html venture=venture index=forloop.index %}
+    {% endfor %}
+</div>
+<script src="/assets/js/project_toggler.js?v={{ site.time | date: '%s' }}"></script>
+<script>initVentureFilter();</script>

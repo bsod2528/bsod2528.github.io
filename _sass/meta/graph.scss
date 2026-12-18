@@ -1,0 +1,330 @@
+.graph-container {
+    margin: 16px 0;
+    background-color: var(--card-bg);
+    border: 1.5px solid var(--card-border);
+    border-top: 3px solid var(--link);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease;
+
+    &.is-expanded {
+        position: fixed;
+        inset: 16px;
+        margin: 0;
+        z-index: 9500;
+        box-shadow: 0 16px 48px var(--shadow-color);
+
+        .graph-stage {
+            flex: 1 1 0;
+            height: auto;
+            min-height: 0;
+        }
+    }
+}
+
+.graph-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background-color: var(--box-bg);
+    border-bottom: 1px solid var(--card-border);
+}
+
+.graph-search {
+    font-family: "Noto Sans Mono", monospace;
+    font-size: 0.85em;
+    flex: 1 1 180px;
+    min-width: 140px;
+    padding: 6px 10px;
+    background-color: var(--bg);
+    color: var(--fg);
+    border: 1.5px solid var(--card-border);
+    outline: none;
+    transition: border-color 0.2s ease;
+
+    &:focus {
+        border-color: var(--link);
+    }
+}
+
+.graph-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.graph-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.82em;
+    color: var(--fg);
+    cursor: pointer;
+    user-select: none;
+
+    input {
+        accent-color: var(--link);
+        cursor: pointer;
+    }
+}
+
+.graph-btn {
+    font-family: "Noto Sans Mono", monospace;
+    font-size: 0.82em;
+    font-weight: 700;
+    padding: 5px 10px;
+    background-color: var(--card-bg);
+    color: var(--fg);
+    border: 1px solid var(--card-border);
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        color 0.15s ease,
+        background-color 0.15s ease;
+
+    &:hover {
+        border-color: var(--link);
+        color: var(--heading);
+    }
+
+    &.active {
+        background-color: var(--link);
+        border-color: var(--link);
+        color: #ffffff;
+    }
+}
+
+.graph-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 8px 14px;
+    font-size: 0.8em;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.graph-legend-item {
+    font-family: "Noto Sans Mono", monospace;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--fg);
+    cursor: pointer;
+    transition:
+        opacity 0.2s ease,
+        border-color 0.2s ease;
+
+    &:hover {
+        border-color: var(--card-border);
+    }
+
+    &.is-muted {
+        opacity: 0.4;
+    }
+}
+
+.graph-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.graph-stage {
+    position: relative;
+    width: 100%;
+    height: 520px;
+    overflow: hidden;
+    background-color: var(--bg);
+}
+
+#obsidian-graph-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+
+    &.is-dragging {
+        cursor: grabbing;
+    }
+
+    &.is-hovering {
+        cursor: pointer;
+    }
+}
+
+.graph-zoom {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 3;
+}
+
+.graph-zoom-btn {
+    font-family: "Noto Sans Mono", monospace;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9em;
+    font-weight: 700;
+    background-color: var(--card-bg);
+    color: var(--fg);
+    border: 1px solid var(--card-border);
+    cursor: pointer;
+    opacity: 0.9;
+    transition:
+        border-color 0.15s ease,
+        color 0.15s ease;
+
+    &:hover {
+        border-color: var(--link);
+        color: var(--heading);
+    }
+}
+
+.graph-stats {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    font-size: 0.76em;
+    padding: 4px 8px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    color: var(--fg);
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.graph-inspector {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: 440px;
+    padding: 12px 14px;
+    background-color: var(--card-bg);
+    border: 1.5px solid var(--link);
+    box-shadow: 0 10px 28px var(--shadow-color);
+    z-index: 4;
+    font-size: 0.85em;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.graph-insp-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.graph-insp-title {
+    font-weight: 700;
+    color: var(--heading);
+    font-size: 1.05em;
+}
+
+.graph-insp-close {
+    font-family: "Noto Sans Mono", monospace;
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--fg);
+    cursor: pointer;
+    padding: 1px 6px;
+    font-size: 0.85em;
+
+    &:hover {
+        border-color: var(--link);
+        color: var(--heading);
+    }
+}
+
+.graph-insp-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85em;
+    color: var(--toc-link);
+    margin-bottom: 8px;
+}
+
+.graph-insp-neighbors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 76px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+
+.graph-insp-chip {
+    font-family: "Noto Sans Mono", monospace;
+    font-size: 0.8em;
+    padding: 2px 7px;
+    background-color: var(--box-bg);
+    border: 1px solid var(--card-border);
+    color: var(--fg);
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--link);
+        color: var(--heading);
+    }
+}
+
+.graph-insp-open {
+    display: inline-block;
+    padding: 5px 12px;
+    font-size: 0.88em;
+    font-weight: 700;
+    background-color: var(--link);
+    color: #ffffff;
+    text-decoration: none;
+
+    &:hover {
+        color: #ffffff;
+        filter: brightness(1.1);
+    }
+}
+
+@media only screen and (max-width: 576px) {
+    .graph-toolbar {
+        padding: 8px 10px;
+        gap: 8px;
+    }
+
+    .graph-legend {
+        padding: 6px 10px;
+        gap: 6px 10px;
+        font-size: 0.76em;
+    }
+
+    .graph-stage {
+        height: 360px;
+    }
+
+    .graph-container.is-expanded {
+        inset: 8px;
+    }
+}

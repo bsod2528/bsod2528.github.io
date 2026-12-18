@@ -1,20 +1,85 @@
 .box-1 {
-    padding: 5px;
+    padding: 10px 14px;
     width: 100%;
-    background-color: var(--box-one-bg-colour);
+    background-color: var(--box-bg);
+    border: 1px solid var(--card-border);
     box-sizing: border-box;
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease;
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
 }
 
 .box-2 {
-    padding: 5px;
+    padding: 12px 18px;
     width: 100%;
     background-color: var(--box-one-bg-colour);
+    border-left: 3px solid var(--nav-link);
+    border-right: 3px solid var(--nav-link);
     box-sizing: border-box;
     text-align: center;
+    transition:
+        background-color 0.25s ease,
+        border-color 0.2s ease;
+
+    .quote-text {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .quote-line {
+        font-style: italic;
+        font-weight: 700;
+        color: var(--heading);
+
+        &::before,
+        &::after {
+            color: var(--nav-link);
+            transition: color 0.2s ease;
+        }
+
+        &::before {
+            content: '"';
+            margin-right: 2px;
+        }
+
+        &::after {
+            content: '"';
+            margin-left: 2px;
+        }
+    }
+
+    .quote-author {
+        font-size: 0.85em;
+        color: var(--toc-link);
+    }
+
+    &:hover {
+        border-left-color: var(--link);
+        border-right-color: var(--link);
+
+        .quote-line::before,
+        .quote-line::after {
+            color: var(--link);
+        }
+    }
 }
 
 @media only screen and (max-width: 576px) {
-    .box-1, .box-2 {
-        font-size: 15px;
+    .box-1,
+    .box-2 {
+        font-size: 0.94em;
+        padding: 10px 12px;
     }
 }

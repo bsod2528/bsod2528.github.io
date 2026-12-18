@@ -1,19 +1,17 @@
 ---
 layout: default
 title: Meta Cog
+tab_title: site.tech.geralt.meta
 toc: true
 anchor: true
 sidenav: true
-collection: geralt_docs
+collection: geralt-docs
 ---
 # Meta Cog
 
 Bunch of commands which don't fit into any one particular cog, thus meta was born!
 
-<span class="cb">&lt;arg&gt;</span> = required argument.<br>
-<span class="cb">[arg]</span> = optional argument.<br>
-No need to type out <> and [].
-{:.info}
+{% include command_legend.html %}
 
 ## Google
 {%

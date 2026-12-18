@@ -1,0 +1,130 @@
+.sc-screen {
+    aspect-ratio: auto;
+    padding: 24px 28px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.sc-stats-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 520px;
+}
+
+.sc-stat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    background-color: rgba(0, 0, 0, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.sc-stat-k {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.sc-stat-v {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.55em;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #ffffff;
+}
+
+.sc-stat-note {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7em;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.sc-player-wrap {
+    padding: 14px 18px 12px;
+}
+
+.sc-player-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #000000;
+    border: 1px solid var(--card-border);
+
+    video,
+    iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        object-fit: contain;
+    }
+}
+
+.sc-sound-overlay {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    z-index: 3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78em;
+    font-weight: 700;
+    padding: 5px 10px;
+    background-color: rgba(0, 120, 215, 0.92);
+    color: #ffffff;
+    border: 1px solid #ffffff;
+    cursor: pointer;
+
+    &:hover {
+        background-color: #0078d7;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.sc-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.76em;
+    color: var(--heading-sub);
+}
+
+.sc-unmute {
+    font-family: inherit;
+    font-size: 1em;
+    font-weight: 700;
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--link);
+    padding: 2px 8px;
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--link-hover);
+        color: var(--link-hover);
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+@media only screen and (max-width: 576px) {
+    .sc-stats-row {
+        grid-template-columns: 1fr;
+    }
+
+    .sc-player-wrap {
+        padding: 12px 14px 10px;
+    }
+}

@@ -1,5 +1,7 @@
 ---
 layout: default
+title: Working
+tab_title: site.tech.vr16.working
 toc: true
 order: 1
 anchor: true
@@ -7,7 +9,7 @@ sidenav: true
 collection: vr16-docs
 ---
 
-VR16 CPU [Home Page](/pages/projects/vr16.html)
+VR16 CPU [Home Page](/pages/ventures/vr16.html)
 {:.info}
 
 # Ideal working of VR16
@@ -30,8 +32,8 @@ So, it all starts with a simple clock pulse.
 
 {%
     include paginate.html
-	back="/vr16-docs/isa.html"
-    next="/pages/projects/vr16.html"
-	_back="Instruction Set"
-    _next="VR16 Home Page"
+	back="/pages/ventures/vr16.html"
+    next="/vr16-docs/isa.html"
+	_back="VR16 Home Page"
+    _next="Instruction Set"
 %}

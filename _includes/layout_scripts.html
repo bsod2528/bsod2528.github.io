@@ -1,0 +1,18 @@
+{% include dock_player.html %}
+{% include corner_dock.html %}
+<script src="/assets/js/dock_player.js?v={{ site.time | date: '%s' }}"></script>
+<script src="/assets/js/router.js?v={{ site.time | date: '%s' }}"></script>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/term_path.js"></script>
+{% if page.collection == "geralt-docs" %}
+    <script src="/assets/js/command_ui.js"></script>
+{% endif %}
+{% if include.post %}
+    <script src="/assets/js/post_read.js?v={{ site.time | date: '%s' }}"></script>
+{% endif %}
+<script src="/assets/js/prism.js"></script>
+<script src="/assets/js/go_up.js"></script>
+<script src="/assets/js/scroll.js"></script>
+<script src="/assets/js/responsive.js"></script>
+<script src="/assets/js/analytics.js?v={{ site.time | date: '%s' }}"></script>
+<script src="https://keepandroidopen.org/banner.js?animation=on&hidebutton=on"></script>

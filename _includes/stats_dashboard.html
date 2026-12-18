@@ -1,0 +1,720 @@
+{% assign dash_mode = include.mode | default: "site" %}
+{% if dash_mode == "repo" %}
+    {% assign repo = include.repo | default: page.repo %}
+    {% assign st = site.data.venture_stats[repo] %}
+    {% assign repo_slug = repo | split: "/" | last | downcase %}
+    {% assign sys_cmd = include.cmd | default: page.sysinfo_cmd %}
+    {% if sys_cmd == nil or sys_cmd == "" %}
+        {% capture sys_cmd %}./stats.sh --repo {{ repo_slug }}{% endcapture %}
+    {% endif %}
+    {% assign venture_url = include.venture_url | default: page.venture_url %}
+    {% assign venture_name = include.venture_name | default: page.venture_name | default: "venture" %}
+    {% assign repo_path = repo %}
+{% else %}
+    {% assign st = site.data.site_stats %}
+    {% assign sys_cmd = include.cmd | default: page.sysinfo_cmd | default: "./stats.sh --summary" %}
+    {% assign repo_path = "bsod2528/bsod2528.github.io" %}
+    {% assign total_words = 0 %}
+    {% assign longest_post = site.posts.first %}
+    {% assign longest_word_count = 0 %}
+    {% assign shortest_post = site.posts.first %}
+    {% assign shortest_word_count = 9999999 %}
+    {% for post in site.posts %}
+        {% assign word_count = post.content | number_of_words %}
+        {% assign total_words = total_words | plus: word_count %}
+        {% if word_count > longest_word_count %}
+            {% assign longest_word_count = word_count %}
+            {% assign longest_post = post %}
+        {% endif %}
+        {% if word_count < shortest_word_count %}
+            {% assign shortest_word_count = word_count %}
+            {% assign shortest_post = post %}
+        {% endif %}
+    {% endfor %}
+    {% if site.posts.size > 0 %}
+        {% assign average_words = total_words | divided_by: site.posts.size %}
+    {% else %}
+        {% assign average_words = 0 %}
+    {% endif %}
+    {% assign est_read_mins = total_words | divided_by: 200 %}
+    {% assign posts_by_year = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+    {% assign max_year_words = 1 %}
+    {% for yr in posts_by_year %}
+        {% assign yr_words = 0 %}
+        {% for p in yr.items %}
+            {% assign pw = p.content | number_of_words %}
+            {% assign yr_words = yr_words | plus: pw %}
+        {% endfor %}
+        {% if yr_words > max_year_words %}
+            {% assign max_year_words = yr_words %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% if st == nil %}
+<p class="info">Repository stats haven't been generated yet. Run the stats script to populate the data file.</p>
+{% else %}
+{% assign total_loc = 0 %}
+{% for item in st.code %}
+    {% assign total_loc = total_loc | plus: item.lines %}
+{% endfor %}
+<div class="stats-page" id="stats-page" data-sysinfo-cmd="{{ sys_cmd }}">
+    <div class="stats-toolbar">
+        <div class="stats-path">
+            {% if dash_mode == "repo" %}
+            <a class="stats-repo-link" href="https://github.com/{{ repo_path }}" target="_blank" rel="noopener">{{ repo_path }} ↗</a>
+                {% if venture_url %}
+            <span class="stats-sep" aria-hidden="true">&amp;&amp;</span>
+            <a class="stats-repo-back" href="{{ venture_url }}">← {{ venture_name }}</a>
+                {% endif %}
+            {% else %}
+            <span class="stats-path-meta">telemetry</span>
+            <span class="stats-sep" aria-hidden="true">::</span>
+            <a class="stats-repo-link" href="https://github.com/{{ repo_path }}" target="_blank" rel="noopener">{{ repo_path }} ↗</a>
+            {% endif %}
+        </div>
+        <div class="stats-view-toggle" role="group" aria-label="Stats display mode">
+            <button type="button" class="stats-view-btn active" data-stats-mode="visual">[visual]</button>
+            <button type="button" class="stats-view-btn" data-stats-mode="raw">[sysinfo]</button>
+        </div>
+    </div>
+    <div class="stats-kpi-strip">
+        {% if dash_mode == "repo" %}
+        <div class="stats-kpi-slot">
+            <span class="stats-kpi-top"><span class="stats-kpi-idx">01</span><span class="stats-kpi-label">git commits</span></span>
+            <span class="stats-kpi-val stats-count" data-count="{{ st.git.commits }}">{{ st.git.commits }}</span>
+        </div>
+        <div class="stats-kpi-slot">
+            <span class="stats-kpi-top"><span class="stats-kpi-idx">02</span><span class="stats-kpi-label">lines of code</span></span>
+            <span class="stats-kpi-val stats-count" data-count="{{ total_loc }}">{{ total_loc }}</span>
+        </div>
+        <div class="stats-kpi-slot">
+            <span class="stats-kpi-top"><span class="stats-kpi-idx">03</span><span class="stats-kpi-label">files</span></span>
+            <span class="stats-kpi-val stats-count" data-count="{{ st.files.total }}">{{ st.files.total }}</span>
+        </div>
+        <div class="stats-kpi-slot">
+            <span class="stats-kpi-top"><span class="stats-kpi-idx">04</span><span class="stats-kpi-label">folders</span></span>
+            <span class="stats-kpi-val stats-count" data-count="{{ st.files.folders }}">{{ st.files.folders }}</span>
+        </div>
+        {% else %}
+        <div class="stats-kpi-slot">
+            <span class="stats-kpi-top"><span class="stats-kpi-idx">01</span><span class="stats-kpi-label">posts</span></span>
+            <span class="stats-kpi-val stats-count" data-count="{{ site.posts | size }}">{{ site.posts | size }}</span>
+        </div>
+        <div class="stats-kpi-slot">
+            <span class="stats-kpi-top"><span class="stats-kpi-idx">02</span><span class="stats-kpi-label">blog words (~{{ est_read_mins }}m)</span></span>
+            <span class="stats-kpi-val stats-count" data-count="{{ total_words }}">{{ total_words }}</span>
+        </div>
+        <div class="stats-kpi-slot">
+            <span class="stats-kpi-top"><span class="stats-kpi-idx">03</span><span class="stats-kpi-label">lines of code</span></span>
+            <span class="stats-kpi-val stats-count" data-count="{{ total_loc }}">{{ total_loc }}</span>
+        </div>
+        <div class="stats-kpi-slot">
+            <span class="stats-kpi-top"><span class="stats-kpi-idx">04</span><span class="stats-kpi-label">git commits</span></span>
+            <span class="stats-kpi-val stats-count" data-count="{{ st.git.commits }}">{{ st.git.commits }}</span>
+        </div>
+        {% endif %}
+    </div>
+    <div class="stats-visual-view" id="stats-visual-view">
+        {% if dash_mode == "site" %}
+        <div class="stats-section">
+            <div class="stats-section-head">
+                <h2 id="writing-telemetry">Writing Telemetry</h2>
+                <span class="stats-badge">words / year</span>
+            </div>
+            <div class="stats-card">
+                <div class="stats-summary-line">
+                    <span>avg <strong>{{ average_words }}</strong> words/post</span>
+                    <span class="stats-sep">&amp;&amp;</span>
+                    <span><a href="/pages/tags.html"><strong>{{ site.tags | size }}</strong> tags</a></span>
+                    <span class="stats-sep">&amp;&amp;</span>
+                    <span><a href="/pages/archive.html"><strong>{{ posts_by_year | size }}</strong> years active</a></span>
+                </div>
+                <div class="stats-cadence" id="stats-cadence">
+                    {% for yr in posts_by_year %}
+                        {% assign yr_words = 0 %}
+                        {% for p in yr.items %}
+                            {% assign pw = p.content | number_of_words %}
+                            {% assign yr_words = yr_words | plus: pw %}
+                        {% endfor %}
+                        {% assign w_pct = yr_words | times: 100 | divided_by: max_year_words %}
+                    <a class="stats-cadence-row{% if yr_words == max_year_words %} is-peak{% endif %}" href="/pages/archive.html#{{ yr.name }}">
+                        <div class="stats-cadence-line">
+                            <span class="stats-cadence-year">{{ yr.name }}</span>
+                            <span class="stats-cadence-posts">{{ yr.items.size }} {% if yr.items.size == 1 %}post{% else %}posts{% endif %}</span>
+                            <span class="stats-cadence-leader" aria-hidden="true"></span>
+                            <span class="stats-cadence-val">{{ yr_words }} words</span>
+                        </div>
+                        <span class="stats-cadence-track">
+                            <span class="stats-cadence-fill" style="width: {{ w_pct }}%;"></span>
+                        </span>
+                    </a>
+                    {% endfor %}
+                </div>
+                <div class="stats-fold">
+                    <div class="stats-fold-bar">
+                        <button type="button" class="stats-fold-toggle" aria-expanded="false" data-fold-label="extremes &amp; {{ site.tags | size }} tags">[+] show extremes &amp; {{ site.tags | size }} tags</button>
+                    </div>
+                    <div class="stats-fold-clip" aria-hidden="true">
+                        <div class="stats-fold-inner">
+                            <div class="stats-extremes">
+                                <a class="stats-extreme-card stats-extreme-card--long" href="{{ longest_post.url }}">
+                                    <span class="stats-extreme-kicker">longest post</span>
+                                    <span class="stats-extreme-title">{{ longest_post.title }}</span>
+                                    {% assign long_mins = longest_word_count | divided_by: 200 %}
+                                    <span class="stats-extreme-meta">{{ longest_word_count }} words · ~{% if long_mins < 1 %}1{% else %}{{ long_mins }}{% endif %}m read</span>
+                                </a>
+                                <a class="stats-extreme-card stats-extreme-card--short" href="{{ shortest_post.url }}">
+                                    <span class="stats-extreme-kicker">shortest post</span>
+                                    <span class="stats-extreme-title">{{ shortest_post.title }}</span>
+                                    <span class="stats-extreme-meta">{{ shortest_word_count }} words · brief note</span>
+                                </a>
+                            </div>
+                            <div class="stats-tag-bars">
+                                <div class="stats-sublabel">top tags across posts</div>
+                                <div class="stats-tag-cloud">
+                                    {% assign sorted_tags = site.tags | sort %}
+                                    {% for tag in sorted_tags %}
+                                        {% assign tpct = tag[1].size | times: 100 | divided_by: site.posts.size %}
+                                    <a class="stats-tag-chip" href="/pages/tags.html#{{ tag[0] }}" title="{{ tag[1].size }} posts ({{ tpct }}% of blog)">
+                                        <span class="stats-tag-name">#{{ tag[0] }}</span>
+                                        <span class="stats-tag-count">{{ tag[1].size }}</span>
+                                    </a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="stats-section" id="stats-reader-section">
+            <div class="stats-section-head">
+                <h2 id="reader-engagement">Reader Engagement</h2>
+                <span class="stats-badge">live telemetry</span>
+            </div>
+            <div class="stats-card" id="stats-reader-card">
+                <div class="stats-summary-line stats-eng-summary">
+                    <span class="stats-eng-live"><span class="post-live-dot" aria-hidden="true"></span><strong id="stats-live-readers">—</strong> reading now</span>
+                    <span class="stats-sep">&amp;&amp;</span>
+                    <span><strong id="stats-total-reads">—</strong> total reads</span>
+                    <span class="stats-sep">&amp;&amp;</span>
+                    <span><strong id="stats-total-likes">—</strong> <span class="stats-eng-heart" aria-hidden="true">&#9829;</span> post likes</span>
+                </div>
+                <div class="stats-fold stats-fold--flush">
+                    <div class="stats-fold-bar">
+                        <button type="button" class="stats-fold-toggle" aria-expanded="false" data-fold-label="per-post breakdown ({{ site.posts | size }})">[+] show per-post breakdown ({{ site.posts | size }})</button>
+                        <div class="stats-mini-tabs" role="group" aria-label="Sort post breakdown">
+                            <button type="button" class="stats-mini-btn active" data-eng-sort="likes">by likes</button>
+                            <button type="button" class="stats-mini-btn" data-eng-sort="reads">by reads</button>
+                            <button type="button" class="stats-mini-btn" data-eng-sort="latest">latest</button>
+                        </div>
+                    </div>
+                    <div class="stats-fold-clip" aria-hidden="true">
+                        <div class="stats-fold-inner">
+                            <div class="stats-eng-list" id="stats-eng-list">
+                                {% for post in site.posts %}
+                                <a class="stats-eng-row" href="{{ post.url }}" data-eng-slug="{{ post.url }}" data-eng-order="{{ forloop.index0 }}" data-eng-reads="0" data-eng-likes="0">
+                                    <span class="stats-eng-title">{% if post.blog_no %}<span class="stats-eng-no">#{{ post.blog_no }}</span> {% endif %}{{ post.title }}</span>
+                                    <span class="stats-cadence-leader" aria-hidden="true"></span>
+                                    <span class="stats-eng-nums">
+                                        <span class="stats-eng-live-tag" hidden>0 reading</span>
+                                        <span class="stats-eng-reads-tag">— reads</span>
+                                        <span class="stats-eng-likes-tag"><span class="stats-eng-heart" aria-hidden="true">&#9829;</span> <span class="stats-eng-likes-num">—</span></span>
+                                    </span>
+                                </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% include music_stats.html %}
+        {% endif %}
+        {% if st.code.size > 0 %}
+        <div class="stats-section">
+            <div class="stats-section-head">
+                <h2 id="codebase-stats">Codebase Stats</h2>
+                <span class="stats-badge">{{ st.code.size }} {% if st.code.size == 1 %}language{% else %}languages{% endif %}</span>
+            </div>
+            <div class="stats-card">
+                <div class="stats-summary-line">
+                    <span><strong class="stats-count" data-count="{{ st.files.total }}">{{ st.files.total }}</strong> total files</span>
+                    <span class="stats-sep">&amp;&amp;</span>
+                    <span><strong class="stats-count" data-count="{{ st.files.folders }}">{{ st.files.folders }}</strong> folders</span>
+                    <span class="stats-sep">&amp;&amp;</span>
+                    <span><strong class="stats-count" data-count="{{ total_loc }}">{{ total_loc }}</strong> lines of code</span>
+                </div>
+                <div class="stats-dna-bar" id="stats-dna-bar" aria-label="Codebase language breakdown">
+                    {% for item in st.code %}
+                        {% if total_loc > 0 %}
+                            {% assign pct = item.lines | times: 1000.0 | divided_by: total_loc | round | divided_by: 10.0 %}
+                        {% else %}
+                            {% assign pct = 0 %}
+                        {% endif %}
+                        {% if item.lines > 0 %}
+                    <div class="stats-dna-seg" data-ext="{{ item.ext }}" data-label="{{ item.label }}" data-lines="{{ item.lines }}" data-files="{{ item.files }}" data-pct="{{ pct }}" data-color="{{ item.color }}" style="width: {{ pct }}%; background-color: {{ item.color }};"></div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="stats-fold">
+                    <div class="stats-fold-bar">
+                        <button type="button" class="stats-fold-toggle" aria-expanded="false" data-fold-label="breakdown ({{ st.code.size }})">[+] show breakdown ({{ st.code.size }})</button>
+                        <div class="stats-mini-tabs" role="group" aria-label="Sort codebase stats">
+                            <button type="button" class="stats-mini-btn active" data-code-sort="lines">by lines</button>
+                            <button type="button" class="stats-mini-btn" data-code-sort="files">by files</button>
+                        </div>
+                    </div>
+                    <div class="stats-fold-clip" aria-hidden="true">
+                        <div class="stats-fold-inner">
+                            <div class="stats-code-grid" id="stats-code-grid">
+                                {% for item in st.code %}
+                                    {% if total_loc > 0 %}
+                                        {% assign pct = item.lines | times: 1000.0 | divided_by: total_loc | round | divided_by: 10.0 %}
+                                    {% else %}
+                                        {% assign pct = 0 %}
+                                    {% endif %}
+                                <div class="stats-code-row" data-ext="{{ item.ext }}" data-lines="{{ item.lines }}" data-files="{{ item.files }}" style="--row-accent: {{ item.color }};">
+                                    <div class="stats-code-top">
+                                        <div class="stats-code-left">
+                                            <span class="stats-ext-badge"><i class="stats-ext-dot" style="background-color: {{ item.color }};"></i>{{ item.label }}</span>
+                                            <span class="stats-code-files">{{ item.files }} {% if item.files == 1 %}file{% else %}files{% endif %}</span>
+                                        </div>
+                                        <div class="stats-code-right">
+                                            <span class="stats-code-loc">{{ item.lines }} loc</span>
+                                            <span class="stats-code-pct">{{ pct }}%</span>
+                                        </div>
+                                    </div>
+                                    <div class="stats-code-meter">
+                                        <span class="stats-code-meter-fill" style="width: {{ pct }}%; background-color: {{ item.color }};"></span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% if dash_mode == "site" %}
+            {% assign total_imgs = 0 %}
+            {% for m in st.media.images %}
+                {% assign total_imgs = total_imgs | plus: m.count %}
+            {% endfor %}
+            {% assign total_vid = 0 %}
+            {% for m in st.media.video %}
+                {% assign total_vid = total_vid | plus: m.count %}
+            {% endfor %}
+            {% assign total_aud = 0 %}
+            {% for m in st.media.audio %}
+                {% assign total_aud = total_aud | plus: m.count %}
+            {% endfor %}
+            {% assign total_media = total_imgs | plus: total_vid | plus: total_aud %}
+        <div class="stats-section">
+            <div class="stats-section-head">
+                <h2 id="media-stats">Media Stats</h2>
+                <span class="stats-badge">{{ total_media }} assets</span>
+            </div>
+            <div class="stats-card">
+                {% if total_media > 0 %}
+                    {% assign img_pct = total_imgs | times: 1000.0 | divided_by: total_media | round | divided_by: 10.0 %}
+                    {% assign vid_pct = total_vid | times: 1000.0 | divided_by: total_media | round | divided_by: 10.0 %}
+                    {% assign aud_pct = total_aud | times: 1000.0 | divided_by: total_media | round | divided_by: 10.0 %}
+                    {% assign all_media = st.media.images | concat: st.media.video | concat: st.media.audio %}
+                <div class="stats-media-split">
+                    <div class="stats-media-bar" id="stats-media-bar" aria-label="Media file type breakdown">
+                        {% for m in all_media %}
+                            {% if m.count > 0 %}
+                                {% assign mpct = m.count | times: 1000.0 | divided_by: total_media | round | divided_by: 10.0 %}
+                                {% case m.label %}
+                                    {% when "PNG" %}{% assign mcolor = "#9a63ff" %}
+                                    {% when "JPG" %}{% assign mcolor = "#58a6ff" %}
+                                    {% when "JPEG" %}{% assign mcolor = "#79c0ff" %}
+                                    {% when "GIF" %}{% assign mcolor = "#ff869a" %}
+                                    {% when "SVG" %}{% assign mcolor = "#f1e05a" %}
+                                    {% when "WebP" %}{% assign mcolor = "#3fb950" %}
+                                    {% when "MP4" %}{% assign mcolor = "#ff9f43" %}
+                                    {% when "MOV" %}{% assign mcolor = "#e34c26" %}
+                                    {% when "MP3" %}{% assign mcolor = "#56d4dd" %}
+                                    {% when "WAV" %}{% assign mcolor = "#c6538c" %}
+                                    {% else %}{% assign mcolor = "#9a63ff" %}
+                                {% endcase %}
+                        <span class="stats-media-seg" data-media-ext="{{ m.label }}" data-count="{{ m.count }}" data-pct="{{ mpct }}" data-color="{{ mcolor }}" style="width: {{ mpct }}%; background-color: {{ mcolor }};"></span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <div class="stats-media-legend">
+                        <span>Images: {{ total_imgs }} ({{ img_pct }}%)</span>
+                        <span class="stats-sep">&amp;&amp;</span>
+                        <span>Video: {{ total_vid }} ({{ vid_pct }}%)</span>
+                        <span class="stats-sep">&amp;&amp;</span>
+                        <span>Audio: {{ total_aud }} ({{ aud_pct }}%)</span>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="stats-fold">
+                    <div class="stats-fold-bar">
+                        <button type="button" class="stats-fold-toggle" aria-expanded="false" data-fold-label="format boxes">[+] show format boxes</button>
+                    </div>
+                    <div class="stats-fold-clip" aria-hidden="true">
+                        <div class="stats-fold-inner">
+                            <div class="stats-media-groups">
+                                <div class="stats-media-group">
+                                    <div class="stats-media-group-title">images</div>
+                                    <div class="stats-media-pills">
+                                        {% for m in st.media.images %}
+                                            {% if total_media > 0 %}{% assign mpct = m.count | times: 1000.0 | divided_by: total_media | round | divided_by: 10.0 %}{% else %}{% assign mpct = 0 %}{% endif %}
+                                            {% case m.label %}
+                                                {% when "PNG" %}{% assign mcolor = "#9a63ff" %}
+                                                {% when "JPG" %}{% assign mcolor = "#58a6ff" %}
+                                                {% when "JPEG" %}{% assign mcolor = "#79c0ff" %}
+                                                {% when "GIF" %}{% assign mcolor = "#ff869a" %}
+                                                {% when "SVG" %}{% assign mcolor = "#f1e05a" %}
+                                                {% when "WebP" %}{% assign mcolor = "#3fb950" %}
+                                                {% else %}{% assign mcolor = "#9a63ff" %}
+                                            {% endcase %}
+                                        <div class="stats-media-pill {% if m.count == 0 %}is-zero{% endif %}" data-media-ext="{{ m.label }}" data-count="{{ m.count }}" data-pct="{{ mpct }}" data-color="{{ mcolor }}" style="--pill-color: {{ mcolor }};">
+                                            <span class="stats-media-ext"><i class="stats-media-dot" style="background-color: {{ mcolor }};"></i>{{ m.label }}</span>
+                                            <span class="stats-media-num">{{ m.count }}</span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="stats-media-group">
+                                    <div class="stats-media-group-title">video</div>
+                                    <div class="stats-media-pills">
+                                        {% for m in st.media.video %}
+                                            {% if total_media > 0 %}{% assign mpct = m.count | times: 1000.0 | divided_by: total_media | round | divided_by: 10.0 %}{% else %}{% assign mpct = 0 %}{% endif %}
+                                            {% case m.label %}
+                                                {% when "MP4" %}{% assign mcolor = "#ff9f43" %}
+                                                {% when "MOV" %}{% assign mcolor = "#e34c26" %}
+                                                {% else %}{% assign mcolor = "#ff9f43" %}
+                                            {% endcase %}
+                                        <div class="stats-media-pill {% if m.count == 0 %}is-zero{% endif %}" data-media-ext="{{ m.label }}" data-count="{{ m.count }}" data-pct="{{ mpct }}" data-color="{{ mcolor }}" style="--pill-color: {{ mcolor }};">
+                                            <span class="stats-media-ext"><i class="stats-media-dot" style="background-color: {{ mcolor }};"></i>{{ m.label }}</span>
+                                            <span class="stats-media-num">{{ m.count }}</span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="stats-media-group">
+                                    <div class="stats-media-group-title">audio</div>
+                                    <div class="stats-media-pills">
+                                        {% for m in st.media.audio %}
+                                            {% if total_media > 0 %}{% assign mpct = m.count | times: 1000.0 | divided_by: total_media | round | divided_by: 10.0 %}{% else %}{% assign mpct = 0 %}{% endif %}
+                                            {% case m.label %}
+                                                {% when "MP3" %}{% assign mcolor = "#56d4dd" %}
+                                                {% when "WAV" %}{% assign mcolor = "#c6538c" %}
+                                                {% else %}{% assign mcolor = "#56d4dd" %}
+                                            {% endcase %}
+                                        <div class="stats-media-pill {% if m.count == 0 %}is-zero{% endif %}" data-media-ext="{{ m.label }}" data-count="{{ m.count }}" data-pct="{{ mpct }}" data-color="{{ mcolor }}" style="--pill-color: {{ mcolor }};">
+                                            <span class="stats-media-ext"><i class="stats-media-dot" style="background-color: {{ mcolor }};"></i>{{ m.label }}</span>
+                                            <span class="stats-media-num">{{ m.count }}</span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        <div class="stats-section">
+            <div class="stats-section-head">
+                <h2 id="git-stats">Git Stats</h2>
+                <span class="stats-badge">{{ st.git.commits }} commits · {{ st.git.branches }} {% if st.git.branches == 1 %}branch{% else %}branches{% endif %}</span>
+            </div>
+            <div class="stats-card stats-git-card">
+                <div class="stats-git-graph">
+                    <div class="stats-git-node stats-git-node--head">
+                        <span class="stats-git-rail" aria-hidden="true"><i class="stats-git-bullet"></i></span>
+                        <div class="stats-git-body">
+                            <div class="stats-git-line">
+                                <div class="stats-git-refs">
+                                    <span class="stats-git-ref">HEAD</span>
+                                    {% if st.git.latest_hash != "" %}
+                                    <a class="stats-git-sha" href="https://github.com/{{ repo_path }}/commit/{{ st.git.latest_hash }}" target="_blank" rel="noopener" title="{{ st.git.latest_hash }}">{{ st.git.latest_hash | slice: 0, 7 }} ↗</a>
+                                    {% else %}
+                                    <span class="stats-git-sha">n/a</span>
+                                    {% endif %}
+                                </div>
+                                <span class="stats-git-date">{{ st.git.latest_date }}</span>
+                            </div>
+                            <div class="stats-git-subject">{{ st.git.latest_message | escape }}</div>
+                        </div>
+                    </div>
+                    <div class="stats-git-node stats-git-node--tail">
+                        <span class="stats-git-rail" aria-hidden="true"><i class="stats-git-bullet"></i></span>
+                        <div class="stats-git-body">
+                            <div class="stats-git-meta-row">
+                                {% if st.git.first_date and st.git.first_date != "" %}
+                                <span>origin: <strong>{{ st.git.first_date }}</strong></span>
+                                <span class="stats-sep">&amp;&amp;</span>
+                                {% endif %}
+                                <span class="stats-git-fullhash">sha: <code>{{ st.git.latest_hash }}</code></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if dash_mode == "repo" %}
+            {% assign contrib = st.activity %}
+            {% assign contrib_title = "Commit Activity" %}
+            {% assign contrib_id = "commit-activity" %}
+            {% assign contrib_noun = "commits" %}
+            {% assign contrib_profile = repo | split: "/" | first %}
+            {% assign contributors = st.contributors %}
+        {% else %}
+            {% assign contrib = site.data.github_contributions %}
+            {% assign contrib_title = "GitHub Contributions" %}
+            {% assign contrib_id = "github-contributions" %}
+            {% assign contrib_noun = "contributions" %}
+            {% assign contrib_profile = contrib.user | default: "bsod2528" %}
+            {% assign contributors = contrib.contributors %}
+        {% endif %}
+        {% if contrib and contrib.weeks and contrib.weeks.size > 0 %}
+            {% assign max_wk = contrib.max_week_total | default: 1 %}
+            {% if max_wk < 1 %}{% assign max_wk = 1 %}{% endif %}
+        <div class="stats-section">
+            <div class="stats-section-head">
+                <h2 id="{{ contrib_id }}">{{ contrib_title }}</h2>
+                <span class="stats-badge">{{ contrib.total }} {{ contrib_noun }} · 52w</span>
+            </div>
+            <div class="stats-card stats-contrib-card" data-profile="{{ contrib_profile }}" data-repo="{{ repo_path }}" data-mode="{{ dash_mode }}">
+                <div class="stats-summary-line">
+                    <span><strong>{{ contrib.active_days }}</strong> active days</span>
+                    <span class="stats-sep">&amp;&amp;</span>
+                    <span>longest streak <strong>{{ contrib.longest_streak }}d</strong></span>
+                    <span class="stats-sep">&amp;&amp;</span>
+                    <span>peak <strong>{{ contrib.max_day_count }}</strong>/day</span>
+                </div>
+                <div class="stats-contrib-scroll">
+                    <div class="stats-contrib-board" style="--contrib-weeks: {{ contrib.weeks.size }};" data-noun="{{ contrib_noun }}">
+                        <div class="stats-fold stats-fold--plain">
+                            <div class="stats-fold-bar">
+                                <button type="button" class="stats-fold-toggle" aria-expanded="false" data-fold-label="weekly graph">[+] show weekly graph</button>
+                            </div>
+                            <div class="stats-fold-clip" aria-hidden="true">
+                                <div class="stats-fold-inner">
+                                    <div class="stats-contrib-graph-row">
+                                        <div class="stats-contrib-yaxis" id="stats-activity-yaxis" aria-hidden="true"></div>
+                                        <div class="stats-activity-xy" id="stats-activity-xy" aria-label="Weekly {{ contrib_noun }} X-Y graph"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stats-contrib-months">
+                            <span class="stats-contrib-axis" aria-hidden="true"></span>
+                            <div class="stats-contrib-month-grid">
+                                {% for wk in contrib.weeks %}
+                                    {% assign sun_day = wk.start | date: "%d" | plus: 0 %}
+                                    {% assign sun_month = wk.start | date: "%b" %}
+                                <span class="stats-contrib-month{% if forloop.last %} is-edge-end{% endif %}">{% if sun_day <= 7 %}{{ sun_month }}{% endif %}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="stats-heatmap-row">
+                            <div class="stats-heatmap-days" aria-hidden="true">
+                                <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+                            </div>
+                            <div class="stats-heatmap-grid" id="stats-heatmap-grid" role="grid" aria-label="{{ contrib_title }} heatmap">
+                                {% for wk in contrib.weeks %}
+                                <div class="stats-hm-week" data-week="{{ wk.index }}">
+                                    {% for day in wk.days %}
+                                    <span class="stats-hm-cell{% if day.pad %} is-pad{% endif %}" data-week="{{ wk.index }}" data-date="{{ day.date }}" data-count="{{ day.count }}" data-level="{{ day.level }}"{% unless day.pad %} role="button" tabindex="0"{% endunless %}></span>
+                                    {% endfor %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stats-contrib-foot">
+                    <span>{{ contrib.start_date }} → {{ contrib.end_date }} · click any square for commits</span>
+                    <span class="stats-hm-legend">
+                        <span>less</span>
+                        <span class="stats-hm-swatch" data-level="0"></span>
+                        <span class="stats-hm-swatch" data-level="1"></span>
+                        <span class="stats-hm-swatch" data-level="2"></span>
+                        <span class="stats-hm-swatch" data-level="3"></span>
+                        <span class="stats-hm-swatch" data-level="4"></span>
+                        <span>more</span>
+                    </span>
+                </div>
+                <div class="stats-hm-drawer" id="stats-hm-drawer" aria-hidden="true">
+                    <div class="stats-hm-drawer-clip">
+                        <div class="stats-hm-drawer-inner">
+                            <div class="stats-hm-drawer-head">
+                                <span class="stats-hm-drawer-title" id="stats-hm-drawer-title"></span>
+                                <button type="button" class="stats-hm-drawer-close" id="stats-hm-drawer-close">[close]</button>
+                            </div>
+                            <div class="stats-hm-drawer-body" id="stats-hm-drawer-body"></div>
+                        </div>
+                    </div>
+                </div>
+                <script type="application/json" id="stats-commits-json">{{ contrib.commits_by_date | jsonify }}</script>
+                <script type="application/json" id="stats-activity-weeks-json">{"max":{{ max_wk }},"noun":{{ contrib_noun | jsonify }},"weeks":[{% for wk in contrib.weeks %}{"i":{{ wk.index }},"t":{{ wk.total }},"s":{{ wk.start | jsonify }},"m":{{ wk.month | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>
+            </div>
+        </div>
+        {% endif %}
+        {% if contributors and contributors.size > 0 %}
+        <div class="stats-section">
+            <div class="stats-section-head">
+                <h2 id="contributors">Contributors</h2>
+                <span class="stats-badge">{{ contributors.size }} {% if contributors.size == 1 %}contributor{% else %}contributors{% endif %} · {{ st.git.commits }} commits</span>
+            </div>
+            <div class="stats-card stats-contributors-card">
+                <div class="stats-xy-wrap" id="stats-contributors-xy" aria-label="Contributors commit timeline graph"></div>
+                <div class="stats-contrib-legend" id="stats-contrib-legend" aria-label="Contributors legend"></div>
+                <div class="stats-fold stats-fold--tight">
+                    <div class="stats-fold-bar">
+                        <button type="button" class="stats-fold-toggle" aria-expanded="false" data-fold-label="{{ contributors.size }} {% if contributors.size == 1 %}contributor card{% else %}contributor cards{% endif %}">[+] show {{ contributors.size }} {% if contributors.size == 1 %}contributor card{% else %}contributor cards{% endif %}</button>
+                    </div>
+                    <div class="stats-fold-clip" aria-hidden="true">
+                        <div class="stats-fold-inner">
+                            <div class="stats-contributors-grid{% if contributors.size == 1 %} is-single{% endif %}">
+                                {% for person in contributors %}
+                                <div class="stats-contributor-card" data-contrib-idx="{{ forloop.index0 }}">
+                                    <div class="stats-contributor-head">
+                                        <div class="stats-contributor-id">
+                                            <span class="stats-contrib-swatch" aria-hidden="true"></span>
+                                            <span class="stats-contributor-rank">#{{ forloop.index }}</span>
+                                            {% if person.github and person.github != "" %}
+                                            <a class="stats-contributor-name" href="https://github.com/{{ person.github }}" target="_blank" rel="noopener">@{{ person.name }} ↗</a>
+                                            {% else %}
+                                            <span class="stats-contributor-name">{{ person.name }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="stats-contributor-share">
+                                            <strong>{{ person.commits }}</strong> {% if person.commits == 1 %}commit{% else %}commits{% endif %} <span>({{ person.pct }}%)</span>
+                                        </div>
+                                    </div>
+                                    <div class="stats-contributor-diff">
+                                        <span class="stats-diff-add">+{{ person.additions }}</span>
+                                        <span class="stats-diff-del">-{{ person.deletions }}</span>
+                                        <span class="stats-contrib-span">{{ person.first_date }} → {{ person.last_date }}</span>
+                                    </div>
+                                    <div class="stats-contributor-meter">
+                                        <span class="stats-contributor-meter-fill" style="width: {{ person.pct }}%;"></span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <script type="application/json" id="stats-contributors-json">{{ contributors | jsonify }}</script>
+            </div>
+        </div>
+        {% endif %}
+        <div class="stats-section">
+            <div class="stats-section-head">
+                <h2 id="misc-stats">Misc Stats</h2>
+                <span class="stats-badge">repo telemetry</span>
+            </div>
+            <div class="stats-card stats-misc-sheet">
+                {% if st.misc.size_with_git_kb and st.misc.size_with_git_kb > 0 %}
+                    {% assign src_num = st.misc.size_without_git_kb | plus: 0.0 %}
+                    {% assign full_num = st.misc.size_with_git_kb | plus: 0.0 %}
+                {% else %}
+                    {% assign src_num = st.misc.size_without_git | remove: "M" | plus: 0.0 %}
+                    {% assign full_num = st.misc.size_with_git | remove: "M" | plus: 0.0 %}
+                {% endif %}
+                {% if full_num > 0 %}
+                    {% assign src_pct = src_num | times: 100.0 | divided_by: full_num | round %}
+                {% else %}
+                    {% assign src_pct = 0 %}
+                {% endif %}
+                {% assign git_pct = 100 | minus: src_pct %}
+                <div class="stats-footprint">
+                    <div class="stats-footprint-head">
+                        <span>disk footprint</span>
+                        <span>{{ st.misc.size_without_git }} source · {{ st.misc.size_with_git }} with .git</span>
+                    </div>
+                    <div class="stats-footprint-bar">
+                        <span class="stats-footprint-src" style="width: {{ src_pct }}%;" title="Source files: {{ st.misc.size_without_git }} ({{ src_pct }}%)"></span>
+                        <span class="stats-footprint-git" style="width: {{ git_pct }}%;" title=".git history: {{ git_pct }}%"></span>
+                    </div>
+                    <div class="stats-footprint-legend">
+                        <span><i class="stats-dot stats-dot--src"></i> workspace ({{ src_pct }}% · {{ st.misc.size_without_git }})</span>
+                        <span><i class="stats-dot stats-dot--git"></i> .git history ({{ git_pct }}% of {{ st.misc.size_with_git }})</span>
+                    </div>
+                </div>
+                <div class="stats-fold stats-fold--flush">
+                    <div class="stats-fold-bar">
+                        <button type="button" class="stats-fold-toggle" aria-expanded="false" data-fold-label="4 file metrics">[+] show 4 file metrics</button>
+                    </div>
+                    <div class="stats-fold-clip" aria-hidden="true">
+                        <div class="stats-fold-inner">
+                            <div class="stats-misc-matrix">
+                                <div class="stats-misc-cell">
+                                    <span class="stats-misc-label">most edited file</span>
+                                    <code class="stats-misc-val">{{ st.misc.most_edited_file }}</code>
+                                    <span class="stats-misc-sub">{{ st.misc.most_edited_count }} edits in git log</span>
+                                </div>
+                                <div class="stats-misc-cell">
+                                    <span class="stats-misc-label">largest asset</span>
+                                    <code class="stats-misc-val">{{ st.misc.largest_file }}</code>
+                                    <span class="stats-misc-sub">{{ st.misc.largest_file_size }}</span>
+                                </div>
+                                <div class="stats-misc-cell">
+                                    <span class="stats-misc-label">largest non-media file</span>
+                                    <code class="stats-misc-val">{{ st.misc.largest_non_media_file }}</code>
+                                    <span class="stats-misc-sub">{{ st.misc.largest_non_media_file_size }}</span>
+                                </div>
+                                <div class="stats-misc-cell">
+                                    <span class="stats-misc-label">smallest file</span>
+                                    <code class="stats-misc-val">{{ st.misc.smallest_file }}</code>
+                                    <span class="stats-misc-sub">{{ st.misc.smallest_file_size }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="stats-raw-view" id="stats-raw-view" hidden>
+        <div class="stats-card stats-neofetch is-pending" id="stats-neofetch">
+            <div class="stats-neo-wait" id="stats-neo-wait">awaiting command...</div>
+            <div class="stats-neo-grid">
+                <pre class="stats-neo-art">
+  ██                      ██
+  ██                      ██
+  ████▄  ▄████  ▄███▄  ▄████
+  ██ ██  ▀███▄  ██ ██  ██ ██
+  ████▀  ████▀  ▀███▀  ▀████
+                </pre>
+                <div class="stats-neo-lines">
+                    {% if dash_mode == "repo" %}
+                    <div><span class="stats-neo-k">repo</span>: {{ repo_path }}</div>
+                    {% else %}
+                    <div><span class="stats-neo-k">posts</span>: {{ site.posts | size }} ({{ total_words }} words, avg {{ average_words }}/post)</div>
+                    <div><span class="stats-neo-k">longest</span>: {{ longest_post.title }} ({{ longest_word_count }}w)</div>
+                    <div><span class="stats-neo-k">shortest</span>: {{ shortest_post.title }} ({{ shortest_word_count }}w)</div>
+                    {% endif %}
+                    <div><span class="stats-neo-k">files</span>: {{ st.files.total }} across {{ st.files.folders }} dirs ({{ total_loc }} loc)</div>
+                    <div><span class="stats-neo-k">git</span>: {{ st.git.commits }} commits · {{ st.git.branches }} {% if st.git.branches == 1 %}branch{% else %}branches{% endif %} · {{ st.git.latest_hash | slice: 0, 7 }}</div>
+                    {% if dash_mode == "repo" and st.git.first_date and st.git.first_date != "" %}
+                    <div><span class="stats-neo-k">span</span>: {{ st.git.first_date }} -&gt; {{ st.git.latest_date }}</div>
+                    {% endif %}
+                    <div><span class="stats-neo-k">top-file</span>: {{ st.misc.most_edited_file }} ({{ st.misc.most_edited_count }} edits)</div>
+                    <div><span class="stats-neo-k">disk</span>: {{ st.misc.size_without_git }} src / {{ st.misc.size_with_git }} total</div>
+                    <div class="stats-neo-swatches">
+                        {% for item in st.code %}
+                        <span class="stats-neo-swatch" style="background-color: {{ item.color }};" title="{{ item.label }}: {{ item.lines }} loc"></span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="stats-tooltip" id="stats-tooltip" role="tooltip" aria-hidden="true"></div>
+<script src="/assets/js/human_type.js?v={{ site.time | date: '%s' }}"></script>
+<script src="/assets/js/stats.js?v={{ site.time | date: '%s' }}"></script>
+{% endif %}

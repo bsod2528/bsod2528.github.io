@@ -1,0 +1,98 @@
+# Add new ventures below—Jekyll renders the cards, filter tabs, and calendar automatically.
+# Fields:
+#   title, category, badge, description
+#   repo: "owner/repo"        (auto-fetches first/last commit dates & Source Code link)
+#   start_date: "YYYY-MM"     (optional start date, e.g. for music projects)
+#   date: "YYYY-MM-DD"        (release/completion date when not using repo)
+#   languages: [{ name, percent, color }]  (colors: https://github.com/ozh/github-colors/blob/master/colors.json)
+#   embed: { url, title, image, alt }
+#   read_more: "/pages/..."   | source_url: "https://..."
+
+- title: "unrequited love - ep"
+  category: music
+  badge: "music · ep"
+  start_date: "2022-10"
+  date: "2026-05-20"
+  description: "My debut ep as a musician!"
+  embed:
+    url: "/pages/ventures/unrequited-love.html"
+    title: "📄 unrequited-love"
+    image: "/assets/images/music/unrequited_love.png"
+    alt: "unrequited love cover"
+
+- title: "you - single"
+  category: music
+  badge: "music · single"
+  start_date: "2022-10"
+  date: "2026-04-24"
+  description: "My debut single as a musician!"
+  embed:
+    url: "/pages/ventures/you.html"
+    title: "📄 you-single"
+    image: "/assets/images/music/you_cover.png"
+    alt: "you single cover"
+
+- title: "VR16 CPU"
+  category: tech
+  badge: "tech · hardware"
+  repo: "bsod2528/cpu"
+  description: "A simple 16-bit RISC based CPU!"
+  languages:
+    - name: Verilog
+      percent: 46.9
+      color: "#b2b7f8"
+    - name: Python
+      percent: 41.4
+      color: "#3572A5"
+    - name: SystemVerilog
+      percent: 10.6
+      color: "#DAE1C2"
+    - name: Shell
+      percent: 1.1
+      color: "#89e051"
+  read_more: "/pages/ventures/vr16.html"
+  collection: vr16-docs
+  stats_url: "/pages/ventures/vr16/stats.html"
+
+- title: "CORDIC Accelerator"
+  category: tech
+  badge: "tech · hardware"
+  repo: "ApoorvaGithubAmargol/Cordic_Peripheral_SBC"
+  description: "A simple peripheral for the Vyommedha SBC."
+  languages:
+    - name: Verilog
+      percent: 98.2
+      color: "#b2b7f8"
+    - name: Shell
+      percent: 1.8
+      color: "#89e051"
+  read_more: "/pages/ventures/cordic.html"
+  stats_url: "/pages/ventures/cordic/stats.html"
+
+- title: "Geralt"
+  category: tech
+  badge: "tech · bot"
+  repo: "bsod2528/Geralt"
+  description: 'Discord bot written in <a href="https://github.com/Rapptz/discord.py">discord.py</a>!'
+  languages:
+    - name: Python
+      percent: 95
+      color: "#3572A5"
+    - name: PostgreSQL
+      percent: 5
+      color: "#e38c00"
+  read_more: "/pages/ventures/geralt.html"
+  collection: geralt-docs
+  stats_url: "/pages/ventures/geralt/stats.html"
+
+- title: "Beach Bot"
+  category: tech
+  badge: "tech · bot"
+  repo: "bsod2528/Beach-Bot"
+  description: 'Another discord bot written in <a href="https://github.com/Rapptz/discord.py">discord.py</a>, yet this one is a guide.'
+  languages:
+    - name: Python
+      percent: 100
+      color: "#3572A5"
+  read_more: "/pages/ventures/beach-bot.html"
+  stats_url: "/pages/ventures/beach-bot/stats.html"

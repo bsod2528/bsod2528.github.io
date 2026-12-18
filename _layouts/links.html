@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+    {% include head.html %}
+    <body class="links-body">
+        {% assign d = site.data.links %}
+        <main class="links-shell">
+            <header class="links-profile">
+                <a class="links-avatar-frame" href="/" title="Visit bsod2528.site" data-track-target="profile:home" data-track-label="Avatar -> Home">
+                    <img class="links-avatar" src="{{ d.profile.avatar }}" alt="{{ d.profile.avatar_alt }}">
+                </a>
+                <h1 class="links-name">{{ d.profile.name }}</h1>
+                <div class="links-handles">
+                    {% for h in d.profile.handles %}
+                    <span class="links-handle-pill">{{ h }}</span>
+                    {% endfor %}
+                </div>
+                <p class="links-bio">{{ d.profile.bio }}</p>
+            </header>
+
+            {% if d.releases.size > 0 %}
+            <section class="links-gallery" id="links-gallery" aria-label="Music releases gallery" tabindex="0">
+                <div class="links-gallery-bar">
+                    <div class="links-gallery-label">
+                        <span>imav · music</span>
+                        <span class="links-gallery-count" id="links-gallery-count">1 / {{ d.releases.size }}</span>
+                    </div>
+                    <div class="links-gallery-controls">
+                        <div class="links-gallery-dots" aria-hidden="true">
+                            {% for rel in d.releases %}
+                            <button type="button" class="links-gallery-dot{% if forloop.first %} is-active{% endif %}" data-slide="{{ forloop.index0 }}" tabindex="-1"></button>
+                            {% endfor %}
+                        </div>
+                        <button type="button" class="links-gallery-nav" id="links-prev" aria-label="Previous release">&larr;</button>
+                        <button type="button" class="links-gallery-nav" id="links-next" aria-label="Next release">&rarr;</button>
+                    </div>
+                </div>
+
+                <div class="links-gallery-track">
+                    {% for rel in d.releases %}
+                    <div class="links-slide{% if forloop.first %} is-active{% endif %}" data-slide-idx="{{ forloop.index0 }}"{% unless forloop.first %} hidden{% endunless %} style="--rel-accent: {{ rel.accent | default: '#9a63ff' }};">
+                        <div class="links-featured-top">
+                            <a class="links-featured-cover-wrap" href="{{ rel.page_url }}" data-track-target="release:{{ rel.title }}:page" data-track-label="{{ rel.title }} (Cover)">
+                                <img class="links-featured-cover" src="{{ rel.cover }}" alt="{{ rel.cover_alt }}">
+                            </a>
+                            <div class="links-featured-meta">
+                                <span class="links-featured-kicker">{{ rel.kicker }}</span>
+                                <a class="links-featured-title" href="{{ rel.page_url }}" data-track-target="release:{{ rel.title }}:page" data-track-label="{{ rel.title }} (Page)">{{ rel.title }}</a>
+                                {% if rel.released %}<span class="links-featured-date">released {{ rel.released }}</span>{% endif %}
+                                <span class="links-featured-sub">{{ rel.subtitle }}</span>
+                                <a class="links-featured-more" href="{{ rel.page_url }}" data-track-target="release:{{ rel.title }}:lyrics" data-track-label="{{ rel.title }} (Lyrics & Snippets)">lyrics &amp; snippets &rarr;</a>
+                            </div>
+                        </div>
+                        <div class="links-featured-plats">
+                            {% for p in rel.platforms %}
+                            <a class="links-plat-btn" href="{{ p.url }}" target="_blank" rel="noopener" style="--plat-c: {{ p.color }};" data-track-target="release:{{ rel.title }}:{{ p.label }}" data-track-label="{{ rel.title }} · {{ p.label }}">
+                                <span>{{ p.label }}</span>
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% for grp in d.groups %}
+            <section class="links-group">
+                <h2 class="links-group-head">{{ grp.heading }}</h2>
+                <div class="links-stack">
+                    {% for item in grp.items %}
+                    <a class="links-btn" href="{{ item.url }}"{% if item.external %} target="_blank" rel="noopener"{% endif %} style="--btn-accent: {{ item.accent }};" data-track-target="link:{{ item.title }}" data-track-label="{{ item.title }}">
+                        <span class="links-btn-main">
+                            <span class="links-btn-title">{{ item.title }}</span>
+                            {% if item.sub %}<span class="links-btn-sub">{{ item.sub }}</span>{% endif %}
+                        </span>
+                        <span class="links-btn-arrow" aria-hidden="true">{% if item.external %}&#8599;{% else %}&rarr;{% endif %}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+
+            <footer class="links-foot">
+                <span class="links-foot-sig">With <span class="heart">&#128156;</span> -- bsod2528</span>
+            </footer>
+        </main>
+        {% include corner_dock.html %}
+        <script src="/assets/js/theme.js"></script>
+        <script src="/assets/js/go_up.js"></script>
+        <script src="/assets/js/analytics.js?v={{ site.time | date: '%s' }}"></script>
+        <script src="/assets/js/links.js?v={{ site.time | date: '%s' }}"></script>
+    </body>
+</html>

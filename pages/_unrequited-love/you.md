@@ -1,11 +1,15 @@
 ---
 layout: default
 title: you
+tab_title: site.music.ul.you
 order: 4
+single_released: "24 apr 2026"
+single_url: "/pages/ventures/you.html"
 toc: true
 anchor: true
 sidenav: false
-collection: unrequited_love
+collection: unrequited-love
+music: track
 credits:
   lyrics: "imav"
   produced: "imav"
@@ -15,23 +19,10 @@ credits:
   composed: "imav"
 ---
 
-EP Home Page: [click here](/pages/projects/unrequited-love.html)
-{:.info}
+{% include track_header.html %}
 
 # Credits
-{% if page.credits %}
-  <div class="credits">
-    <ul>
-      {% for credit in page.credits %}
-        <li>
-          <strong>{{ credit[0] }}</strong>
-          <span class="dash">—</span>
-          <span class="value">{{ credit[1] }}</span>
-        </li>
-      {% endfor %}
-    </ul>
-  </div>
-{% endif %}
+{% include track_credits.html %}
 
 # Lyrics
 ## Verse 
@@ -71,3 +62,11 @@ My head, can't take this anymore
 Every thought brings me, back to  
 You ooooo don't know what I'm  
 Supposed to do with you ooooo.  
+
+{%
+	include paginate.html
+	back="/unrequited-love/wi.html"
+	next="/pages/ventures/unrequited-love.html"
+	_back="what if"
+	_next="EP Home Page"
+%}

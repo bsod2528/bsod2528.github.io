@@ -1,19 +1,17 @@
 ---
 layout: default
 title: Moderation Cog
+tab_title: site.tech.geralt.moderation
 toc: true
 anchor: true
 sidenav: true
-collection: geralt_docs
+collection: geralt-docs
 ---
 # Moderation Cog
 
 A set of tools which allows moderating the server something very easy.
 
-<span class="cb">&lt;arg&gt;</span> = required argument.<br>
-<span class="cb">[arg]</span> = optional argument.<br>
-No need to type out <> and [].
-{:.info}
+{% include command_legend.html %}
 
 ## Ban
 {%
@@ -36,7 +34,7 @@ No need to type out <> and [].
     sub_commands_data=site.data.geralt.channel
 %}
 
-## Ban
+## Kick
 {%
     include command.html
     cmd=".gkick"

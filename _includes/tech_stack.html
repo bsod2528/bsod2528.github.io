@@ -1,0 +1,10 @@
+<div class="box-1">
+    <ul>
+        {% for item in site.data.tech_stack[include.section] %}
+        <li class="li-stack">
+            <span class="li-lang">{{ item.name }}</span>
+            {% if item.knowledge or item.practical %}<span class="li-worked-with">[<span class="diff-knowledge">{{ item.knowledge }}</span><span class="diff-practical">{{ item.practical }}</span>]</span>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</div>

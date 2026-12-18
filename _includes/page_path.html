@@ -1,0 +1,13 @@
+{% assign clean_path = page.url | remove: "/index.html" | remove: ".html" %}
+{% if clean_path == "/index" or clean_path == "" %}
+    {% assign clean_path = "/" %}
+{% endif %}
+<div class="term-drawer" id="term-path-body" aria-label="Terminal location">
+    <div class="term-drawer-clip">
+        <div class="term-path-bar" id="term-path-bar">
+            <div class="term-path-inner">
+                <span class="term-user">bsod2528</span><span class="term-at">@</span><span class="term-host">site</span><span class="term-colon">:</span><a class="term-home" href="{{ '/' | relative_url }}">~</a>{% if clean_path == "/" %}<span class="term-sep">/</span>{% else %}{% assign prefix_check = clean_path | slice: 0, 7 %}{% if prefix_check == "/pages/" %}{% assign trimmed = clean_path | slice: 7, clean_path.size %}{% else %}{% assign trimmed = clean_path | slice: 1, clean_path.size %}{% endif %}{% assign parts = trimmed | split: "/" %}{% for part in parts %}<span class="term-sep">/</span><span class="term-seg{% if forloop.last %} is-current{% endif %}">{{ part }}</span>{% endfor %}{% endif %}<span class="term-prompt-sym">$</span><span class="term-cmd" id="term-cmd"></span><span class="term-cursor" aria-hidden="true">_</span>
+            </div>
+        </div>
+    </div>
+</div>

@@ -19,12 +19,26 @@
 @use "meta/paginate.scss";
 @use "meta/codeblocks.scss";
 @use "meta/tech-stack.scss";
+@use "meta/sidenav.scss";
+@use "meta/toc.scss";
+@use "meta/graph.scss";
+@use "meta/stats.scss";
+@use "meta/music.scss";
+@use "meta/dump.scss";
+@use "meta/not-found.scss";
+@use "meta/stopcode.scss";
+@use "meta/dock-player.scss";
+@use "meta/contact.scss";
+@use "meta/links.scss";
 
 // discord bot docs styles
 @use "bot/command.scss";
 
 // blog related
+@use "blog/archive.scss";
 @use "blog/card.scss";
+@use "blog/post.scss";
+@use "blog/tags.scss";
 @use "blog/media.scss";
 @use "blog/video.scss";
 @use "blog/number.scss";

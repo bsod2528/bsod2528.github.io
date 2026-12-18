@@ -1,79 +1,106 @@
 <div class="command">
-    <div class="c-signature">
-        <span class="c-base">{{ include.cmd }}</span>
-        {% assign req_args = include.req | split: "," %}
-        {% if req_args %}
-            {% for req_arg in req_args %}
-                <span class="c-req-arg">{{ req_arg }}</span>
-            {% endfor %}
-        {% endif %}
-        {% assign op_args = include.op | split: "," %}
-        {% if op_args %}
-            {% for op_arg in op_args %}
-                <span class="c-op-arg">{{ op_arg }}</span>
-            {% endfor %}
-        {% endif %}
-    </div>
-    <div class="c-info">
-        <span class="c-alias"><span class="cb">{{ include.cmd_alias }}</span></span>
-        <br>
-        <span class="c-desc">{{ include.cmd_desc }}</span>
-        {% if include.cooldown %}
-        <br>
-        <span class="c-cooldown">{{ include.cooldown }}</span>
-        {% endif %}
-        {% if include.flags %}
-        <br>
-        <span class="c-flags"><span class="cb">{{ include.flags }}</span> | {{ include.flags_desc }}</span>
-        {% endif %}
-        <br>
-        {% if include.example %}
-        <span class="c-example"><span class="cb">{{ include.example }}</span></span>
-        {% endif %}
-        {% if include.concur %}
-        <span class="c-concur"><span class="cb">{{ include.concur }}</span></span>
-        {% endif %}
-    </div>
-    {% if include.subcmd %}
-        {% for sub_command in include.sub_commands_data %}
-            {% include hr.html %}
-            <div class="c-sub">
-                <div class="c-signature">
-                    <span class="c-base">{{ sub_command.cmd }}</span>
-                    {% if sub_command.req %}
-                        {% assign req_args = sub_command.req | split: "," %}
-                        {% for req_arg in req_args %}
-                            <span class="c-req-arg">{{ req_arg }}</span>
-                        {% endfor %}
-                    {% endif %}
-                    {% if sub_command.op %}
-                        {% assign op_args = sub_command.op | split: "," %}
-                        {% for op_arg in op_args %}
-                            <span class="c-op-arg">{{ op_arg }}</span>
-                        {% endfor %}
-                    {% endif %}
-                </div>
-                <div class="c-info">
-                    <span class="c-alias"><span class="cb">{{ sub_command.alias }}</span></span>
-                    <br>
-                    <span class="c-desc">{{ sub_command.desc }}</span>
-                    {% if sub_command.cooldown %}
-                    <br>
-                    <span class="c-cooldown">{{ sub_command.cooldown }}</span>
-                    {% endif %}
-                    {% if sub_command.flags %}
-                    <span class="c-flags"><span class="cb">{{ sub_command.flags }}</span> | {{ sub_command.flags_desc }}</span>
-                    {% endif %}
-                    <br>
-                    {% if sub_command.example %}
-                    <span class="c-example"><span class="cb">{{ sub_command.example }}</span></span>
-                    {% endif %}
-                    {% if sub_command.concur %}
-                    <span class="c-concur"><span class="cb">{{ sub_command.concur }}</span></span>
-                    {% endif %}
-                </div>
-            </div>
-            {% unless forloop.last %}{% endunless %}
-        {% endfor %}
-    {% endif %}
+<div class="c-signature">
+<div class="c-sig-text">
+<span class="c-prompt-dot" aria-hidden="true">$</span>
+<span class="c-base">{{ include.cmd }}</span>{% if include.req %}{% assign req_args = include.req | split: "," %}{% for req_arg in req_args %} <span class="c-req-arg">{{ req_arg | strip }}</span>{% endfor %}{% endif %}{% if include.op %}{% assign op_args = include.op | split: "," %}{% for op_arg in op_args %} <span class="c-op-arg">{{ op_arg | strip }}</span>{% endfor %}{% endif %}
+</div>
+<button type="button" class="c-copy-btn" title="Copy command syntax">[copy]</button>
+</div>
+<div class="c-info">
+{% if include.cmd_desc %}
+<div class="c-row">
+<span class="c-k">description</span>
+<span class="c-v">{{ include.cmd_desc }}</span>
+</div>
+{% endif %}
+{% if include.cmd_alias and include.cmd_alias != "Nil" and include.cmd_alias != "" %}
+<div class="c-row">
+<span class="c-k">aliases</span>
+<span class="c-v c-aliases">{% assign aliases = include.cmd_alias | split: "|" %}{% for a in aliases %}<span class="c-alias-chip">{{ a | strip }}</span>{% endfor %}</span>
+</div>
+{% endif %}
+{% if include.cooldown and include.cooldown != "" %}
+<div class="c-row">
+<span class="c-k">cooldown</span>
+<span class="c-v">{{ include.cooldown }}</span>
+</div>
+{% endif %}
+{% if include.flags and include.flags != "" %}
+<div class="c-row">
+<span class="c-k">flags</span>
+<span class="c-v"><span class="c-code-pill">{{ include.flags }}</span>{% if include.flags_desc %} — {{ include.flags_desc }}{% endif %}</span>
+</div>
+{% endif %}
+{% if include.example and include.example != "" %}
+<div class="c-row">
+<span class="c-k">example</span>
+<span class="c-v"><span class="c-code-pill">{{ include.example }}</span></span>
+</div>
+{% endif %}
+{% if include.concur and include.concur != "" %}
+<div class="c-row">
+<span class="c-k">concurrency</span>
+<span class="c-v">{{ include.concur }}</span>
+</div>
+{% endif %}
+</div>
+{% if include.subcmd and include.sub_commands_data %}
+<div class="c-subs">
+<div class="c-subs-head">
+<span class="c-subs-label">subcommands ({{ include.sub_commands_data | size }})</span>
+<button type="button" class="c-subs-toggle" aria-expanded="true">[-]</button>
+</div>
+<div class="c-subs-list">
+{% for sub_command in include.sub_commands_data %}
+<div class="c-sub">
+<div class="c-signature">
+<div class="c-sig-text">
+<span class="c-prompt-dot" aria-hidden="true">$</span>
+<span class="c-base">{{ sub_command.cmd }}</span>{% if sub_command.req %}{% assign req_args = sub_command.req | split: "," %}{% for req_arg in req_args %} <span class="c-req-arg">{{ req_arg | strip }}</span>{% endfor %}{% endif %}{% if sub_command.op %}{% assign op_args = sub_command.op | split: "," %}{% for op_arg in op_args %} <span class="c-op-arg">{{ op_arg | strip }}</span>{% endfor %}{% endif %}
+</div>
+<button type="button" class="c-copy-btn" title="Copy subcommand syntax">[copy]</button>
+</div>
+<div class="c-info">
+{% if sub_command.desc %}
+<div class="c-row">
+<span class="c-k">description</span>
+<span class="c-v">{{ sub_command.desc }}</span>
+</div>
+{% endif %}
+{% if sub_command.alias and sub_command.alias != "Nil" and sub_command.alias != "" %}
+<div class="c-row">
+<span class="c-k">aliases</span>
+<span class="c-v c-aliases">{% assign sub_aliases = sub_command.alias | split: "|" %}{% for a in sub_aliases %}<span class="c-alias-chip">{{ a | strip }}</span>{% endfor %}</span>
+</div>
+{% endif %}
+{% if sub_command.cooldown and sub_command.cooldown != "" %}
+<div class="c-row">
+<span class="c-k">cooldown</span>
+<span class="c-v">{{ sub_command.cooldown }}</span>
+</div>
+{% endif %}
+{% if sub_command.flags and sub_command.flags != "" %}
+<div class="c-row">
+<span class="c-k">flags</span>
+<span class="c-v"><span class="c-code-pill">{{ sub_command.flags }}</span>{% if sub_command.flags_desc %} — {{ sub_command.flags_desc }}{% endif %}</span>
+</div>
+{% endif %}
+{% if sub_command.example and sub_command.example != "" %}
+<div class="c-row">
+<span class="c-k">example</span>
+<span class="c-v"><span class="c-code-pill">{{ sub_command.example }}</span></span>
+</div>
+{% endif %}
+{% if sub_command.concur and sub_command.concur != "" %}
+<div class="c-row">
+<span class="c-k">concurrency</span>
+<span class="c-v">{{ sub_command.concur }}</span>
+</div>
+{% endif %}
+</div>
+</div>
+{% endfor %}
+</div>
+</div>
+{% endif %}
 </div>

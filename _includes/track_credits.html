@@ -1,0 +1,32 @@
+{% assign tc_credits = include.credits | default: page.credits %}
+{% assign tc_singers = include.singers | default: page.singers | default: "imav" %}
+{% assign tc_rapper = include.rapper | default: page.rapper %}
+{% if tc_credits or tc_singers or tc_rapper %}
+<div class="credits">
+    <ul>
+        {% unless tc_credits["singer(s)"] %}
+        <li>
+            <strong>singer(s)</strong>
+            <span class="dash">—</span>
+            <span class="value">{{ tc_singers }}</span>
+        </li>
+        {% endunless %}
+        {% if tc_rapper and tc_rapper != "" %}
+            {% unless tc_credits["rapper"] or tc_credits["rapper(s)"] %}
+        <li>
+            <strong>rapper</strong>
+            <span class="dash">—</span>
+            <span class="value">{{ tc_rapper }}</span>
+        </li>
+            {% endunless %}
+        {% endif %}
+        {% for credit in tc_credits %}
+        <li>
+            <strong>{{ credit[0] }}</strong>
+            <span class="dash">—</span>
+            <span class="value">{{ credit[1] }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}

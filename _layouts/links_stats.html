@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+    {% include head.html %}
+    <body class="links-body">
+        <main class="lstats-shell" id="lstats-app">
+            <header class="lstats-head">
+                <div>
+                    <h1 class="lstats-title">site &amp; bio analytics</h1>
+                    <p class="lstats-sub">private telemetry across bsod2528.site via api.bsod2528.site</p>
+                </div>
+                <div class="lstats-controls" id="lstats-controls" hidden>
+                    <div class="stats-mini-tabs" role="group" aria-label="Analytics scope">
+                        <button type="button" class="stats-mini-btn active" data-scope="all">all site</button>
+                        <button type="button" class="stats-mini-btn" data-scope="links">/links/ bio</button>
+                    </div>
+                    <div class="stats-mini-tabs" role="group" aria-label="Time window">
+                        <button type="button" class="stats-mini-btn" data-days="7">7d</button>
+                        <button type="button" class="stats-mini-btn active" data-days="30">30d</button>
+                        <button type="button" class="stats-mini-btn" data-days="90">90d</button>
+                    </div>
+                    <button type="button" class="lstats-btn" id="lstats-refresh">[refresh]</button>
+                    <button type="button" class="lstats-btn lstats-btn--warn" id="lstats-logout">[lock]</button>
+                </div>
+            </header>
+
+            <section class="lstats-auth-card" id="lstats-auth-card">
+                <form class="lstats-auth-form" id="lstats-auth-form">
+                    <label class="lstats-auth-label" for="lstats-token-input">&gt; enter ANALYTICS_TOKEN</label>
+                    <div class="lstats-auth-row">
+                        <input type="password" id="lstats-token-input" class="lstats-input" placeholder="paste your secret token" autocomplete="current-password" required />
+                        <button type="submit" class="lstats-submit">unlock</button>
+                    </div>
+                    <div class="lstats-status" id="lstats-auth-status" role="status" aria-live="polite"></div>
+                </form>
+            </section>
+
+            <div class="lstats-dash" id="lstats-dash" hidden>
+                <div class="stats-kpi-strip lstats-kpis">
+                    <div class="stats-kpi-slot">
+                        <span class="stats-kpi-top"><span class="stats-kpi-idx">01</span><span class="stats-kpi-label">views</span></span>
+                        <span class="stats-kpi-val" id="ls-views">—</span>
+                    </div>
+                    <div class="stats-kpi-slot">
+                        <span class="stats-kpi-top"><span class="stats-kpi-idx">02</span><span class="stats-kpi-label">unique visitors</span></span>
+                        <span class="stats-kpi-val" id="ls-unique">—</span>
+                    </div>
+                    <div class="stats-kpi-slot">
+                        <span class="stats-kpi-top"><span class="stats-kpi-idx">03</span><span class="stats-kpi-label">outbound clicks</span></span>
+                        <span class="stats-kpi-val" id="ls-clicks">—</span>
+                    </div>
+                    <div class="stats-kpi-slot">
+                        <span class="stats-kpi-top"><span class="stats-kpi-idx">04</span><span class="stats-kpi-label">click rate</span></span>
+                        <span class="stats-kpi-val" id="ls-ctr">—</span>
+                    </div>
+                </div>
+
+                <section class="lstats-card">
+                    <div class="lstats-card-head">
+                        <span>daily views &amp; clicks</span>
+                        <span class="lstats-badge" id="ls-window-label">all site · last 30 days</span>
+                    </div>
+                    <div class="lstats-bars" id="ls-daily"></div>
+                </section>
+
+                <section class="lstats-card" id="ls-pages-card">
+                    <div class="lstats-card-head">
+                        <span>top pages</span>
+                        <span class="lstats-badge">views (unique) / clicks</span>
+                    </div>
+                    <div class="lstats-list" id="ls-pages"></div>
+                </section>
+
+                <div class="lstats-grid-2">
+                    <section class="lstats-card">
+                        <div class="lstats-card-head">
+                            <span>top clicked links</span>
+                            <span class="lstats-badge">clicks</span>
+                        </div>
+                        <div class="lstats-list" id="ls-targets"></div>
+                    </section>
+
+                    <section class="lstats-card">
+                        <div class="lstats-card-head">
+                            <span>traffic sources</span>
+                            <span class="lstats-badge">views / clicks</span>
+                        </div>
+                        <div class="lstats-list" id="ls-sources"></div>
+                    </section>
+                </div>
+
+                <div class="lstats-grid-2">
+                    <section class="lstats-card">
+                        <div class="lstats-card-head">
+                            <span>countries</span>
+                            <span class="lstats-badge">views / clicks</span>
+                        </div>
+                        <div class="lstats-list" id="ls-countries"></div>
+                    </section>
+
+                    <section class="lstats-card">
+                        <div class="lstats-card-head">
+                            <span>devices &amp; bio share urls</span>
+                            <span class="lstats-badge" id="ls-devices-summary">—</span>
+                        </div>
+                        <div class="lstats-devices" id="ls-devices"></div>
+                        <div class="lstats-share-urls" id="ls-share-urls">
+                            <button type="button" class="lstats-copy-tag" data-copy-src="ig">?src=ig (Instagram)</button>
+                            <button type="button" class="lstats-copy-tag" data-copy-src="yt">?src=yt (YouTube)</button>
+                            <button type="button" class="lstats-copy-tag" data-copy-src="spotify">?src=spotify</button>
+                            <button type="button" class="lstats-copy-tag" data-copy-src="discord">?src=discord</button>
+                            <button type="button" class="lstats-copy-tag" data-copy-src="gh">?src=gh (GitHub)</button>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="lstats-card">
+                    <div class="lstats-card-head">
+                        <span>recent activity</span>
+                        <span class="lstats-badge">latest 40</span>
+                    </div>
+                    <div class="lstats-recent" id="ls-recent"></div>
+                </section>
+            </div>
+        </main>
+        {% include corner_dock.html %}
+        <script src="/assets/js/theme.js"></script>
+        <script src="/assets/js/go_up.js"></script>
+        <script src="/assets/js/links_stats.js?v={{ site.time | date: '%s' }}"></script>
+    </body>
+</html>

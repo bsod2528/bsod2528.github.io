@@ -1,0 +1,95 @@
+files:
+  total: 303
+  folders: 39
+code:
+  - ext: md
+    label: ".md"
+    badge: md
+    color: "#083fa1"
+    files: 62
+    lines: 3881
+  - ext: html
+    label: ".html"
+    badge: html
+    color: "#e34c26"
+    files: 58
+    lines: 2705
+  - ext: scss
+    label: ".scss"
+    badge: scss
+    color: "#c6538c"
+    files: 41
+    lines: 10861
+  - ext: js
+    label: ".js"
+    badge: js
+    color: "#f1e05a"
+    files: 25
+    lines: 5318
+  - ext: yml
+    label: ".yml"
+    badge: yml
+    color: "#cb171e"
+    files: 25
+    lines: 11769
+  - ext: txt
+    label: ".txt"
+    badge: cb
+    color: "#6b6578"
+    files: 2
+    lines: 63
+  - ext: sql
+    label: ".sql"
+    badge: sql
+    color: "#e38c00"
+    files: 1
+    lines: 464
+  - ext: sh
+    label: ".sh"
+    badge: shell
+    color: "#89e051"
+    files: 2
+    lines: 179
+media:
+  images:
+    - label: PNG
+      count: 20
+    - label: JPG
+      count: 16
+    - label: JPEG
+      count: 0
+    - label: GIF
+      count: 19
+    - label: SVG
+      count: 11
+    - label: WebP
+      count: 0
+  video:
+    - label: MP4
+      count: 2
+    - label: MOV
+      count: 0
+  audio:
+    - label: MP3
+      count: 2
+    - label: WAV
+      count: 0
+git:
+  commits: 80
+  branches: 2
+  latest_hash: "31106bf7751c171e99a7762603ea6395d3ce65b2"
+  latest_date: "Fri Aug 14 19:03:43 2026 +0530"
+  latest_message: "fix: update jekyll version and fix 'blog population' in blogs.html page"
+misc:
+  most_edited_file: "_includes/code_stats.html"
+  most_edited_count: 36
+  largest_file: "./assets/blogs/blog-11.gif"
+  largest_file_size: "19M"
+  largest_non_media_file: "./_data/venture_stats.yml"
+  largest_non_media_file_size: "184K"
+  smallest_file: "./_includes/hr.html"
+  smallest_file_size: "1.0K"
+  size_without_git: "64M"
+  size_with_git: "118M"
+  size_without_git_kb: 65245
+  size_with_git_kb: 120536

@@ -1,0 +1,11 @@
+<div class="caption caption-fold{% if include.open %} is-open{% endif %}">
+    <button type="button" class="caption-fold-btn" aria-expanded="{{ include.open | default: false }}">
+        <span class="caption-fold-label">{{ include.label | default: "caption" }}</span>
+        <span class="caption-fold-state" aria-hidden="true">{% if include.open %}[-]{% else %}[+]{% endif %}</span>
+    </button>
+    <div class="caption-fold-clip" aria-hidden="{% if include.open %}false{% else %}true{% endif %}">
+        <div class="caption-fold-inner">
+            <div class="caption-fold-body">{{ include.text | default: include.body }}</div>
+        </div>
+    </div>
+</div>

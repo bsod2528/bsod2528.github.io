@@ -1,0 +1,46 @@
+{% assign sorted_tags = site.tags | sort %}
+<div class="tags-page">
+    <div class="tags-toolbar">
+        <div class="tags-path"><span class="tags-path-meta">{{ sorted_tags.size }} dirs · {{ site.posts.size }} posts</span></div>
+        <div class="tags-actions">
+            <button type="button" class="tags-action-btn" id="tags-expand-all">expand all</button>
+            <button type="button" class="tags-action-btn" id="tags-collapse-all">collapse all</button>
+        </div>
+    </div>
+    <input type="search" id="tags-search" class="tags-search" placeholder="grep tags or posts..." autocomplete="off">
+    <div class="tags-tree">
+        <div class="tags-root">tags/</div>
+        <ul class="tag-dirs">
+            {% for tag in sorted_tags %}
+            <li class="tag-dir is-open" data-tag="{{ tag[0] }}">
+                <div class="tag-dir-row">
+                    <div class="tag-dir-left">
+                        <button type="button" class="tag-dir-toggle" aria-expanded="true">[-]</button>
+                        <div class="tag-dir-label">
+                            <h2 id="{{ tag[0] }}" class="tag-dir-name">{{ tag[0] }}</h2><span class="tag-dir-slash">/</span>
+                        </div>
+                    </div>
+                    <span class="tag-dir-count">[{{ tag[1].size }} {% if tag[1].size == 1 %}post{% else %}posts{% endif %}]</span>
+                </div>
+                <div class="tag-files-clip" aria-hidden="false">
+                    <div class="tag-files-inner">
+                        <ul class="tag-files">
+                            {% for post in tag[1] %}
+                            <li class="tag-file">
+                                <div class="tag-file-main">
+                                    {% if post.blog_no %}<span class="tag-file-no">#{{ post.blog_no }}</span>{% endif %}
+                                    <a class="tag-file-title" href="{{ post.url }}">{{ post.title }}</a>
+                                </div>
+                                <span class="tag-file-meta">{{ post.date | date: "%d %b %Y" }} · {{ post.content | number_of_words }}w</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        <div class="tags-empty" id="tags-empty" hidden>No matching tags or posts found.</div>
+    </div>
+</div>
+<script src="/assets/js/tags_filter.js?v={{ site.time | date: '%s' }}"></script>

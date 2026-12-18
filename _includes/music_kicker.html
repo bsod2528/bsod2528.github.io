@@ -1,0 +1,4 @@
+{% assign mk_artist = include.artist | default: page.artist | default: "imav" %}
+{% assign mk_feat = include.featuring | default: page.featuring %}
+{% assign mk_suffix = include.suffix %}
+<div class="music-kicker"><span class="music-kicker-artist">{{ mk_artist }}</span>{% if mk_feat and mk_feat != "" %} <span class="music-kicker-ft">ft.</span> <span class="music-kicker-feat">{{ mk_feat }}</span>{% endif %}{% if mk_suffix and mk_suffix != "" %} // {{ mk_suffix }}{% endif %}</div>

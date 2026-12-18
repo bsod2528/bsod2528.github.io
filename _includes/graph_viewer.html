@@ -1,0 +1,31 @@
+<div class="graph-container" id="graph-container">
+    <div class="graph-toolbar">
+        <input type="search" id="graph-search" class="graph-search" placeholder="Filter nodes..." autocomplete="off">
+        <div class="graph-controls">
+            <label class="graph-toggle"><input type="checkbox" id="graph-show-tags" checked> Tags</label>
+            <label class="graph-toggle"><input type="checkbox" id="graph-show-labels" checked> Labels</label>
+            <button type="button" class="graph-btn" id="graph-reset-view">Fit</button>
+            <button type="button" class="graph-btn" id="graph-reheat">Re-scatter</button>
+            <button type="button" class="graph-btn" id="graph-expand">Expand</button>
+        </div>
+    </div>
+    <div class="graph-legend" id="graph-legend"></div>
+    <div class="graph-stage">
+        <div class="graph-stats" id="graph-stats">Loading graph...</div>
+        <div class="graph-zoom">
+            <button type="button" class="graph-zoom-btn" id="graph-zoom-in" title="Zoom in">+</button>
+            <button type="button" class="graph-zoom-btn" id="graph-zoom-out" title="Zoom out">-</button>
+        </div>
+        <canvas id="obsidian-graph-canvas"></canvas>
+        <div class="graph-inspector" id="graph-inspector" hidden>
+            <div class="graph-insp-header">
+                <span class="graph-insp-title" id="graph-insp-title"></span>
+                <button type="button" class="graph-insp-close" id="graph-insp-close">x</button>
+            </div>
+            <div class="graph-insp-meta" id="graph-insp-meta"></div>
+            <div class="graph-insp-neighbors" id="graph-insp-neighbors"></div>
+            <a href="#" class="graph-insp-open" id="graph-insp-open">Open Page →</a>
+        </div>
+    </div>
+</div>
+<script src="/assets/js/graph.js"></script>

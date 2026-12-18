@@ -1,0 +1,46 @@
+<aside class="dock-player" id="dock-player" hidden aria-label="Persistent music player">
+    <audio id="dock-audio" preload="metadata"></audio>
+    <div class="dock-player-head" id="dock-player-drag">
+        <span class="dock-player-kicker"><span class="dock-player-dot" aria-hidden="true"></span>now playing</span>
+        <div class="dock-player-head-actions">
+            <button type="button" class="dock-head-btn" id="dock-src-btn" aria-expanded="false" aria-label="Show streaming links" title="Source &amp; streaming links">[src]</button>
+            <button type="button" class="dock-head-btn dock-close-btn" id="dock-close-btn" aria-label="Close player" title="Stop and close">[x]</button>
+        </div>
+    </div>
+    <div class="dock-src-clip" id="dock-src-clip" aria-hidden="true">
+        <div class="dock-src-inner">
+            <div class="dock-src-list" id="dock-src-list"></div>
+        </div>
+    </div>
+    <div class="dock-player-body">
+        <div class="dock-player-top">
+            <button type="button" class="music-player-btn" id="dock-play-btn" aria-label="Play audio" aria-pressed="false"><span class="music-player-icon" aria-hidden="true"></span></button>
+            <div class="dock-player-meta">
+                <span class="dock-player-title" id="dock-title">snippet</span>
+                <span class="dock-player-sub" id="dock-sub">you · preview</span>
+            </div>
+            <span class="music-player-time" id="dock-time">0:00 / --:--</span>
+        </div>
+        <div class="music-player-controls">
+            <div class="music-eq dock-eq" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="music-seek dock-seek" id="dock-seek" role="slider" tabindex="0" aria-label="Seek audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="music-seek-fill" id="dock-seek-fill"></div>
+            </div>
+        </div>
+        <div class="music-player-extra dock-player-vol">
+            <div class="music-vol-group" aria-label="Volume rocker">
+                <button type="button" class="music-ctrl-btn music-vol-mute" id="dock-mute-btn" title="Mute or unmute" aria-pressed="false">vol</button>
+                <div class="music-vol-rocker">
+                    <button type="button" class="music-ctrl-btn music-vol-step" data-dock-vol-step="-0.1" aria-label="Decrease volume">-</button>
+                    <div class="music-vol-slider" id="dock-vol-slider" role="slider" tabindex="0" aria-label="Volume level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                        <div class="music-vol-fill" id="dock-vol-fill" style="width: 100%;"></div>
+                    </div>
+                    <button type="button" class="music-ctrl-btn music-vol-step" data-dock-vol-step="0.1" aria-label="Increase volume">+</button>
+                </div>
+                <span class="music-vol-pct" id="dock-vol-pct">100%</span>
+            </div>
+        </div>
+    </div>
+</aside>

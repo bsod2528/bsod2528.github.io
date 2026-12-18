@@ -1,0 +1,128 @@
+---
+layout: null
+---
+{%- capture raw_nodes -%}
+[
+{%- assign first_node = true -%}
+{%- for p in site.pages -%}
+  {%- if p.title and p.url != "/404.html" and p.hidden != true -%}
+    {%- if p.url == "/" or p.url contains ".html" -%}
+      {%- assign grp = "page" -%}
+      {%- if p.url contains "/pages/ventures/" -%}{%- assign grp = "project" -%}{%- endif -%}
+      {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
+      {"id":{{ p.url | jsonify }},"label":{{ p.title | jsonify }},"url":{{ p.url | jsonify }},"group":{{ grp | jsonify }}}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for post in site.posts -%}
+  {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
+  {"id":{{ post.url | jsonify }},"label":{{ post.title | jsonify }},"url":{{ post.url | jsonify }},"group":"post","date":{{ post.date | date: "%d %b %Y" | jsonify }}}
+{%- endfor -%}
+{%- for doc in site.vr16-docs -%}
+  {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
+  {"id":{{ doc.url | jsonify }},"label":{{ doc.title | jsonify }},"url":{{ doc.url | jsonify }},"group":"doc"}
+{%- endfor -%}
+{%- for doc in site.geralt-docs -%}
+  {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
+  {"id":{{ doc.url | jsonify }},"label":{{ doc.title | jsonify }},"url":{{ doc.url | jsonify }},"group":"doc"}
+{%- endfor -%}
+{%- for doc in site.unrequited-love -%}
+  {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
+  {"id":{{ doc.url | jsonify }},"label":{{ doc.title | jsonify }},"url":{{ doc.url | jsonify }},"group":"doc"}
+{%- endfor -%}
+{%- for tag in site.tags -%}
+  {%- assign tag_id = "tag:" | append: tag[0] -%}
+  {%- assign tag_label = "#" | append: tag[0] -%}
+  {%- assign tag_url = "/pages/tags.html#" | append: tag[0] -%}
+  {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
+  {"id":{{ tag_id | jsonify }},"label":{{ tag_label | jsonify }},"url":{{ tag_url | jsonify }},"group":"tag"}
+{%- endfor -%}
+]
+{%- endcapture -%}
+{%- capture raw_links -%}
+[
+{%- assign first_link = true -%}
+{%- for item in site.data.navigation -%}
+  {%- if item.link != "/" and item.link contains "/" -%}
+    {%- unless item.link contains "http" -%}
+      {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+      {"source":"/","target":{{ item.link | jsonify }}}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+{"source":"/","target":"/pages/graph.html"}
+{%- for post in site.posts limit:3 -%}
+  {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+  {"source":"/pages/blog.html","target":{{ post.url | jsonify }}}
+{%- endfor -%}
+{%- for v in site.data.ventures -%}
+  {%- if v.read_more -%}
+    {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+    {"source":"/pages/ventures.html","target":{{ v.read_more | jsonify }}}
+  {%- endif -%}
+  {%- if v.embed and v.embed.url -%}
+    {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+    {"source":"/pages/ventures.html","target":{{ v.embed.url | jsonify }}}
+  {%- endif -%}
+{%- endfor -%}
+{%- for doc in site.vr16-docs -%}
+  {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+  {"source":{{ doc.url | jsonify }},"target":"/pages/ventures/vr16.html"}
+{%- endfor -%}
+{%- for doc in site.geralt-docs -%}
+  {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+  {"source":{{ doc.url | jsonify }},"target":"/pages/ventures/geralt.html"}
+{%- endfor -%}
+{%- for doc in site.unrequited-love -%}
+  {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+  {"source":{{ doc.url | jsonify }},"target":"/pages/ventures/unrequited-love.html"}
+{%- endfor -%}
+{%- for post in site.posts -%}
+  {%- for tag in post.tags -%}
+    {%- assign tag_id = "tag:" | append: tag -%}
+    {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+    {"source":{{ post.url | jsonify }},"target":{{ tag_id | jsonify }}}
+  {%- endfor -%}
+{%- endfor -%}
+{%- assign all_docs = "" | split: "" -%}
+{%- for p in site.pages -%}{%- if p.title and p.url != "/404.html" -%}{%- assign all_docs = all_docs | push: p -%}{%- endif -%}{%- endfor -%}
+{%- for post in site.posts -%}{%- assign all_docs = all_docs | push: post -%}{%- endfor -%}
+{%- for doc in site.vr16-docs -%}{%- assign all_docs = all_docs | push: doc -%}{%- endfor -%}
+{%- for doc in site.geralt-docs -%}{%- assign all_docs = all_docs | push: doc -%}{%- endfor -%}
+{%- for doc in site.unrequited-love -%}{%- assign all_docs = all_docs | push: doc -%}{%- endfor -%}
+{%- for item in all_docs -%}
+  {%- assign md_parts = item.content | split: "](/" -%}
+  {%- for part in md_parts offset:1 -%}
+    {%- assign target_raw = part | split: ")" | first | split: " " | first -%}
+    {%- assign target = "/" | append: target_raw -%}
+    {%- if target contains "/pages/tags.html#" -%}
+      {%- assign tname = target | split: "#" | last -%}
+      {%- assign target = "tag:" | append: tname -%}
+    {%- else -%}
+      {%- assign target = target | split: "#" | first -%}
+    {%- endif -%}
+    {%- if target != item.url and target != "/" -%}
+      {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+      {"source":{{ item.url | jsonify }},"target":{{ target | jsonify }}}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign href_parts = item.content | split: 'href="/' -%}
+  {%- for part in href_parts offset:1 -%}
+    {%- assign target_raw = part | split: '"' | first -%}
+    {%- assign target = "/" | append: target_raw -%}
+    {%- if target contains "/pages/tags.html#" -%}
+      {%- assign tname = target | split: "#" | last -%}
+      {%- assign target = "tag:" | append: tname -%}
+    {%- else -%}
+      {%- assign target = target | split: "#" | first -%}
+    {%- endif -%}
+    {%- if target != item.url and target != "/" -%}
+      {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+      {"source":{{ item.url | jsonify }},"target":{{ target | jsonify }}}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+]
+{%- endcapture -%}
+{"nodes":{{ raw_nodes | strip_newlines }},"links":{{ raw_links | strip_newlines }}}

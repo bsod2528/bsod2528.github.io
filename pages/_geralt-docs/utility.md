@@ -1,19 +1,17 @@
 ---
 layout: default
 title: Utility Cog
+tab_title: site.tech.geralt.utility
 toc: true
 anchor: true
 sidenav: true
-collection: geralt_docs
+collection: geralt-docs
 ---
 # Utility Cog
 
 These commands enhance the experience of being able to control your life on discord (very weird I know).
 
-<span class="cb">&lt;arg&gt;</span> = required argument.<br>
-<span class="cb">[arg]</span> = optional argument.<br>
-No need to type out <> and [].
-{:.info}
+{% include command_legend.html %}
 
 ## Afk
 {%
@@ -85,7 +83,7 @@ Discord changed the username system from using <span class="cb">discriminators</
 {%
     include paginate.html
 	back="/geralt-docs/tags.html"
-	next="/pages/projects/geralt.html"
+	next="/pages/ventures/geralt.html"
 	_back="Tags Cog"
 	_next="Geralt"
 %}

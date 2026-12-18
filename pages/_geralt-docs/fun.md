@@ -1,19 +1,17 @@
 ---
 layout: default
 title: Fun Cog
+tab_title: site.tech.geralt.fun
 toc: true
 anchor: true
 sidenav: true
-collection: geralt_docs
+collection: geralt-docs
 ---
 # Fun Cog
 
 Consists of commands which help you reduce your stress and try to induce joy!
 
-<span class="cb">&lt;arg&gt;</span> = required argument.<br>
-<span class="cb">[arg]</span> = optional argument.<br>
-No need to type out <> and [].
-{:.info}
+{% include command_legend.html %}
 
 ## As
 {%

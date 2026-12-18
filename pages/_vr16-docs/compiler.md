@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Compiler
+tab_title: site.tech.vr16.compiler
 toc: true
 order: 4
 anchor: true
@@ -40,7 +41,7 @@ Runs in a similar fashion to the assembler.
 {%
     include paginate.html
 	back="/vr16-docs/assembler.html"
-    next="/pages/projects/isa.html"
+    next="/pages/ventures/vr16.html"
 	_back="Assembler"
-    _next="Instruction Set"
+    _next="VR16 Home Page"
 %}

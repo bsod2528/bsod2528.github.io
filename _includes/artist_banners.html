@@ -1,0 +1,37 @@
+<div class="artist-fold is-open">
+    <button type="button" class="artist-fold-summary" aria-expanded="true">
+        <span class="artist-fold-brand">
+            <span class="artist-fold-tag">my</span>
+            <span class="artist-fold-name">{{ include.artist | default: "imav" }}</span>
+            <span class="artist-fold-tag">artist profiles</span>
+        </span>
+        <span class="artist-fold-state" aria-hidden="true">[-]</span>
+    </button>
+    <div class="artist-fold-clip" aria-hidden="false">
+        <div class="artist-fold-inner">
+            <div class="artist-banners">
+                {% if include.spotify %}
+                <a class="artist-banner" href="{{ include.spotify }}" target="_blank" rel="noopener" style="--banner-color: #1db954;">
+                    <span class="artist-banner-title">Spotify</span>
+                    <span class="artist-banner-go" aria-hidden="true">↗</span>
+                </a>
+                {% endif %}
+                {% if include.youtube %}
+                <a class="artist-banner" href="{{ include.youtube }}" target="_blank" rel="noopener" style="--banner-color: #ff2a2a;">
+                    <span class="artist-banner-title">YouTube</span>
+                    <span class="artist-banner-go" aria-hidden="true">↗</span>
+                </a>
+                {% endif %}
+                {% if include.apple %}
+                <a class="artist-banner" href="{{ include.apple }}" target="_blank" rel="noopener" style="--banner-color: #f23c8a;">
+                    <span class="artist-banner-title">Apple Music</span>
+                    <span class="artist-banner-go" aria-hidden="true">↗</span>
+                </a>
+                {% endif %}
+            </div>
+            {% if include.note %}
+            <p class="info artist-fold-note">{{ include.note }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>

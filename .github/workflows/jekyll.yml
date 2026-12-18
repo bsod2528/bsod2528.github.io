@@ -1,58 +1,52 @@
-name: Build and Deploy Jekyll Site to GitHub Pages
+name: Verify Jekyll Build and Trigger Cloudflare Rebuild
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["jekyll"]
 
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+  # Trigger a daily Cloudflare Workers rebuild for fresh stats if hook is set
+  schedule:
+    - cron: "0 0 * * *"
+
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Allow only one concurrent deployment
 concurrency:
-  group: "pages"
+  group: "site-ci"
   cancel-in-progress: false
 
 jobs:
-  # Build job
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        
+
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.2'
+          ruby-version: "3.2"
           bundler-cache: true
-          
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v4
-        
+
+      - name: Fetch all site data in parallel
+        run: ruby scripts/fetch_all.rb
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build with Jekyll
-        run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
+        run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production
-          
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
 
-  # Deployment job
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Trigger scheduled Cloudflare rebuild (optional)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$DEPLOY_HOOK" ]; then
+            curl -fsSL -X POST "$DEPLOY_HOOK"
+          else
+            echo "CLOUDFLARE_DEPLOY_HOOK not set; skipping remote trigger."
+          fi

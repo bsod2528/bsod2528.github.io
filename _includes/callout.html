@@ -1,0 +1,5 @@
+{% if include.type == "caption" %}
+{% include caption.html text=include.text body=include.body label=include.label open=include.open %}
+{% else %}
+<p class="{{ include.type | default: 'info' }}">{{ include.text | default: include.body }}</p>
+{% endif %}

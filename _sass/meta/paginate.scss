@@ -1,17 +1,51 @@
 .paginate {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--card-border);
 
-    .p-back, .p-next {
-        margin-top: 50px;
-        display: inline-block;
+    .p-next {
+        margin-left: auto;
     }
 
-    .p-back a, .p-next a {
-        font-weight: bold;
-        color: rgb(255, 255, 255);
-        background-color: var(--paginate-bg, rgb(16, 50, 94));
-        padding: 5px;
-        transition: background-color 0.25s ease;
+    .p-back a,
+    .p-next a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.9em;
+        font-weight: 700;
+        color: var(--nav-link);
+        text-decoration: none;
+        transition:
+            color 0.2s ease,
+            transform 0.15s ease;
+    }
+
+    .p-back a:hover {
+        color: var(--link-hover);
+        transform: translateX(-2px);
+    }
+
+    .p-next a:hover {
+        color: var(--link-hover);
+        transform: translateX(2px);
+    }
+}
+
+@media only screen and (max-width: 576px) {
+    .paginate {
+        margin-top: 20px;
+        padding-top: 10px;
+        gap: 8px;
+
+        .p-back a,
+        .p-next a {
+            font-size: 0.84em;
+        }
     }
 }

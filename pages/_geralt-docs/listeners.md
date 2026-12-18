@@ -1,10 +1,11 @@
 ---
 layout: default
 title: Listeners
+tab_title: site.tech.geralt.listeners
 toc: true
 anchor: true
 sidenav: true
-collection: geralt_docs
+collection: geralt-docs
 ---
 # Listeners
 Function decorators which ultimately act as listeners to certain events that occur on Discord on a regular basis. Now by default, the bots don't do this,

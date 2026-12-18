@@ -1,8 +1,8 @@
 # site settings
-title: bsod's hub
+title: bsod's site
 description: this is the bluescreen's profile hehe.
 baseurl: ""
-url: "https://bsod2528.github.io"
+url: "https://bsod2528.site"
 
 # build settings
 markdown: kramdown
@@ -19,10 +19,6 @@ collections:
   unrequited-love:
     output: true
 collections_dir: pages
-
-# include files
-include:
-  - "_includes/code_stats.html"
 
 # plugins
 plugins:
@@ -42,6 +38,13 @@ exclude:
   - vendor/gems/
   - vendor/ruby/
   - .github/
+  - scripts/
+  - wrangler.jsonc
+  - .wrangler/
+  - README.md
+  - LICENSE
+  - serve.sh
+  - stats.sh
 
 excerpt_separator: "<!--more-->"
 

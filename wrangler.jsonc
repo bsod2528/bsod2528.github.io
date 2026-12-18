@@ -1,0 +1,15 @@
+{
+  "name": "my-site",
+  "compatibility_date": "2026-12-16",
+  "preview_urls": false,
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  },
+  "assets": {
+    "directory": "_site",
+    "not_found_handling": "404-page"
+  }
+}
