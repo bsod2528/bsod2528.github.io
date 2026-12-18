@@ -23,14 +23,14 @@
     padding: 7px 11px;
     margin-bottom: 16px;
     background-color: color-mix(in srgb, var(--box-bg) 42%, transparent);
-    border: 1px solid color-mix(in srgb, var(--sp-rest) 68%, var(--card-border));
-    border-left: 2px solid var(--sp-rest);
+    border: 1px solid color-mix(in srgb, var(--sp-rest) 26%, color-mix(in srgb, var(--card-border) 58%, transparent));
+    border-left: 2px solid color-mix(in srgb, var(--sp-rest) 52%, var(--card-border));
     box-sizing: border-box;
     transition: border-color 0.2s ease;
 
     &:hover {
-        border-color: var(--sp-hover);
-        border-left-color: var(--sp-hover);
+        border-color: color-mix(in srgb, var(--sp-hover) 46%, color-mix(in srgb, var(--card-border) 70%, transparent));
+        border-left-color: color-mix(in srgb, var(--sp-hover) 68%, var(--card-border));
     }
 }
 
@@ -104,13 +104,13 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin-bottom: 22px;
     background-color: color-mix(in srgb, var(--card-bg) 36%, transparent);
-    border: 1px solid color-mix(in srgb, var(--sp-rest) 72%, var(--card-border));
-    box-shadow: 4px 4px 0 color-mix(in srgb, var(--card-border) 50%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sp-rest) 26%, color-mix(in srgb, var(--card-border) 60%, transparent));
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--card-border) 24%, transparent);
     box-sizing: border-box;
     transition: border-color 0.2s ease;
 
     &:hover {
-        border-color: var(--sp-hover);
+        border-color: color-mix(in srgb, var(--sp-hover) 46%, color-mix(in srgb, var(--card-border) 70%, transparent));
     }
 }
 
@@ -120,7 +120,7 @@
     justify-content: space-between;
     gap: 6px;
     padding: 12px 14px;
-    border-right: 1px dashed var(--card-border);
+    border-right: 1px dashed color-mix(in srgb, var(--card-border) 55%, transparent);
     box-sizing: border-box;
     min-width: 0;
     transition: background-color 0.2s ease;
@@ -184,7 +184,7 @@
     margin-bottom: 24px;
 
     &:hover .stats-section-head {
-        border-bottom-color: color-mix(in srgb, var(--sp-hover) 72%, var(--card-border));
+        border-bottom-color: color-mix(in srgb, var(--sp-hover) 38%, color-mix(in srgb, var(--card-border) 65%, transparent));
     }
 }
 
@@ -196,7 +196,7 @@
     gap: 8px 12px;
     margin-bottom: 10px;
     padding-bottom: 4px;
-    border-bottom: 1px dashed color-mix(in srgb, var(--sp-rest) 52%, var(--card-border));
+    border-bottom: 1px dashed color-mix(in srgb, var(--sp-rest) 22%, color-mix(in srgb, var(--card-border) 55%, transparent));
     transition: border-color 0.2s ease;
 
     h2 {
@@ -208,7 +208,7 @@
 .stats-badge {
     font-size: 0.76em;
     color: var(--toc-link);
-    border: 1px solid color-mix(in srgb, var(--sp-rest) 68%, var(--card-border));
+    border: 1px solid color-mix(in srgb, var(--sp-rest) 28%, color-mix(in srgb, var(--card-border) 58%, transparent));
     background-color: color-mix(in srgb, var(--box-bg) 75%, transparent);
     padding: 2px 8px;
 }
@@ -250,15 +250,15 @@
 .stats-card {
     padding: 15px 17px;
     background-color: color-mix(in srgb, var(--card-bg) 36%, transparent);
-    border: 1px solid color-mix(in srgb, var(--sp-rest) 72%, var(--card-border));
-    box-shadow: 4px 4px 0 color-mix(in srgb, var(--card-border) 50%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sp-rest) 26%, color-mix(in srgb, var(--card-border) 60%, transparent));
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--card-border) 24%, transparent);
     box-sizing: border-box;
     transition:
         background-color 0.25s ease,
         border-color 0.2s ease;
 
     &:hover {
-        border-color: var(--sp-hover);
+        border-color: color-mix(in srgb, var(--sp-hover) 46%, color-mix(in srgb, var(--card-border) 70%, transparent));
     }
 }
 
@@ -383,20 +383,20 @@
     gap: 4px;
     padding: 10px 12px;
     background-color: var(--box-bg);
-    border: 1px solid var(--card-border);
-    border-left: 3px solid var(--link);
+    border: 1px solid color-mix(in srgb, var(--card-border) 56%, transparent);
+    border-left: 3px solid color-mix(in srgb, var(--link) 62%, var(--card-border));
     color: var(--fg) !important;
     transition:
         border-color 0.18s ease,
         transform 0.18s ease;
 
     &--short {
-        border-left-color: var(--nav-link);
+        border-left-color: color-mix(in srgb, var(--nav-link) 62%, var(--card-border));
     }
 
     &:hover {
         transform: translateY(-2px);
-        border-color: var(--link);
+        border-color: color-mix(in srgb, var(--link) 56%, var(--card-border));
     }
 }
 
@@ -440,14 +440,14 @@
     padding: 3px 8px;
     font-size: 0.8em;
     background-color: var(--box-bg);
-    border: 1px solid var(--card-border);
+    border: 1px solid color-mix(in srgb, var(--card-border) 56%, transparent);
     color: var(--fg) !important;
     transition:
         border-color 0.15s ease,
         transform 0.15s ease;
 
     &:hover {
-        border-color: var(--link);
+        border-color: color-mix(in srgb, var(--link) 58%, var(--card-border));
         transform: translateY(-1px);
 
         .stats-tag-name {
@@ -700,8 +700,8 @@
     justify-content: space-between;
     padding: 6px 10px;
     background-color: var(--box-bg);
-    border: 1px solid var(--card-border);
-    border-left: 2px solid var(--pill-color, var(--card-border));
+    border: 1px solid color-mix(in srgb, var(--card-border) 56%, transparent);
+    border-left: 2px solid color-mix(in srgb, var(--pill-color, var(--card-border)) 62%, var(--card-border));
     font-size: 0.84em;
     cursor: pointer;
     transition:
@@ -1035,7 +1035,7 @@
     padding: 3px 8px;
     font-size: 0.76em;
     background-color: color-mix(in srgb, var(--box-bg) 42%, transparent);
-    border: 1px solid var(--card-border);
+    border: 1px solid color-mix(in srgb, var(--card-border) 56%, transparent);
     color: var(--heading);
     cursor: default;
     transition:
@@ -1254,7 +1254,7 @@
     padding: 8px 10px 6px;
     box-sizing: border-box;
     background-color: color-mix(in srgb, var(--box-bg) 34%, transparent);
-    border: 1px solid var(--card-border);
+    border: 1px solid color-mix(in srgb, var(--card-border) 56%, transparent);
     transition: border-color 0.2s ease;
 }
 
@@ -1572,7 +1572,7 @@
     gap: 7px;
     padding: 10px 12px;
     background-color: color-mix(in srgb, var(--box-bg) 38%, transparent);
-    border: 1px solid var(--card-border);
+    border: 1px solid color-mix(in srgb, var(--card-border) 56%, transparent);
     box-sizing: border-box;
     min-width: 0;
     transition:
@@ -1684,11 +1684,11 @@
 }
 
 .stats-neofetch {
-    border-top: 2px solid var(--sp-rest);
-    box-shadow: 3px 3px 0 color-mix(in srgb, var(--nav-link) 35%, transparent);
+    border-top: 2px solid color-mix(in srgb, var(--sp-rest) 52%, var(--card-border));
+    box-shadow: 3px 3px 0 color-mix(in srgb, var(--nav-link) 18%, transparent);
 
     &:hover {
-        border-top-color: var(--sp-hover);
+        border-top-color: color-mix(in srgb, var(--sp-hover) 68%, var(--card-border));
     }
 
     &.is-pending {
@@ -1729,8 +1729,8 @@
 
 .stats-neo-grid {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 16px 22px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px 16px;
     align-items: center;
 }
 
@@ -1740,18 +1740,23 @@
     border: none;
     background: transparent;
     color: var(--link);
-    font-family: "Noto Sans Mono", monospace;
-    font-size: 0.78em;
-    line-height: 1.2;
+    font-family: ui-monospace, "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", monospace;
+    font-size: 0.72em;
+    line-height: 1.08;
+    letter-spacing: 0;
+    white-space: pre;
+    overflow: visible;
+    flex-shrink: 0;
 }
 
 .stats-neo-lines {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    font-size: 0.86em;
+    gap: 3px;
+    font-size: 0.82em;
+    line-height: 1.45;
     min-width: 0;
-    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
 .stats-neo-k {
@@ -1761,8 +1766,9 @@
 
 .stats-neo-swatches {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
-    margin-top: 6px;
+    margin-top: 5px;
 }
 
 .stats-neo-swatch {
@@ -1953,7 +1959,7 @@
     flex-direction: column;
     gap: 2px;
     padding: 7px 9px;
-    border: 1px solid color-mix(in srgb, var(--sp-rest) 45%, var(--card-border));
+    border: 1px solid color-mix(in srgb, var(--sp-rest) 24%, color-mix(in srgb, var(--card-border) 58%, transparent));
     background-color: color-mix(in srgb, var(--box-bg) 42%, transparent);
     text-decoration: none;
     box-sizing: border-box;
@@ -1964,7 +1970,7 @@
         transform 0.16s ease;
 
     &:hover:not(.is-pending) {
-        border-color: var(--plat-color, var(--sp-hover));
+        border-color: color-mix(in srgb, var(--plat-color, var(--sp-hover)) 60%, var(--card-border));
         background-color: color-mix(in srgb, var(--box-bg) 72%, transparent);
         transform: translate(-1px, -1px);
     }
@@ -2083,7 +2089,7 @@
 
     .stats-kpi-strip {
         margin-bottom: 18px;
-        box-shadow: 3px 3px 0 color-mix(in srgb, var(--card-border) 50%, transparent);
+        box-shadow: 3px 3px 0 color-mix(in srgb, var(--card-border) 24%, transparent);
     }
 
     .stats-kpi-slot {
@@ -2115,7 +2121,7 @@
 
     .stats-card {
         padding: 13px 14px;
-        box-shadow: 3px 3px 0 color-mix(in srgb, var(--card-border) 50%, transparent);
+        box-shadow: 3px 3px 0 color-mix(in srgb, var(--card-border) 24%, transparent);
     }
 
     .stats-contributors-card {
@@ -2211,7 +2217,7 @@
     }
 
     .stats-neofetch {
-        box-shadow: 3px 3px 0 color-mix(in srgb, var(--nav-link) 35%, transparent);
+        box-shadow: 3px 3px 0 color-mix(in srgb, var(--nav-link) 18%, transparent);
     }
 
     .stats-neo-grid {
@@ -2251,12 +2257,12 @@
     }
 
     .stats-neo-art {
-        font-size: 0.72em;
+        font-size: 0.66em;
     }
 
     .stats-neo-lines {
-        font-size: 0.82em;
-        gap: 4px;
+        font-size: 0.78em;
+        gap: 3px;
     }
 
     .stats-music-row {

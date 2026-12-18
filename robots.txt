@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /
+
+Sitemap: https://bsod2528.site/sitemap.xml

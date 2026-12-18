@@ -156,14 +156,9 @@
     }
 }
 
-.nf-bsod-route-link {
-    color: #ffffff;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-
-    &:hover {
-        opacity: 0.82;
-    }
+.nf-bsod-route-text {
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 600;
 }
 
 .nf-actions {

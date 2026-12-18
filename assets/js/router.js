@@ -16,7 +16,8 @@
         "/assets/js/contact.js": "contact",
         "/assets/js/post_read.js": "postRead",
         "/assets/js/command_ui.js": "commandUi",
-        "/assets/js/quote.js": "quote"
+        "/assets/js/quote.js": "quote",
+        "/assets/js/sitemap.js": "sitemap"
     };
 
     const STATIC_SCRIPTS = new Set([
@@ -27,7 +28,8 @@
         "/assets/js/scroll.js",
         "/assets/js/dock_player.js",
         "/assets/js/analytics.js",
-        "/assets/js/router.js"
+        "/assets/js/router.js",
+        "/assets/js/spotlight.js"
     ]);
 
     const SKIP_EXT_RE = /\.(mp3|mp4|webm|ogg|wav|m4a|png|jpe?g|gif|svg|webp|ico|pdf|txt|sql|xml|json|zip|css|js)$/i;
@@ -195,7 +197,7 @@
         const hooks = window.bsodHooks || {};
         const ranHooks = new Set();
 
-        ["termPath", "responsive", "musicPlayer"].forEach((hookName) => {
+        ["termPath", "spotlightSync", "responsive", "musicPlayer"].forEach((hookName) => {
             const matchingPath = Object.keys(SCRIPT_HOOKS).find((k) => SCRIPT_HOOKS[k] === hookName);
             if (typeof hooks[hookName] === "function" && (!matchingPath || !justLoaded.has(matchingPath))) {
                 hooks[hookName](signal);
@@ -269,6 +271,8 @@
         e.preventDefault();
         navigateTo(url.href, { push: true });
     });
+
+    window.bsodNavigate = navigateTo;
 
     window.addEventListener("popstate", () => {
         navigateTo(window.location.href, { push: false });

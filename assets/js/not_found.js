@@ -147,12 +147,10 @@
             if (idx > 0) {
                 sugList.appendChild(document.createTextNode(" · "));
             }
-            const a = document.createElement("a");
-            a.className = "nf-bsod-route-link";
-            a.href = route.url;
-            a.textContent = route.title || route.url;
-            a.title = route.url;
-            sugList.appendChild(a);
+            const span = document.createElement("span");
+            span.className = "nf-bsod-route-text";
+            span.textContent = route.url || route.title;
+            sugList.appendChild(span);
         });
         sugBox.hidden = false;
     }

@@ -1,0 +1,18 @@
+<div class="spotlight-overlay" id="spotlight-overlay" role="dialog" aria-modal="true" aria-labelledby="spotlight-title" hidden>
+    <div class="spotlight-backdrop" id="spotlight-backdrop" aria-hidden="true"></div>
+    <div class="spotlight-dialog" id="spotlight-dialog">
+        <h2 id="spotlight-title" class="spotlight-sr">Terminal search</h2>
+        <div class="spotlight-head">
+            <span class="spotlight-prompt" aria-hidden="true">&gt;_</span>
+            <input type="search" class="spotlight-input" id="spotlight-input" placeholder="search pages, posts, docs, tags — or type /any-route..." autocomplete="off" spellcheck="false" aria-label="Search site or jump to any route">
+            <button type="button" class="spotlight-esc" id="spotlight-close" aria-label="Close search">esc</button>
+        </div>
+        <div class="spotlight-status" id="spotlight-status" aria-live="polite"></div>
+        <div class="spotlight-results" id="spotlight-results" role="listbox" aria-label="Search results"><div class="spotlight-cursor" id="spotlight-cursor" aria-hidden="true"></div></div>
+        <div class="spotlight-foot">
+            <span class="spotlight-hint"><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+            <span class="spotlight-hint"><kbd>↵</kbd> open</span>
+            <span class="spotlight-hint"><kbd>/route</kbd> jump anywhere</span>
+        </div>
+    </div>
+</div>

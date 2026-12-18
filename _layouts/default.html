@@ -6,11 +6,7 @@
         <div class="container">
             {% include sparkles.html %}
             <div class="child-container">
-                <div class="sidenav">
-                    {% if page.sidenav %}
-                        {% include sidenav.html collection=page.collection %}
-                    {% endif %}
-                </div>
+                <div class="sidenav">{%- if page.sidenav -%}{% include sidenav.html collection=page.collection %}{%- endif -%}</div>
                 <div class="content{% if page.music %} music-page music-page--{{ page.music }}{% endif %}">
                     {% include site_nav.html %}
                     <div class="page-body">
@@ -22,11 +18,7 @@
                     </div>
                     {% include footer.html %}
                 </div>
-                <div class="toc">
-                    {% if page.toc %}
-                        {% include toc.html html=content class="table-of-contents" %}
-                    {% endif %}
-                </div>
+                <div class="toc">{%- if page.toc -%}{% include toc.html html=content class="table-of-contents" %}{%- endif -%}</div>
             </div>
         </div>
         {% include layout_scripts.html %}

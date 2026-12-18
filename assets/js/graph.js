@@ -107,10 +107,40 @@
         );
     }
 
+    function updateNodeRadii() {
+        const visible = nodes.filter(isNodeVisible);
+        const visSet = new Set(visible.map((n) => n.id));
+        const visDeg = new Map();
+        visible.forEach((n) => visDeg.set(n.id, 0));
+
+        for (let i = 0; i < links.length; i++) {
+            const l = links[i];
+            if (!visSet.has(l.source.id) || !visSet.has(l.target.id)) continue;
+            visDeg.set(l.source.id, (visDeg.get(l.source.id) || 0) + 1);
+            visDeg.set(l.target.id, (visDeg.get(l.target.id) || 0) + 1);
+        }
+
+        let maxDegree = 1;
+        visDeg.forEach((d) => {
+            if (d > maxDegree) maxDegree = d;
+        });
+
+        const minR = 3.6;
+        const maxR = Math.min(34, 18 + Math.sqrt(maxDegree) * 1.8);
+        const span = maxR - minR;
+
+        nodes.forEach((n) => {
+            const deg = visSet.has(n.id) ? (visDeg.get(n.id) || 0) : n.baseDegree;
+            n.degree = deg;
+            const ratio = Math.min(1, deg / maxDegree);
+            n.radius = minR + Math.pow(ratio, 0.72) * span;
+        });
+    }
+
     function scatterNodes() {
         nodes.forEach((n, i) => {
             const angle = i * 2.3999632;
-            const radius = 24 + 20 * Math.sqrt(i);
+            const radius = 22 + 22 * Math.sqrt(i);
             n.x = Math.cos(angle) * radius;
             n.y = Math.sin(angle) * radius;
             n.vx = 0;
@@ -124,14 +154,14 @@
         if (!visible.length) return;
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         visible.forEach((n) => {
-            minX = Math.min(minX, n.x);
-            maxX = Math.max(maxX, n.x);
-            minY = Math.min(minY, n.y);
-            maxY = Math.max(maxY, n.y);
+            minX = Math.min(minX, n.x - n.radius);
+            maxX = Math.max(maxX, n.x + n.radius);
+            minY = Math.min(minY, n.y - n.radius);
+            maxY = Math.max(maxY, n.y + n.radius);
         });
-        const spanX = Math.max(80, maxX - minX + 100);
-        const spanY = Math.max(80, maxY - minY + 100);
-        zoom = Math.max(0.28, Math.min(1.6, Math.min(width / spanX, height / spanY) * 0.9));
+        const spanX = Math.max(80, maxX - minX + 70);
+        const spanY = Math.max(80, maxY - minY + 70);
+        zoom = Math.max(0.28, Math.min(1.6, Math.min(width / spanX, height / spanY) * 0.92));
         panX = -(minX + maxX) / 2;
         panY = -(minY + maxY) / 2;
     }
@@ -167,6 +197,8 @@
                 if (selectedNode && !isNodeVisible(selectedNode)) {
                     closeInspector();
                 }
+                updateNodeRadii();
+                alpha = Math.max(alpha, 0.25);
                 updateLegendStates();
                 updateStats();
             });
@@ -234,14 +266,13 @@
     }
 
     function stepPhysics() {
-        if (alpha < 0.002 && !draggedNode) return;
+        if (alpha <= 0) return;
 
         const visible = nodes.filter(isNodeVisible);
         const nLen = visible.length;
-        const repulsion = 2600;
-        const springLen = 68;
-        const springK = 0.018;
-        const gravity = 0.0075;
+        const repulsion = 2400;
+        const springLen = 58;
+        const springK = 0.024;
 
         for (let i = 0; i < nLen; i++) {
             const a = visible[i];
@@ -249,9 +280,17 @@
                 const b = visible[j];
                 let dx = b.x - a.x;
                 let dy = b.y - a.y;
-                const distSq = dx * dx + dy * dy + 25;
+                if (dx === 0 && dy === 0) {
+                    dx = 0.5;
+                    dy = 0.5;
+                }
+                const distSq = dx * dx + dy * dy + 36;
                 const dist = Math.sqrt(distSq);
-                const f = (repulsion / distSq) * alpha;
+                const minSep = a.radius + b.radius + 12;
+                let f = (repulsion / distSq) * alpha;
+                if (dist < minSep) {
+                    f += (minSep - dist) * 0.12;
+                }
                 const fx = (dx / dist) * f;
                 const fy = (dy / dist) * f;
                 a.vx -= fx;
@@ -269,7 +308,7 @@
             const dx = t.x - s.x;
             const dy = t.y - s.y;
             const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-            const f = (dist - springLen) * springK * (0.4 + alpha);
+            const f = (dist - springLen) * springK * alpha;
             const fx = (dx / dist) * f;
             const fy = (dy / dist) * f;
             s.vx += fx;
@@ -285,15 +324,16 @@
                 n.vy = 0;
                 continue;
             }
-            n.vx -= n.x * gravity * (0.4 + alpha);
-            n.vy -= n.y * gravity * (0.4 + alpha);
             n.vx *= 0.82;
             n.vy *= 0.82;
             n.x += n.vx;
             n.y += n.vy;
         }
 
-        alpha = Math.max(0.0015, alpha * 0.992);
+        if (!draggedNode) {
+            alpha *= 0.985;
+            if (alpha < 0.002) alpha = 0;
+        }
     }
 
     function draw() {
@@ -439,8 +479,8 @@
         const hit = findNodeAt(pos.x, pos.y);
         if (hit) {
             draggedNode = hit;
-            canvas.classList.add("is-dragging");
             alpha = Math.max(alpha, 0.35);
+            canvas.classList.add("is-dragging");
         } else {
             isPanning = true;
             lastPan = pos;
@@ -547,9 +587,10 @@
         if (showTagsCb.checked) hiddenGroups.delete("tag");
         else hiddenGroups.add("tag");
         if (selectedNode && !isNodeVisible(selectedNode)) closeInspector();
+        updateNodeRadii();
+        alpha = Math.max(alpha, 0.25);
         updateLegendStates();
         updateStats();
-        alpha = Math.max(alpha, 0.25);
     });
 
     resetViewBtn.addEventListener("click", fitView);
@@ -629,6 +670,7 @@
                     vx: 0,
                     vy: 0,
                     degree: 0,
+                    baseDegree: 0,
                     radius: 4.5,
                 }));
 
@@ -645,18 +687,16 @@
                 if (seenLinks.has(key)) return;
                 seenLinks.add(key);
                 links.push({ source: s, target: t });
-                s.degree += 1;
-                t.degree += 1;
+                s.baseDegree += 1;
+                t.baseDegree += 1;
                 neighborsMap.get(s.id).add(t.id);
                 neighborsMap.get(t.id).add(s.id);
             });
 
-            nodes.forEach((n) => {
-                n.radius = Math.min(13, 4.2 + Math.sqrt(n.degree) * 1.7);
-            });
+            updateNodeRadii();
 
             scatterNodes();
-            for (let i = 0; i < 90; i++) stepPhysics();
+            for (let s = 0; s < 35; s++) stepPhysics();
             fitView();
             buildLegend();
             updateStats();

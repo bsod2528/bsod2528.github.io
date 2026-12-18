@@ -1,0 +1,270 @@
+{% assign vr16_docs = site.vr16-docs | sort: "order" %}
+{% assign geralt_docs = site.geralt-docs %}
+{% assign ul_tracks = site.unrequited-love | sort: "order" %}
+{% assign core_count = 9 %}
+{% assign ventures_count = 4 %}
+{% assign vr16_count = vr16_docs.size %}
+{% assign geralt_count = geralt_docs.size %}
+{% assign music_count = ul_tracks.size | plus: 2 %}
+{% assign feeds_count = 3 %}
+{% assign posts_count = site.posts.size %}
+{% assign total_urls = core_count | plus: ventures_count | plus: vr16_count | plus: geralt_count | plus: music_count | plus: feeds_count | plus: posts_count %}
+<div class="mmap-wrap" id="sitemap-page">
+    <div class="mmap-ctrl">
+        <div class="mmap-ctrl-top">
+            <div class="mmap-title-group">
+                <span class="mmap-chip">MEM_MAP // 0x00–0x60</span>
+                <span class="mmap-total"><strong>{{ total_urls }}</strong> mapped routes</span>
+            </div>
+            <div class="mmap-actions">
+                <button type="button" class="mmap-action-btn" id="sitemap-expand-all">[+ expand]</button>
+                <button type="button" class="mmap-action-btn" id="sitemap-collapse-all">[- collapse]</button>
+                <a class="mmap-action-link" href="/pages/graph.html">[graph →]</a>
+            </div>
+        </div>
+        <div class="mmap-alloc-bar" role="navigation" aria-label="Sector allocation bar">
+            <a class="mmap-alloc-seg" href="#core-pages" style="--seg-color: var(--toc-link); flex-grow: {{ core_count }};" data-seg-addr="0x00" data-seg-type="Core Pages" data-seg-meta="{{ core_count }} routes" data-seg-color="var(--toc-link)" aria-label="0x00 Core Pages ({{ core_count }} routes)"><span>0x00</span></a>
+            <a class="mmap-alloc-seg" href="#ventures" style="--seg-color: var(--nav-link); flex-grow: {{ ventures_count }};" data-seg-addr="0x10" data-seg-type="Ventures" data-seg-meta="{{ ventures_count }} projects" data-seg-color="var(--nav-link)" aria-label="0x10 Ventures ({{ ventures_count }} projects)"><span>0x10</span></a>
+            <a class="mmap-alloc-seg" href="#vr16-docs" style="--seg-color: var(--link); flex-grow: {{ vr16_count }};" data-seg-addr="0x20" data-seg-type="VR16 Docs" data-seg-meta="{{ vr16_count }} specs" data-seg-color="var(--link)" aria-label="0x20 VR16 Docs ({{ vr16_count }} specs)"><span>0x20</span></a>
+            <a class="mmap-alloc-seg" href="#geralt-docs" style="--seg-color: var(--hr); flex-grow: {{ geralt_count }};" data-seg-addr="0x30" data-seg-type="Geralt Docs" data-seg-meta="{{ geralt_count }} cogs" data-seg-color="var(--hr)" aria-label="0x30 Geralt Docs ({{ geralt_count }} cogs)"><span>0x30</span></a>
+            <a class="mmap-alloc-seg" href="#music-releases" style="--seg-color: var(--sm-music, #f783ac); flex-grow: {{ music_count }};" data-seg-addr="0x40" data-seg-type="Music" data-seg-meta="{{ music_count }} tracks &amp; releases" data-seg-color="var(--sm-music, #f783ac)" aria-label="0x40 Music ({{ music_count }} tracks and releases)"><span>0x40</span></a>
+            <a class="mmap-alloc-seg" href="#feeds-and-xml" style="--seg-color: var(--sm-feeds, #56d4dd); flex-grow: {{ feeds_count }};" data-seg-addr="0x50" data-seg-type="Feeds &amp; XML" data-seg-meta="{{ feeds_count }} urls" data-seg-color="var(--sm-feeds, #56d4dd)" aria-label="0x50 Feeds &amp; XML ({{ feeds_count }} urls)"><span>0x50</span></a>
+            <a class="mmap-alloc-seg" href="#blog-posts" style="--seg-color: var(--link); flex-grow: {{ posts_count }};" data-seg-addr="0x60" data-seg-type="Blog Posts" data-seg-meta="{{ posts_count }} entries" data-seg-color="var(--link)" aria-label="0x60 Blog Posts ({{ posts_count }} entries)"><span>0x60</span></a>
+        </div>
+        <div class="mmap-filter-row">
+            <span class="mmap-filter-prompt" aria-hidden="true">grep /</span>
+            <input type="search" id="sitemap-filter" class="mmap-filter-input" placeholder="filter any page, route, or post..." autocomplete="off" spellcheck="false" aria-label="Filter sitemap routes">
+            <span class="mmap-filter-count" id="sitemap-filter-count">{{ total_urls }} visible</span>
+        </div>
+    </div>
+    <div class="mmap-bento">
+        <section class="mmap-sector mmap-sector--open" style="--sec-accent: var(--toc-link);">
+            <div class="mmap-sector-head">
+                <div class="mmap-sector-id">
+                    <span class="mmap-hex">0x00</span>
+                    <h2 id="core-pages">Core Pages</h2>
+                </div>
+                <span class="mmap-sector-tag">mounted · {{ core_count }}</span>
+            </div>
+            <div class="mmap-tiles mmap-tiles--3">
+                <a class="mmap-tile" href="/" data-sm-search="home /">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x01</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">Home</span>
+                    <span class="mmap-tile-path">/</span>
+                </a>
+                <a class="mmap-tile" href="/pages/blog.html" data-sm-search="blog /pages/blog.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x02</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">Blog</span>
+                    <span class="mmap-tile-path">/pages/blog.html</span>
+                </a>
+                <a class="mmap-tile" href="/pages/ventures.html" data-sm-search="ventures /pages/ventures.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x03</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">Ventures</span>
+                    <span class="mmap-tile-path">/pages/ventures.html</span>
+                </a>
+                <a class="mmap-tile" href="/pages/about.html" data-sm-search="about contact /pages/about.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x04</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">About &amp; Contact</span>
+                    <span class="mmap-tile-path">/pages/about.html</span>
+                </a>
+                <a class="mmap-tile" href="/pages/archive.html" data-sm-search="archive /pages/archive.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x05</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">Archive</span>
+                    <span class="mmap-tile-path">/pages/archive.html</span>
+                </a>
+                <a class="mmap-tile" href="/pages/tags.html" data-sm-search="tags /pages/tags.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x06</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">Tags</span>
+                    <span class="mmap-tile-path">/pages/tags.html</span>
+                </a>
+                <a class="mmap-tile" href="/pages/dump.html" data-sm-search="dump /pages/dump.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x07</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">Dump</span>
+                    <span class="mmap-tile-path">/pages/dump.html</span>
+                </a>
+                <a class="mmap-tile" href="/pages/stats.html" data-sm-search="site stats /pages/stats.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x08</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">Site Stats</span>
+                    <span class="mmap-tile-path">/pages/stats.html</span>
+                </a>
+                <a class="mmap-tile" href="/pages/graph.html" data-sm-search="site graph /pages/graph.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x09</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">Site Graph</span>
+                    <span class="mmap-tile-path">/pages/graph.html</span>
+                </a>
+            </div>
+        </section>
+        <section class="mmap-sector mmap-sector--open" style="--sec-accent: var(--nav-link);">
+            <div class="mmap-sector-head">
+                <div class="mmap-sector-id">
+                    <span class="mmap-hex">0x10</span>
+                    <h2 id="ventures">Ventures</h2>
+                </div>
+                <span class="mmap-sector-tag">mounted · {{ ventures_count }}</span>
+            </div>
+            <div class="mmap-tiles mmap-tiles--2">
+                <a class="mmap-tile" href="/pages/ventures/vr16.html" data-sm-search="vr16 cpu hardware risc /pages/ventures/vr16.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x11</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">VR16 CPU</span>
+                    <span class="mmap-tile-path">/pages/ventures/vr16.html</span>
+                </a>
+                <a class="mmap-tile" href="/pages/ventures/cordic.html" data-sm-search="cordic accelerator hardware /pages/ventures/cordic.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x12</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">CORDIC Accelerator</span>
+                    <span class="mmap-tile-path">/pages/ventures/cordic.html</span>
+                </a>
+                <a class="mmap-tile" href="/pages/ventures/geralt.html" data-sm-search="geralt discord bot /pages/ventures/geralt.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x13</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">Geralt</span>
+                    <span class="mmap-tile-path">/pages/ventures/geralt.html</span>
+                </a>
+                <a class="mmap-tile" href="/pages/ventures/beach-bot.html" data-sm-search="beach-bot discord bot /pages/ventures/beach-bot.html">
+                    <span class="mmap-tile-top"><span class="mmap-addr">0x14</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                    <span class="mmap-tile-name">Beach-Bot</span>
+                    <span class="mmap-tile-path">/pages/ventures/beach-bot.html</span>
+                </a>
+            </div>
+        </section>
+    </div>
+    <div class="mmap-timeline">
+        <section class="mmap-sector mmap-sector--fold mmap-tl-item" data-sitemap-fold style="--sec-accent: var(--link);">
+            <div class="mmap-sector-head mmap-head-left">
+                <div class="mmap-sector-id">
+                    <button type="button" class="mmap-fold-btn sitemap-fold-btn" aria-expanded="false" aria-controls="sm-fold-vr16">[+]</button>
+                    <span class="mmap-hex">0x20</span>
+                    <h2 id="vr16-docs">VR16 Docs</h2>
+                </div>
+                <span class="mmap-sector-tag">{{ vr16_count }} specs</span>
+            </div>
+            <div class="mmap-fold-clip sitemap-fold-clip" id="sm-fold-vr16" aria-hidden="true">
+                <div class="mmap-fold-inner">
+                    <div class="mmap-tiles mmap-tiles--2">
+                        {% for doc in vr16_docs %}
+                        <a class="mmap-tile" href="{{ doc.url }}" data-sm-search="{{ doc.title | downcase }} vr16 {{ doc.url }}">
+                            <span class="mmap-tile-top"><span class="mmap-addr">0x2{{ forloop.index }}</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                            <span class="mmap-tile-name">{{ doc.title }}</span>
+                            <span class="mmap-tile-path">{{ doc.url }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="mmap-sector mmap-sector--fold mmap-tl-item" data-sitemap-fold style="--sec-accent: var(--hr);">
+            <div class="mmap-sector-head mmap-head-left">
+                <div class="mmap-sector-id">
+                    <button type="button" class="mmap-fold-btn sitemap-fold-btn" aria-expanded="false" aria-controls="sm-fold-geralt">[+]</button>
+                    <span class="mmap-hex">0x30</span>
+                    <h2 id="geralt-docs">Geralt Docs</h2>
+                </div>
+                <span class="mmap-sector-tag">{{ geralt_count }} cogs</span>
+            </div>
+            <div class="mmap-fold-clip sitemap-fold-clip" id="sm-fold-geralt" aria-hidden="true">
+                <div class="mmap-fold-inner">
+                    <div class="mmap-tiles mmap-tiles--3">
+                        {% for doc in geralt_docs %}
+                        <a class="mmap-tile" href="{{ doc.url }}" data-sm-search="{{ doc.title | downcase }} geralt {{ doc.url }}">
+                            <span class="mmap-tile-top"><span class="mmap-addr">0x3{{ forloop.index }}</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                            <span class="mmap-tile-name">{{ doc.title }}</span>
+                            <span class="mmap-tile-path">{{ doc.url }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="mmap-sector mmap-sector--fold mmap-sector--music mmap-tl-item" data-sitemap-fold style="--sec-accent: var(--sm-music, #f783ac);">
+            <div class="mmap-sector-head mmap-head-left">
+                <div class="mmap-sector-id">
+                    <button type="button" class="mmap-fold-btn sitemap-fold-btn" aria-expanded="false" aria-controls="sm-fold-music">[+]</button>
+                    <span class="mmap-hex">0x40</span>
+                    <h2 id="music-releases">Music</h2>
+                </div>
+                <span class="mmap-sector-tag">imav · {{ music_count }}</span>
+            </div>
+            <div class="mmap-fold-clip sitemap-fold-clip" id="sm-fold-music" aria-hidden="true">
+                <div class="mmap-fold-inner">
+                    <div class="mmap-tiles mmap-tiles--3">
+                        <a class="mmap-tile" href="/pages/ventures/unrequited-love.html" data-sm-search="unrequited love ep imav /pages/ventures/unrequited-love.html">
+                            <span class="mmap-tile-top"><span class="mmap-addr">EP</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                            <span class="mmap-tile-name">unrequited love</span>
+                            <span class="mmap-tile-path">/pages/ventures/unrequited-love.html</span>
+                        </a>
+                        <a class="mmap-tile" href="/pages/ventures/you.html" data-sm-search="you single imav /pages/ventures/you.html">
+                            <span class="mmap-tile-top"><span class="mmap-addr">SGL</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                            <span class="mmap-tile-name">you (single)</span>
+                            <span class="mmap-tile-path">/pages/ventures/you.html</span>
+                        </a>
+                        {% for track in ul_tracks %}
+                        <a class="mmap-tile" href="{{ track.url }}" data-sm-search="{{ track.title | downcase }} track imav {{ track.url }}">
+                            <span class="mmap-tile-top"><span class="mmap-addr">#0{{ track.order }}</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                            <span class="mmap-tile-name">{{ track.title }}</span>
+                            <span class="mmap-tile-path">{{ track.url }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="mmap-sector mmap-sector--fold mmap-sector--feeds mmap-tl-item" data-sitemap-fold style="--sec-accent: var(--sm-feeds, #56d4dd);">
+            <div class="mmap-sector-head mmap-head-left">
+                <div class="mmap-sector-id">
+                    <button type="button" class="mmap-fold-btn sitemap-fold-btn" aria-expanded="false" aria-controls="sm-fold-feeds">[+]</button>
+                    <span class="mmap-hex">0x50</span>
+                    <h2 id="feeds-and-xml">Feeds &amp; XML</h2>
+                </div>
+                <span class="mmap-sector-tag">{{ feeds_count }} urls</span>
+            </div>
+            <div class="mmap-fold-clip sitemap-fold-clip" id="sm-fold-feeds" aria-hidden="true">
+                <div class="mmap-fold-inner">
+                    <div class="mmap-tiles mmap-tiles--3">
+                        <a class="mmap-tile" href="/sitemap.xml" target="_blank" rel="noopener" data-sm-search="xml sitemap.xml">
+                            <span class="mmap-tile-top"><span class="mmap-addr">XML</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                            <span class="mmap-tile-name">XML Sitemap</span>
+                            <span class="mmap-tile-path">/sitemap.xml</span>
+                        </a>
+                        <a class="mmap-tile" href="/feed.xml" target="_blank" rel="noopener" data-sm-search="rss atom feed.xml">
+                            <span class="mmap-tile-top"><span class="mmap-addr">RSS</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                            <span class="mmap-tile-name">RSS / Atom Feed</span>
+                            <span class="mmap-tile-path">/feed.xml</span>
+                        </a>
+                        <a class="mmap-tile" href="/robots.txt" target="_blank" rel="noopener" data-sm-search="robots.txt crawlers">
+                            <span class="mmap-tile-top"><span class="mmap-addr">TXT</span><span class="mmap-go" aria-hidden="true">↗</span></span>
+                            <span class="mmap-tile-name">robots.txt</span>
+                            <span class="mmap-tile-path">/robots.txt</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="mmap-sector mmap-sector--fold mmap-tl-item" data-sitemap-fold style="--sec-accent: var(--link);">
+            <div class="mmap-sector-head mmap-head-left">
+                <div class="mmap-sector-id">
+                    <button type="button" class="mmap-fold-btn sitemap-fold-btn" aria-expanded="false" aria-controls="sm-fold-posts">[+]</button>
+                    <span class="mmap-hex">0x60</span>
+                    <h2 id="blog-posts">Blog Posts</h2>
+                </div>
+                <span class="mmap-sector-tag">{{ posts_count }} entries</span>
+            </div>
+            <div class="mmap-fold-clip sitemap-fold-clip" id="sm-fold-posts" aria-hidden="true">
+                <div class="mmap-fold-inner">
+                    <figure class="mmap-archive-card" data-sm-search="blog posts archives /pages/archives.html check the archives bruh">
+                        <a class="mmap-archive-img-link" href="/pages/archives.html">
+                            <img src="/assets/images/check-archives.jpg" alt="check the archives bruh" loading="lazy">
+                        </a>
+                        <figcaption class="mmap-archive-cap">
+                            <a href="/pages/archives.html">check the archives bruh →</a>
+                        </figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="mmap-empty" id="sitemap-empty" hidden>No mapped routes match your grep filter.</div>
+    <div class="mmap-tooltip" id="mmap-tooltip" role="tooltip" aria-hidden="true">
+        <span class="mmap-tooltip-dot" aria-hidden="true"></span>
+        <span class="mmap-tooltip-addr"></span>
+        <span class="mmap-tooltip-text"></span>
+    </div>
+</div>
+<script src="/assets/js/sitemap.js?v={{ site.time | date: '%s' }}"></script>
