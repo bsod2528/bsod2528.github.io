@@ -390,22 +390,6 @@ body {
                 min-width: 0;
                 height: 100%;
 
-                :where(pre, .highlight) {
-                    max-width: 100%;
-                    overflow-x: auto;
-                }
-
-                :where(table) {
-                    display: block;
-                    max-width: 100%;
-                    overflow-x: auto;
-                }
-
-                :where(img, video) {
-                    max-width: 100%;
-                    height: auto;
-                }
-
                 .post-media-wrapper {
                     overflow: hidden;
                     position: relative;
@@ -734,6 +718,23 @@ body {
         margin-top: 14px;
         margin-bottom: 14px;
     }
+}
+
+:where(.content pre),
+:where(.content .highlight) {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+:where(.content table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+:where(.content img, .content video) {
+    max-width: 100%;
+    height: auto;
 }
 
 @media only screen and (max-width: 576px) {
