@@ -141,6 +141,12 @@
         {% endif %}
 
         {% if currLevel > lastLevel and flatToc == false %}
+            {% if firstHeader == false %}
+                {% assign maxStepLevel = lastLevel | plus: 1 %}
+                {% if currLevel > maxStepLevel %}
+                    {% assign currLevel = maxStepLevel %}
+                {% endif %}
+            {% endif %}
             {% capture jekyll_toc %}{{ jekyll_toc }}<{{ listModifier }}{{ subMenuClass }}>{% endcapture %}
         {% elsif currLevel < lastLevel and flatToc == false %}
             {% assign repeatCount = lastLevel | minus: currLevel %}

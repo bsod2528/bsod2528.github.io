@@ -3,35 +3,47 @@
 }
 
 .nf-card {
-    --nf-rest: var(--mp-a, var(--nav-link));
-    --nf-hover: var(--mp-b, var(--link));
-    background-color: color-mix(in srgb, var(--card-bg) 48%, transparent);
-    border: 1px solid color-mix(in srgb, var(--nf-rest) 68%, var(--card-border));
-    box-shadow: 4px 4px 0 color-mix(in srgb, var(--card-border) 55%, transparent);
+    position: relative;
+    background-color: #110b1c;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     box-sizing: border-box;
     overflow: hidden;
-    transition: border-color 0.2s ease;
+    animation: nf-card-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #7c4dff;
+        z-index: 4;
+        pointer-events: none;
+    }
 
     &:hover {
-        border-color: var(--nf-hover);
+        border-color: #ff869a;
     }
 }
 
-.nf-card--bsod {
-    width: 100%;
-    border: 1px solid var(--card-border);
+[data-theme="light"] .nf-card {
+    border-color: rgba(26, 10, 46, 0.28);
+    box-shadow: 0 12px 30px rgba(26, 10, 46, 0.2);
 
     &:hover {
         border-color: var(--nav-link);
     }
 }
 
-[data-music-flip="true"] .nf-card {
-    --nf-rest: var(--mp-b, var(--link));
-    --nf-hover: var(--mp-a, var(--nav-link));
+.nf-card--bsod {
+    width: 100%;
 }
 
 .nf-screen {
+    position: relative;
     background-color: #0078d7;
     color: #ffffff;
     padding: clamp(20px, 3.8vw, 34px) clamp(20px, 4.5vw, 40px);
@@ -43,12 +55,30 @@
     font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
 
+.nf-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #7c4dff;
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation: nf-redirect-fill 3s linear forwards;
+    pointer-events: none;
+}
+
+.nf-card.is-paused .nf-progress {
+    animation-play-state: paused;
+}
+
 .nf-bsod-frown {
     font-size: clamp(2.8em, 5vw, 4.1em);
     font-weight: 300;
     line-height: 1;
     margin-bottom: clamp(10px, 1.8vw, 16px);
     letter-spacing: -0.02em;
+    color: #ffffff;
     user-select: none;
 }
 
@@ -59,12 +89,17 @@
     font-weight: 400;
     line-height: 1.4;
     color: #ffffff;
+
+    #nf-countdown {
+        font-weight: 600;
+    }
 }
 
 .nf-bsod-pct {
     margin: 0 0 clamp(14px, 2.2vw, 20px);
     font-size: clamp(0.86em, 1.3vw, 0.98em);
     font-weight: 400;
+    font-variant-numeric: tabular-nums;
     color: #ffffff;
 }
 
@@ -79,15 +114,16 @@
     flex-shrink: 0;
     padding: 3px;
     background-color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
     line-height: 0;
-    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.24);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
     transition:
-        transform 0.14s ease,
-        box-shadow 0.14s ease;
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 
     &:hover {
-        transform: translate(-1px, -1px);
-        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.34);
+        transform: scale(1.04);
+        border-color: #ff869a;
     }
 
     svg {
@@ -111,6 +147,7 @@
     color: #ffffff;
     text-decoration: underline;
     text-underline-offset: 2px;
+    transition: opacity 0.2s ease;
 
     &:hover {
         opacity: 0.85;
@@ -156,9 +193,21 @@
     }
 }
 
-.nf-bsod-route-text {
-    color: rgba(255, 255, 255, 0.92);
+.nf-bsod-route-text,
+.nf-bsod-route-link {
+    color: rgba(255, 255, 255, 0.94);
     font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.45);
+    text-underline-offset: 2px;
+    transition: color 0.18s ease, text-decoration-color 0.18s ease;
+
+    &:hover,
+    &:focus-visible {
+        color: #afffeb;
+        text-decoration-color: #afffeb;
+        outline: none;
+    }
 }
 
 .nf-actions {
@@ -166,45 +215,78 @@
     flex-wrap: wrap;
     gap: 8px;
     padding: 12px 18px;
-    border-top: 1px dashed var(--card-border);
+    background-color: #110b1c;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .nf-btn {
     display: inline-flex;
     align-items: center;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.8em;
-    font-weight: 700;
-    padding: 5px 10px;
-    border: 1px solid color-mix(in srgb, var(--nf-rest) 55%, var(--card-border));
-    background-color: color-mix(in srgb, var(--box-bg) 55%, transparent);
-    color: var(--link);
+    font-family: "Noto Sans Mono", monospace;
+    font-size: 0.78em;
+    font-weight: 600;
+    padding: 6px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background-color: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.88);
     text-decoration: none;
     cursor: pointer;
-    box-shadow: 2px 2px 0 color-mix(in srgb, var(--card-border) 50%, transparent);
     transition:
-        border-color 0.16s ease,
-        color 0.16s ease,
-        transform 0.14s ease,
-        box-shadow 0.14s ease;
+        border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 
-    &:hover {
-        border-color: var(--nf-hover);
-        color: var(--link-hover);
-        transform: translate(-1px, -1px);
-        box-shadow: 3px 3px 0 color-mix(in srgb, var(--card-border) 65%, transparent);
+    &:hover,
+    &:focus-visible {
+        border-color: #ff869a;
+        background-color: rgba(255, 134, 154, 0.1);
+        color: #ff869a;
+        outline: none;
+    }
+
+    &:active {
+        transform: scale(0.96);
     }
 
     &--primary {
-        border-color: var(--nf-rest);
-        color: var(--heading);
+        border-color: rgba(124, 77, 255, 0.7);
+        background-color: rgba(124, 77, 255, 0.18);
+        color: #ffffff;
+
+        &:hover,
+        &:focus-visible {
+            border-color: #ff869a;
+            background-color: rgba(255, 134, 154, 0.16);
+            color: #ffffff;
+        }
+    }
+}
+
+@keyframes nf-card-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes nf-redirect-fill {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
     }
 }
 
 @media only screen and (max-width: 576px) {
     .nf-screen {
         aspect-ratio: auto;
-        padding: 20px 18px;
+        padding: 22px 18px;
     }
 
     .nf-bsod-frown {
@@ -213,12 +295,12 @@
     }
 
     .nf-bsod-lead {
-        font-size: 0.88em;
+        font-size: 0.86em;
         margin-bottom: 10px;
     }
 
     .nf-bsod-pct {
-        font-size: 0.86em;
+        font-size: 0.84em;
         margin-bottom: 14px;
     }
 
@@ -227,7 +309,11 @@
     }
 
     .nf-qr-box svg {
-        width: 54px;
-        height: 54px;
+        width: 56px;
+        height: 56px;
+    }
+
+    .nf-actions {
+        padding: 10px 14px;
     }
 }

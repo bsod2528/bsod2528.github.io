@@ -8,6 +8,22 @@ sidenav: false
 # Dump
 {% capture dump_body %}
 ## 2026
+### December
+- j\*b 
+
+### November
+- j\*b
+- [Attending Solaris 2026](2026/12/31/blog-21.html#attending-solaris-2026)
+
+### October
+- j\*b
+
+### September
+- j\*b
+
+### August
+- j\*b
+
 ### July
 - j\*b
 
@@ -66,4 +82,8 @@ Setup gitea so I can visualise my git repo that init in my obsidian vault hehe. 
 - started 60 days x 20km winter challenge for cycling.
 - finished reading marutigeeta book and started reading the illiad.
 {% endcapture %}
-{% include dump_log.html body=dump_body cmd="./now.sh --timeline" %}
+{%
+    include dump_log.html
+    body=dump_body
+    cmd="./now.sh --timeline"
+%}

@@ -1,0 +1,594 @@
+{%- assign seen_urls = "|" -%}
+{%- assign gallery_count = 0 -%}
+{%- assign photo_count = 0 -%}
+{%- assign video_count = 0 -%}
+{%- assign has_quality_switch = false -%}
+{%- assign is_photo_gallery = false -%}
+{%- assign is_protected = false -%}
+{%- if include.protected == true or include.protected == "true" -%}
+    {%- assign is_protected = true -%}
+{%- endif -%}
+{%- assign lg_media_base = include.media_base | default: "https://api.bsod2528.site/media" -%}
+{%- assign lg_unlock_url = include.unlock_url | default: "https://api.bsod2528.site/media/unlock" -%}
+{%- assign lg_site_key = include.site_key | default: site.turnstile_site_key | default: "" -%}
+{%- assign lg_sort = include.sort | default: "" | downcase | strip -%}
+{%- assign lg_order_list = "" | split: "" -%}
+{%- if include.order -%}
+    {%- assign lg_order_list = include.order | split: "," -%}
+{%- endif -%}
+
+{%- if include.items or include.images or include.src or include.video or include.image -%}
+    {%- assign is_photo_gallery = true -%}
+    {%- if lg_sort == "" -%}{%- assign lg_sort = "manual" -%}{%- endif -%}
+    {%- if include.items -%}
+        {%- assign raw_items = include.items -%}
+    {%- elsif include.images -%}
+        {%- assign raw_items = include.images | split: "," -%}
+    {%- else -%}
+        {%- assign raw_items = "" | split: "" | push: include -%}
+    {%- endif -%}
+    {%- assign s_label = include.kicker | default: "gallery" -%}
+    {%- assign s_title = "" -%}
+    {%- capture gallery_slides -%}
+        {%- for item in raw_items -%}
+            {%- if item.src or item.image or item.video -%}
+                {%- assign p_src = item.src | default: item.video | default: item.image | strip -%}
+                {%- assign p_alt = item.alt | default: item.caption | default: item.title | default: "gallery media" -%}
+                {%- assign p_title = item.caption | default: item.title | default: "" -%}
+                {%- assign p_excerpt = item.excerpt | default: item.description | default: item.subtitle | default: "" | strip_html | normalize_whitespace | truncatewords: 16 -%}
+                {%- assign p_label = item.badge | default: item.label | default: "" -%}
+                {%- assign p_date_raw = item.date | default: "" -%}
+                {%- assign p_order = item.order | default: "" -%}
+                {%- assign p_url = item.url | default: item.href | default: "" -%}
+                {%- assign p_poster = item.poster | default: "" -%}
+                {%- assign p_sd_src = item.src_1080p | default: item.low_src | default: "" | strip -%}
+                {%- assign p_type = item.type | default: "" -%}
+                {%- if p_type == "" and item.video and include.src == nil and include.image == nil -%}
+                    {%- assign p_type = "video" -%}
+                {%- endif -%}
+                {%- assign p_autoplay = item.autoplay | default: false -%}
+                {%- assign p_muted = item.muted | default: false -%}
+                {%- assign p_loop = item.loop | default: false -%}
+            {%- else -%}
+                {%- assign p_src = item | strip -%}
+                {%- assign p_alt = "gallery media" -%}
+                {%- assign p_title = "" -%}
+                {%- assign p_excerpt = "" -%}
+                {%- assign p_label = "" -%}
+                {%- assign p_date_raw = "" -%}
+                {%- assign p_order = "" -%}
+                {%- assign p_url = "" -%}
+                {%- assign p_poster = "" -%}
+                {%- assign p_sd_src = "" -%}
+                {%- assign p_type = "" -%}
+                {%- assign p_autoplay = false -%}
+                {%- assign p_muted = false -%}
+                {%- assign p_loop = false -%}
+            {%- endif -%}
+            {%- if p_src != "" -%}
+                {%- assign p_is_video = false -%}
+                {%- assign p_src_clean = p_src | split: "?" | first | downcase -%}
+                {%- if p_type == "video" or item.video -%}
+                    {%- assign p_is_video = true -%}
+                {%- elsif p_src_clean contains ".mp4" or p_src_clean contains ".webm" or p_src_clean contains ".mov" or p_src_clean contains ".m4v" or p_src_clean contains ".ogv" or p_src_clean contains ".m3u8" -%}
+                    {%- assign p_is_video = true -%}
+                {%- endif -%}
+                {%- assign gallery_count = gallery_count | plus: 1 -%}
+                {%- if p_is_video -%}
+                    {%- assign video_count = video_count | plus: 1 -%}
+                {%- else -%}
+                    {%- assign photo_count = photo_count | plus: 1 -%}
+                {%- endif -%}
+                {%- assign p_date = "" -%}
+                {%- assign p_date_display = "" -%}
+                {%- if p_date_raw != "" -%}
+                    {%- assign p_date = p_date_raw | date: "%Y-%m-%d" -%}
+                    {%- assign p_date_display = p_date_raw | date: "%d %b %Y" -%}
+                {%- endif -%}
+                {%- if gallery_count == 1 -%}
+                    {%- assign s_title = p_title | default: p_alt -%}
+                    {%- if s_title == "" -%}{%- assign s_title = "media" -%}{%- endif -%}
+                {%- endif -%}
+                {%- assign p_has_meta = false -%}
+                {%- if p_title != "" or p_date_display != "" or p_label != "" -%}
+                    {%- assign p_has_meta = true -%}
+                {%- endif -%}
+                {%- assign p_key = p_src -%}
+                {%- assign p_sd_key = p_sd_src -%}
+                {%- assign p_poster_key = p_poster -%}
+                {%- if p_is_video and p_sd_src != "" -%}
+                    {%- assign has_quality_switch = true -%}
+                {%- endif -%}
+                {%- if is_protected -%}
+                    {%- assign p_first = p_src | slice: 0, 1 -%}
+                    {%- if p_first == "/" -%}
+                        {%- assign p_src_len = p_src | size | minus: 1 -%}
+                        {%- assign p_key = p_src | slice: 1, p_src_len -%}
+                    {%- endif -%}
+                    {%- if p_sd_src != "" -%}
+                        {%- assign p_sd_first = p_sd_src | slice: 0, 1 -%}
+                        {%- if p_sd_first == "/" -%}
+                            {%- assign p_sd_len = p_sd_src | size | minus: 1 -%}
+                            {%- assign p_sd_key = p_sd_src | slice: 1, p_sd_len -%}
+                        {%- endif -%}
+                    {%- endif -%}
+                    {%- if p_poster != "" -%}
+                        {%- assign p_poster_first = p_poster | slice: 0, 1 -%}
+                        {%- if p_poster_first == "/" -%}
+                            {%- assign p_poster_len = p_poster | size | minus: 1 -%}
+                            {%- assign p_poster_key = p_poster | slice: 1, p_poster_len -%}
+                        {%- endif -%}
+                    {%- endif -%}
+                {%- endif -%}
+                {%- if p_url != "" and p_is_video == false -%}
+                <a href="{{ p_url }}" class="lg-slide lg-slide--photo{% if gallery_count == 1 %} is-active{% endif %}" data-order="{{ p_order }}" data-date="{{ p_date }}" data-title="{{ p_title | default: p_alt | escape }}">
+                {%- else -%}
+                <div class="lg-slide lg-slide--photo{% if p_is_video %} lg-slide--video{% endif %}{% if gallery_count == 1 %} is-active{% endif %}" data-order="{{ p_order }}" data-date="{{ p_date }}" data-title="{{ p_title | default: p_alt | escape }}">
+                {%- endif -%}
+                    {%- if p_has_meta -%}
+                    <span class="lg-title-bar">
+                        {%- if p_title != "" or p_excerpt != "" -%}
+                        <span class="lg-bottom-copy">
+                            {%- if p_title != "" -%}
+                            <span class="lg-title">{{ p_title }}{% if p_url != "" and p_is_video == false %}<span class="lg-open-cue" aria-hidden="true"> &nearr;</span>{% endif %}</span>
+                            {%- endif -%}
+                            {%- if p_excerpt != "" -%}
+                            <span class="lg-excerpt">{{ p_excerpt }}</span>
+                            {%- endif -%}
+                        </span>
+                        {%- endif -%}
+                        {%- if p_date_display != "" or p_label != "" -%}
+                        <span class="lg-meta">
+                            {%- if p_date_display != "" -%}<span class="lg-date">{{ p_date_display }}</span>{%- endif -%}
+                            {%- if p_label != "" -%}<span class="lg-badge">{{ p_label }}</span>{%- endif -%}
+                        </span>
+                        {%- endif -%}
+                    </span>
+                    {%- endif -%}
+                    {%- if p_is_video -%}
+                    <span class="lg-media-wrap lg-media-wrap--photo lg-media-wrap--video{% unless p_has_meta %} lg-media-wrap--bare{% endunless %}">
+                        {%- if p_poster != "" -%}
+                            {%- if is_protected -%}
+                            <img data-protected-src="{{ p_poster_key | escape }}" class="lg-photo-backdrop" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                            {%- else -%}
+                            <img src="{{ p_poster }}" class="lg-photo-backdrop" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                            {%- endif -%}
+                        {%- endif -%}
+                        {%- if is_protected -%}
+                        <video class="lg-preview lg-video" data-protected-src="{{ p_key | escape }}"{% if p_sd_key != "" %} data-protected-src-1080p="{{ p_sd_key | escape }}"{% endif %} controls playsinline preload="metadata" controlsList="nodownload"{% if p_poster != "" %} data-protected-poster="{{ p_poster_key | escape }}"{% endif %}{% if p_autoplay %} autoplay muted loop{% else %}{% if p_muted %} muted{% endif %}{% if p_loop %} loop{% endif %}{% endif %}{% if p_alt != "" %} aria-label="{{ p_alt | escape }}"{% endif %}></video>
+                        {%- else -%}
+                        <video class="lg-preview lg-video" src="{{ p_src }}"{% if p_sd_src != "" %} data-src-hd="{{ p_src | escape }}" data-src-1080p="{{ p_sd_src | escape }}"{% endif %} controls playsinline preload="metadata"{% if p_poster != "" %} poster="{{ p_poster }}"{% endif %}{% if p_autoplay %} autoplay muted loop{% else %}{% if p_muted %} muted{% endif %}{% if p_loop %} loop{% endif %}{% endif %}{% if p_alt != "" %} aria-label="{{ p_alt | escape }}"{% endif %}></video>
+                        {%- endif -%}
+                    </span>
+                    {%- else -%}
+                    <span class="lg-media-wrap lg-media-wrap--photo{% unless p_has_meta %} lg-media-wrap--bare{% endunless %}">
+                        {%- if is_protected -%}
+                        <img data-protected-src="{{ p_key | escape }}" class="lg-photo-backdrop" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                        <img data-protected-src="{{ p_key | escape }}" class="lg-preview" alt="{{ p_alt | escape }}" {% if gallery_count == 1 %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+                        {%- else -%}
+                        <img src="{{ p_src }}" class="lg-photo-backdrop" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                        <img src="{{ p_src }}" class="lg-preview" alt="{{ p_alt | escape }}" {% if gallery_count == 1 %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+                        {%- endif -%}
+                    </span>
+                    {%- endif -%}
+                {%- if p_url != "" and p_is_video == false -%}</a>{%- else -%}</div>{%- endif -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endcapture -%}
+{%- elsif include.posts or include.source == "posts" -%}
+    {%- if lg_sort == "" -%}{%- assign lg_sort = "date" -%}{%- endif -%}
+    {%- assign feed_posts = include.posts | default: site.posts -%}
+    {%- assign filter_year = include.year | default: "" | strip -%}
+    {%- assign filter_tag = include.tag | default: "" | strip -%}
+    {%- assign post_limit = include.limit | default: 0 | plus: 0 -%}
+    {%- assign s_label = include.kicker | default: "posts" -%}
+    {%- assign s_title = "" -%}
+    {%- capture gallery_slides -%}
+        {%- for post in feed_posts -%}
+            {%- assign post_yr = post.date | date: "%Y" -%}
+            {%- assign yr_ok = true -%}
+            {%- if filter_year != "" and post_yr != filter_year -%}{%- assign yr_ok = false -%}{%- endif -%}
+            {%- assign tag_ok = true -%}
+            {%- if filter_tag != "" -%}
+                {%- unless post.tags contains filter_tag -%}{%- assign tag_ok = false -%}{%- endunless -%}
+            {%- endif -%}
+            {%- if yr_ok and tag_ok -%}
+                {%- if post_limit > 0 and gallery_count >= post_limit -%}{%- break -%}{%- endif -%}
+                {%- assign gallery_count = gallery_count | plus: 1 -%}
+                {%- assign p_title = post.new_title | default: post.title -%}
+                {%- assign p_excerpt = post.new_excerpt | default: post.excerpt | default: "" | strip_html | normalize_whitespace | truncatewords: 16 -%}
+                {%- assign p_date = post.date | date: "%Y-%m-%d" -%}
+                {%- assign p_date_display = post.date | date: "%d %b %Y" -%}
+                {%- assign p_label = "blog" -%}
+                {%- if post.blog_no -%}{%- assign p_label = "blog · #" | append: post.blog_no -%}{%- endif -%}
+                {%- if gallery_count == 1 -%}{%- assign s_title = p_title -%}{%- endif -%}
+                {%- assign p_focus = post.cover_position | default: "" | strip -%}
+                {%- assign p_image_mobile = post.new_image_mobile | default: "" | strip -%}
+                {%- assign p_loading = "lazy" -%}
+                {%- assign p_priority = "" -%}
+                {%- assign p_active = false -%}
+                {%- if gallery_count == 1 -%}
+                    {%- assign p_loading = "eager" -%}
+                    {%- assign p_priority = "high" -%}
+                    {%- assign p_active = true -%}
+                {%- endif -%}
+                {% include lg_slide.html url=post.url title=p_title excerpt=p_excerpt label=p_label date=p_date date_display=p_date_display blog_no=post.blog_no image=post.media image_mobile=p_image_mobile alt=p_title focus=p_focus loading=p_loading fetchpriority=p_priority is_active=p_active %}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endcapture -%}
+{%- elsif include.url -%}
+    {%- if lg_sort == "" -%}{%- assign lg_sort = "manual" -%}{%- endif -%}
+    {%- assign s_url = include.url -%}
+    {%- assign matched_item = nil -%}
+    {%- assign matched_venture = nil -%}
+    {%- for item in site.documents -%}
+        {%- if item.url == s_url -%}
+            {%- assign matched_item = item -%}
+            {%- break -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {%- unless matched_item -%}
+        {%- for item in site.pages -%}
+            {%- if item.url == s_url -%}
+                {%- assign matched_item = item -%}
+                {%- break -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endunless -%}
+    {%- for v in site.data.ventures -%}
+        {%- if v.read_more == s_url or v.embed.url == s_url -%}
+            {%- assign matched_venture = v -%}
+            {%- break -%}
+        {%- endif -%}
+    {%- endfor -%}
+
+    {%- assign s_title = include.title -%}
+    {%- if s_title == nil and matched_item -%}
+        {%- assign s_title = matched_item.new_title | default: matched_item.title -%}
+    {%- endif -%}
+    {%- if s_title == nil and matched_venture -%}
+        {%- assign s_title = matched_venture.new_title | default: matched_venture.title -%}
+    {%- endif -%}
+    {%- assign s_title = s_title | default: s_url -%}
+
+    {%- assign s_image = include.image -%}
+    {%- if s_image == nil and matched_item -%}
+        {%- assign s_image = matched_item.new_image | default: matched_item.media | default: matched_item.cover -%}
+    {%- endif -%}
+    {%- if s_image == nil and matched_venture and matched_venture.embed -%}
+        {%- assign s_image = matched_venture.embed.image -%}
+    {%- endif -%}
+    {%- assign s_image_mobile = include.image_mobile | default: "" -%}
+    {%- if s_image_mobile == "" and matched_item -%}
+        {%- assign s_image_mobile = matched_item.new_image_mobile | default: "" -%}
+    {%- endif -%}
+    {%- if s_image_mobile == "" and matched_venture -%}
+        {%- assign s_image_mobile = matched_venture.new_image_mobile | default: "" -%}
+    {%- endif -%}
+
+    {%- assign s_alt = include.alt -%}
+    {%- if s_alt == nil and matched_item -%}
+        {%- assign s_alt = matched_item.new_alt | default: matched_item.cover_alt -%}
+    {%- endif -%}
+    {%- if s_alt == nil and matched_venture and matched_venture.embed -%}
+        {%- assign s_alt = matched_venture.embed.alt -%}
+    {%- endif -%}
+    {%- assign s_alt = s_alt | default: s_title -%}
+
+    {%- assign s_date = "" -%}
+    {%- if include.date -%}
+        {%- assign s_date = include.date | date: "%Y-%m-%d" -%}
+    {%- elsif matched_item and matched_item.new_date -%}
+        {%- assign s_date = matched_item.new_date | date: "%Y-%m-%d" -%}
+    {%- elsif matched_item and matched_item.release_date -%}
+        {%- assign s_date = matched_item.release_date | date: "%Y-%m-%d" -%}
+    {%- elsif matched_item and matched_item.date -%}
+        {%- assign s_date = matched_item.date | date: "%Y-%m-%d" -%}
+    {%- elsif matched_venture and matched_venture.date -%}
+        {%- assign s_date = matched_venture.date | date: "%Y-%m-%d" -%}
+    {%- endif -%}
+    {%- assign s_date_display = "" -%}
+    {%- if s_date != "" -%}
+        {%- assign s_date_display = s_date | date: "%d %b %Y" -%}
+    {%- endif -%}
+
+    {%- assign s_label = include.label -%}
+    {%- unless s_label -%}
+        {%- if matched_item and matched_item.new_label -%}
+            {%- assign s_label = matched_item.new_label -%}
+        {%- elsif matched_venture and matched_venture.badge -%}
+            {%- assign s_label = matched_venture.badge -%}
+        {%- elsif matched_item and matched_item.layout == "post" -%}
+            {%- if matched_item.blog_no -%}
+                {%- assign s_label = "blog · #" | append: matched_item.blog_no -%}
+            {%- else -%}
+                {%- assign s_label = "blog" -%}
+            {%- endif -%}
+        {%- elsif matched_item and matched_item.music -%}
+            {%- assign s_label = "music" -%}
+        {%- elsif matched_item and matched_item.collection == "unrequited-love" -%}
+            {%- assign s_label = "music · track" -%}
+        {%- elsif matched_item and (matched_item.collection == "vr16-docs" or matched_item.collection == "geralt-docs") -%}
+            {%- assign s_label = "docs" -%}
+        {%- elsif s_url contains "/ventures/" -%}
+            {%- assign s_label = "venture" -%}
+        {%- else -%}
+            {%- assign s_label = "link" -%}
+        {%- endif -%}
+    {%- endunless -%}
+
+    {%- assign s_excerpt = include.excerpt | default: matched_item.new_excerpt | default: matched_item.excerpt | default: matched_item.description | default: matched_venture.description | default: "" | strip_html | normalize_whitespace | truncatewords: 16 -%}
+    {%- assign s_focus = include.cover_position | default: matched_item.cover_position | default: matched_venture.cover_position | default: "" | strip -%}
+
+    {%- assign gallery_count = 1 -%}
+    {%- capture gallery_slides -%}
+        {% include lg_slide.html url=s_url title=s_title excerpt=s_excerpt label=s_label date=s_date date_display=s_date_display image=s_image image_mobile=s_image_mobile alt=s_alt focus=s_focus loading="eager" fetchpriority="high" is_active=true %}
+    {%- endcapture -%}
+{%- else -%}
+    {%- if lg_sort == "" -%}{%- assign lg_sort = "order" -%}{%- endif -%}
+    {%- capture gallery_slides -%}
+
+    {%- for item in site.documents -%}
+        {%- if item.is_new -%}
+            {%- assign s_url = item.new_url | default: item.url -%}
+            {%- capture url_token %}|{{ s_url }}|{% endcapture -%}
+            {%- unless seen_urls contains url_token -%}
+                {%- assign seen_urls = seen_urls | append: s_url | append: "|" -%}
+                {%- assign gallery_count = gallery_count | plus: 1 -%}
+                {%- assign s_title = item.new_title | default: item.title -%}
+                {%- assign s_image = item.new_image | default: item.media -%}
+                {%- assign s_image_mobile = item.new_image_mobile | default: "" -%}
+                {%- assign s_alt = item.new_alt | default: s_title -%}
+                {%- assign s_order = item.new_order | default: "" -%}
+                {%- if lg_order_list.size > 0 -%}
+                    {%- for ord_entry in lg_order_list -%}
+                        {%- assign ord_clean = ord_entry | strip -%}
+                        {%- if ord_clean != "" -%}
+                            {%- if s_url == ord_clean or s_url contains ord_clean or s_title == ord_clean -%}
+                                {%- assign s_order = forloop.index -%}
+                                {%- break -%}
+                            {%- endif -%}
+                        {%- endif -%}
+                    {%- endfor -%}
+                {%- endif -%}
+                {%- assign s_date = "" -%}
+                {%- if item.new_date -%}
+                    {%- assign s_date = item.new_date | date: "%Y-%m-%d" -%}
+                {%- elsif item.date -%}
+                    {%- assign s_date = item.date | date: "%Y-%m-%d" -%}
+                {%- endif -%}
+                {%- assign s_label = item.new_label -%}
+                {%- unless s_label -%}
+                    {%- if item.layout == "post" -%}
+                        {%- if item.blog_no -%}
+                            {%- assign s_label = "blog · #" | append: item.blog_no -%}
+                        {%- else -%}
+                            {%- assign s_label = "blog" -%}
+                        {%- endif -%}
+                    {%- elsif item.music -%}
+                        {%- assign s_label = "music" -%}
+                    {%- elsif item.collection == "unrequited-love" -%}
+                        {%- assign s_label = "music · track" -%}
+                    {%- elsif item.collection == "vr16-docs" or item.collection == "geralt-docs" -%}
+                        {%- assign s_label = "docs" -%}
+                    {%- else -%}
+                        {%- assign s_label = "new" -%}
+                    {%- endif -%}
+                {%- endunless -%}
+                {%- assign s_date_display = "" -%}
+                {%- if s_date != "" -%}
+                    {%- assign s_date_display = s_date | date: "%d %b %Y" -%}
+                {%- endif -%}
+                {%- assign s_excerpt = item.new_excerpt | default: item.excerpt | default: item.description | default: "" | strip_html | normalize_whitespace | truncatewords: 16 -%}
+                {%- assign s_focus = item.cover_position | default: "" | strip -%}
+                {%- assign s_loading = "lazy" -%}
+                {%- assign s_priority = "" -%}
+                {%- assign s_active = false -%}
+                {%- if gallery_count == 1 -%}
+                    {%- assign s_loading = "eager" -%}
+                    {%- assign s_priority = "high" -%}
+                    {%- assign s_active = true -%}
+                {%- endif -%}
+                {% include lg_slide.html url=s_url title=s_title excerpt=s_excerpt label=s_label date=s_date date_display=s_date_display order=s_order blog_no=item.blog_no image=s_image image_mobile=s_image_mobile alt=s_alt focus=s_focus loading=s_loading fetchpriority=s_priority is_active=s_active %}
+            {%- endunless -%}
+        {%- endif -%}
+    {%- endfor -%}
+
+    {%- for item in site.pages -%}
+        {%- if item.is_new -%}
+            {%- assign s_url = item.new_url | default: item.url -%}
+            {%- capture url_token %}|{{ s_url }}|{% endcapture -%}
+            {%- unless seen_urls contains url_token -%}
+                {%- assign seen_urls = seen_urls | append: s_url | append: "|" -%}
+                {%- assign gallery_count = gallery_count | plus: 1 -%}
+                {%- assign matched_venture = nil -%}
+                {%- for v in site.data.ventures -%}
+                    {%- if v.read_more == item.url or v.embed.url == item.url -%}
+                        {%- assign matched_venture = v -%}
+                        {%- break -%}
+                    {%- endif -%}
+                {%- endfor -%}
+                {%- assign s_title = item.new_title | default: item.title -%}
+                {%- assign s_image = item.new_image | default: item.media | default: item.cover -%}
+                {%- if s_image == nil and matched_venture and matched_venture.embed -%}
+                    {%- assign s_image = matched_venture.embed.image -%}
+                {%- endif -%}
+                {%- assign s_image_mobile = item.new_image_mobile | default: "" -%}
+                {%- if s_image_mobile == "" and matched_venture -%}
+                    {%- assign s_image_mobile = matched_venture.new_image_mobile | default: "" -%}
+                {%- endif -%}
+                {%- assign s_alt = item.new_alt | default: item.cover_alt -%}
+                {%- if s_alt == nil and matched_venture and matched_venture.embed -%}
+                    {%- assign s_alt = matched_venture.embed.alt -%}
+                {%- endif -%}
+                {%- assign s_alt = s_alt | default: s_title -%}
+                {%- assign s_order = item.new_order | default: "" -%}
+                {%- if lg_order_list.size > 0 -%}
+                    {%- for ord_entry in lg_order_list -%}
+                        {%- assign ord_clean = ord_entry | strip -%}
+                        {%- if ord_clean != "" -%}
+                            {%- if s_url == ord_clean or s_url contains ord_clean or s_title == ord_clean -%}
+                                {%- assign s_order = forloop.index -%}
+                                {%- break -%}
+                            {%- endif -%}
+                        {%- endif -%}
+                    {%- endfor -%}
+                {%- endif -%}
+                {%- assign s_date = "" -%}
+                {%- if item.new_date -%}
+                    {%- assign s_date = item.new_date | date: "%Y-%m-%d" -%}
+                {%- elsif item.release_date -%}
+                    {%- assign s_date = item.release_date | date: "%Y-%m-%d" -%}
+                {%- elsif item.date -%}
+                    {%- assign s_date = item.date | date: "%Y-%m-%d" -%}
+                {%- elsif matched_venture and matched_venture.date -%}
+                    {%- assign s_date = matched_venture.date | date: "%Y-%m-%d" -%}
+                {%- endif -%}
+                {%- assign s_label = item.new_label -%}
+                {%- unless s_label -%}
+                    {%- if matched_venture and matched_venture.badge -%}
+                        {%- assign s_label = matched_venture.badge -%}
+                    {%- elsif item.music -%}
+                        {%- assign s_label = "music" -%}
+                    {%- elsif item.url contains "/ventures/" -%}
+                        {%- assign s_label = "venture" -%}
+                    {%- else -%}
+                        {%- assign s_label = "new" -%}
+                    {%- endif -%}
+                {%- endunless -%}
+                {%- assign s_date_display = "" -%}
+                {%- if s_date != "" -%}
+                    {%- assign s_date_display = s_date | date: "%d %b %Y" -%}
+                {%- endif -%}
+                {%- assign s_excerpt = item.new_excerpt | default: item.description | default: matched_venture.description | default: "" | strip_html | normalize_whitespace | truncatewords: 16 -%}
+                {%- assign s_focus = item.cover_position | default: matched_venture.cover_position | default: "" | strip -%}
+                {%- assign s_loading = "lazy" -%}
+                {%- assign s_priority = "" -%}
+                {%- assign s_active = false -%}
+                {%- if gallery_count == 1 -%}
+                    {%- assign s_loading = "eager" -%}
+                    {%- assign s_priority = "high" -%}
+                    {%- assign s_active = true -%}
+                {%- endif -%}
+                {% include lg_slide.html url=s_url title=s_title excerpt=s_excerpt label=s_label date=s_date date_display=s_date_display order=s_order image=s_image image_mobile=s_image_mobile alt=s_alt focus=s_focus loading=s_loading fetchpriority=s_priority is_active=s_active %}
+            {%- endunless -%}
+        {%- endif -%}
+    {%- endfor -%}
+
+    {%- for v in site.data.ventures -%}
+        {%- if v.is_new -%}
+            {%- assign s_url = v.new_url | default: v.read_more -%}
+            {%- if s_url == nil and v.embed -%}
+                {%- assign s_url = v.embed.url -%}
+            {%- endif -%}
+            {%- if s_url == nil and v.repo -%}
+                {%- capture s_url %}https://github.com/{{ v.repo }}{% endcapture -%}
+            {%- endif -%}
+            {%- if s_url -%}
+                {%- capture url_token %}|{{ s_url }}|{% endcapture -%}
+                {%- unless seen_urls contains url_token -%}
+                    {%- assign seen_urls = seen_urls | append: s_url | append: "|" -%}
+                    {%- assign gallery_count = gallery_count | plus: 1 -%}
+                    {%- assign s_title = v.new_title | default: v.title -%}
+                    {%- assign s_image = v.new_image -%}
+                    {%- if s_image == nil and v.embed -%}
+                        {%- assign s_image = v.embed.image -%}
+                    {%- endif -%}
+                    {%- assign s_image_mobile = v.new_image_mobile | default: "" -%}
+                    {%- assign s_alt = v.new_alt -%}
+                    {%- if s_alt == nil and v.embed -%}
+                        {%- assign s_alt = v.embed.alt -%}
+                    {%- endif -%}
+                    {%- assign s_alt = s_alt | default: s_title -%}
+                    {%- assign s_order = v.new_order | default: "" -%}
+                    {%- if lg_order_list.size > 0 -%}
+                        {%- for ord_entry in lg_order_list -%}
+                            {%- assign ord_clean = ord_entry | strip -%}
+                            {%- if ord_clean != "" -%}
+                                {%- if s_url == ord_clean or s_url contains ord_clean or s_title == ord_clean -%}
+                                    {%- assign s_order = forloop.index -%}
+                                    {%- break -%}
+                                {%- endif -%}
+                            {%- endif -%}
+                        {%- endfor -%}
+                    {%- endif -%}
+                    {%- assign s_date = "" -%}
+                    {%- if v.new_date -%}
+                        {%- assign s_date = v.new_date | date: "%Y-%m-%d" -%}
+                    {%- elsif v.date -%}
+                        {%- assign s_date = v.date | date: "%Y-%m-%d" -%}
+                    {%- elsif v.repo and site.data.venture_dates[v.repo].last_commit -%}
+                        {%- assign s_date = site.data.venture_dates[v.repo].last_commit | date: "%Y-%m-%d" -%}
+                    {%- endif -%}
+                    {%- assign s_label = v.new_label | default: v.badge | default: "venture" -%}
+                    {%- assign s_date_display = "" -%}
+                    {%- if s_date != "" -%}
+                        {%- assign s_date_display = s_date | date: "%d %b %Y" -%}
+                    {%- endif -%}
+                    {%- assign s_excerpt = v.new_excerpt | default: v.description | default: "" | strip_html | normalize_whitespace | truncatewords: 16 -%}
+                    {%- assign s_focus = v.cover_position | default: "" | strip -%}
+                    {%- assign s_active = false -%}
+                    {%- if gallery_count == 1 -%}{%- assign s_active = true -%}{%- endif -%}
+                    {% include lg_slide.html url=s_url title=s_title excerpt=s_excerpt label=s_label date=s_date date_display=s_date_display order=s_order image=s_image image_mobile=s_image_mobile alt=s_alt focus=s_focus loading="lazy" is_active=s_active %}
+                {%- endunless -%}
+            {%- endif -%}
+        {%- endif -%}
+    {%- endfor -%}
+
+    {%- endcapture -%}
+{%- endif -%}
+
+{%- if gallery_count > 0 -%}
+<section class="latest-gallery is-open{% if is_protected %} is-locked{% endif %}{% if gallery_count == 1 %} latest-gallery--single{% endif %}{% if is_photo_gallery %} latest-gallery--photos{% endif %}{% if has_quality_switch %} latest-gallery--has-quality{% endif %}" aria-label="{% if is_photo_gallery %}{{ include.kicker | default: 'Photo gallery' | escape }}{% elsif gallery_count == 1 %}Featured link{% else %}Latest updates{% endif %}" data-count="{{ gallery_count }}" data-sort="{{ lg_sort }}"{% if lg_sort == "manual" %} data-preserve-order="true"{% endif %}{% if is_protected %} data-lg-protected="true" data-media-base="{{ lg_media_base | escape }}" data-unlock-url="{{ lg_unlock_url | escape }}" data-turnstile-key="{{ lg_site_key | escape }}"{% endif %}>
+    <div class="lg-head">
+        <div class="lg-head-left">
+            {%- if is_photo_gallery -%}
+            <span class="lg-kicker">{{ include.kicker | default: "gallery" }}</span>
+            <span class="lg-total">· {{ gallery_count }} {% if video_count > 0 and photo_count == 0 %}{% if gallery_count == 1 %}video{% else %}videos{% endif %}{% elsif photo_count > 0 and video_count == 0 %}{% if gallery_count == 1 %}photo{% else %}photos{% endif %}{% else %}{% if gallery_count == 1 %}item{% else %}items{% endif %}{% endif %}</span>
+            {%- elsif include.posts or include.source == "posts" -%}
+            <span class="lg-kicker">{{ include.kicker | default: "posts" }}</span>
+            <span class="lg-total">· {{ gallery_count }} {% if gallery_count == 1 %}post{% else %}posts{% endif %}</span>
+            {%- elsif gallery_count > 1 -%}
+            <span class="lg-kicker">{{ include.kicker | default: "latest" }}</span>
+            <span class="lg-total">· {{ gallery_count }} items</span>
+            {%- else -%}
+            <span class="lg-kicker">{{ s_label }}</span>
+            <span class="lg-total">· {{ s_title }}</span>
+            {%- endif -%}
+        </div>
+        <div class="lg-controls">
+            {%- if has_quality_switch -%}
+            {% include lg_quality_menu.html protected=is_protected %}
+            {%- endif -%}
+            {%- if gallery_count > 1 -%}
+            <span class="lg-counter" aria-live="polite">1 / {{ gallery_count }}</span>
+            <button type="button" class="lg-nav-btn lg-prev" data-dir="-1" aria-label="Previous latest item" disabled>&larr;</button>
+            <button type="button" class="lg-nav-btn lg-next" data-dir="1" aria-label="Next latest item">&rarr;</button>
+            {%- endif -%}
+            <button type="button" class="lg-fs-btn" aria-label="Open gallery fullscreen" title="Fullscreen">
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="5.5 2.5 2.5 2.5 2.5 5.5"/>
+                    <polyline points="10.5 2.5 13.5 2.5 13.5 5.5"/>
+                    <polyline points="13.5 10.5 13.5 13.5 10.5 13.5"/>
+                    <polyline points="2.5 10.5 2.5 13.5 5.5 13.5"/>
+                </svg>
+            </button>
+            <button type="button" class="lg-fold-btn" aria-expanded="true" aria-label="Collapse gallery">[-]</button>
+        </div>
+    </div>
+    <div class="lg-fold-clip">
+        <div class="lg-fold-inner">
+            {%- if is_protected -%}
+            {% include lg_gate.html %}
+            {%- endif -%}
+            <div class="lg-track"{% if gallery_count > 1 %} tabindex="0" role="region" aria-label="Latest updates gallery"{% endif %}>
+                {{ gallery_slides }}
+            </div>
+            {%- if gallery_count > 1 -%}
+            <div class="lg-dots" aria-label="Latest updates slides"></div>
+            {%- endif -%}
+        </div>
+    </div>
+</section>
+<script src="/assets/js/latest_gallery.js?v={{ site.time | date: '%s' }}"></script>
+{%- endif -%}

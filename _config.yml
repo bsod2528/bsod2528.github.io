@@ -3,8 +3,12 @@ title: bsod's site
 description: this is the bluescreen's profile hehe.
 baseurl: ""
 url: "https://bsod2528.site"
+turnstile_site_key: "0x4AAAAAAHGGOu8pJ-lCF9fw"
 
 # build settings
+future: true
+include:
+  - _headers
 markdown: kramdown
 kramdown:
   input: GFM
@@ -45,6 +49,8 @@ exclude:
   - LICENSE
   - serve.sh
   - stats.sh
-
+  - Post/
+  - SECURITY_AUDIT.md
+  
 excerpt_separator: "<!--more-->"
 

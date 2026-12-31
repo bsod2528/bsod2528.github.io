@@ -1,6 +1,11 @@
 (function () {
     const API_URL = "https://api.bsod2528.site/links/analytics";
-    const TOKEN_KEY = "bsod-links-analytics-token";
+    const LEGACY_TOKEN_KEY = "bsod-links-analytics-token";
+    let sessionToken = "";
+
+    try {
+        localStorage.removeItem(LEGACY_TOKEN_KEY);
+    } catch (_) {}
 
     const authCard = document.getElementById("lstats-auth-card");
     const authForm = document.getElementById("lstats-auth-form");
@@ -18,18 +23,11 @@
     let activeScope = "all";
 
     function getSavedToken() {
-        try {
-            return localStorage.getItem(TOKEN_KEY) || "";
-        } catch (_) {
-            return "";
-        }
+        return sessionToken;
     }
 
     function saveToken(tok) {
-        try {
-            if (tok) localStorage.setItem(TOKEN_KEY, tok);
-            else localStorage.removeItem(TOKEN_KEY);
-        } catch (_) {}
+        sessionToken = tok || "";
     }
 
     function setAuthError(msg) {

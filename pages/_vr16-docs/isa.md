@@ -16,124 +16,124 @@ VR16 CPU [Home Page](/pages/ventures/vr16.html)
 
 ## Arithmetic instructions
 
-1. `add`:
+1. {% include cb.html text="add" %}:
 ```md
 0000 | 00 | 00 | 00 | xxxxxx
 opcode | store_at | operand_one | operand_two | dont-care values
 ```
 
-2. `addi`:
+2. {% include cb.html text="addi" %}:
 ```md
 0001 | 00 | 0000000000
 opcode | store_at | 10-bit immediate value
 ```
 
-3. `sub`:
+3. {% include cb.html text="sub" %}:
 ```md
 0010 | 00 | 00 | 00 | xxxxxx
 opcode | store_at | operand_one | operand_two | dont-care values
 ```
 
-4. `subi`:
+4. {% include cb.html text="subi" %}:
 ```md
 0011 | 00 | 0000000000
 opcode | store_at | 10-bit immediate value
 ```
 
-5. `mul`:
+5. {% include cb.html text="mul" %}:
 ```md
 0100 | 00 | 00 | 00 | xxxxxx
 opcode | store_at | operand_one | operand_two | dont-care values
 ```
 
-6. `muli`:
+6. {% include cb.html text="muli" %}:
 ```md
 0101 | 00 | 0000000000
 opcode | store_at | 10-bit immediate value
 ```
 
-7. `div`:
+7. {% include cb.html text="div" %}:
 ```md
 0110 | 00 | 00 | 00 | xxxxxx
 opcode | store_at | operand_one | operand_two | dont-care values
 ```
 
-8. `divi`:
+8. {% include cb.html text="divi" %}:
 ```md
 0111 | 00 | 0000000000
 opcode | store_at | 10-bit immediate value
 ```
 
-### Exact immediate arithmetic semantics (`ADDI`, `SUBI`, `MULI`, `DIVI`)
+### Exact immediate arithmetic semantics ({% include cb.html text="ADDI" %}, {% include cb.html text="SUBI" %}, {% include cb.html text="MULI" %}, {% include cb.html text="DIVI" %})
 
-For all immediate arithmetic opcodes (`0001`, `0011`, `0101`, `0111`), the encoding and execution model are intentionally accumulator-style:
+For all immediate arithmetic opcodes ({% include cb.html text="0001" %}, {% include cb.html text="0011" %}, {% include cb.html text="0101" %}, {% include cb.html text="0111" %}), the encoding and execution model are intentionally accumulator-style:
 
-- Bits `[11:10]` (`store_at`) are both:
+- Bits {% include cb.html text="[11:10]" %} ({% include cb.html text="store_at" %}) are both:
   - the **destination register**, and
-  - the **source register** (`operand_one`).
-- Bits `[9:0]` are a **10-bit unsigned immediate**.
-- Assembly literals for `imm10` are accepted in **base-10 only** (e.g., `0`, `17`, `1023`).
-- Valid `imm10` range is **`0..1023`**, interpreted as an **unsigned** value.
+  - the **source register** ({% include cb.html text="operand_one" %}).
+- Bits {% include cb.html text="[9:0]" %} are a **10-bit unsigned immediate**.
+- Assembly literals for {% include cb.html text="imm10" %} are accepted in **base-10 only** (e.g., {% include cb.html text="0" %}, {% include cb.html text="17" %}, {% include cb.html text="1023" %}).
+- Valid {% include cb.html text="imm10" %} range is **{% include cb.html text="0..1023" %}**, interpreted as an **unsigned** value.
 - Immediate is **zero-extended** to 16 bits before ALU use.
 - Execution formulas:
-  - `ADDI rd, imm10`: `R[rd] <- R[rd] + zero_extend(imm10)`
-  - `SUBI rd, imm10`: `R[rd] <- R[rd] - zero_extend(imm10)`
-  - `MULI rd, imm10`: `R[rd] <- R[rd] * zero_extend(imm10)`
-  - `DIVI rd, imm10`: `R[rd] <- R[rd] / zero_extend(imm10)`
+  - {% include cb.html text="ADDI rd, imm10" %}: {% include cb.html text="R[rd] <- R[rd] + zero_extend(imm10)" %}
+  - {% include cb.html text="SUBI rd, imm10" %}: {% include cb.html text="R[rd] <- R[rd] - zero_extend(imm10)" %}
+  - {% include cb.html text="MULI rd, imm10" %}: {% include cb.html text="R[rd] <- R[rd] * zero_extend(imm10)" %}
+  - {% include cb.html text="DIVI rd, imm10" %}: {% include cb.html text="R[rd] <- R[rd] / zero_extend(imm10)" %}
 
 > [!NOTE]
-> **Assembler validation rule (immediate arithmetic family):** non-base-10 literals or values outside `0..1023` raise `Invalid immediate ... Expected a base-10 integer in range 0 to 1023.`
+> **Assembler validation rule (immediate arithmetic family):** non-base-10 literals or values outside {% include cb.html text="0..1023" %} raise {% include cb.html text="Invalid immediate ... Expected a base-10 integer in range 0 to 1023." %}
 
 #### Worked examples
 <!-- `)` used don't work -->
-1. `addi r1, 5`
+1. {% include cb.html text="addi r1, 5" %}
 
-- Before: `R1 = 12`
+- Before: {% include cb.html text="R1 = 12" %}
 - Encoded fields:
-  - opcode=`0001`
-  - `store_at` (`r1`) = `01`
-  - imm10 (`5`) = `0000000101`
-- 16-bit instruction: `0001 01 0000000101`
+  - opcode={% include cb.html text="0001" %}
+  - {% include cb.html text="store_at" %} ({% include cb.html text="r1" %}) = {% include cb.html text="01" %}
+  - imm10 ({% include cb.html text="5" %}) = {% include cb.html text="0000000101" %}
+- 16-bit instruction: {% include cb.html text="0001 01 0000000101" %}
 - ALU inputs:
-  - `operand_one = R1 = 12`
-  - `operand_two = zero_extend(5) = 5`
-- After: `R1 = 17`
+  - {% include cb.html text="operand_one = R1 = 12" %}
+  - {% include cb.html text="operand_two = zero_extend(5) = 5" %}
+- After: {% include cb.html text="R1 = 17" %}
 
-2. `subi r2, 3`
+2. {% include cb.html text="subi r2, 3" %}
 
-- Before: `R2 = 20`
-- 16-bit instruction: `0011 10 0000000011`
-- After: `R2 = 17`
+- Before: {% include cb.html text="R2 = 20" %}
+- 16-bit instruction: {% include cb.html text="0011 10 0000000011" %}
+- After: {% include cb.html text="R2 = 17" %}
 
-3. `muli r0, 4`
+3. {% include cb.html text="muli r0, 4" %}
 
-- Before: `R0 = 7`
-- 16-bit instruction: `0101 00 0000000100`
-- After: `R0 = 28`
+- Before: {% include cb.html text="R0 = 7" %}
+- 16-bit instruction: {% include cb.html text="0101 00 0000000100" %}
+- After: {% include cb.html text="R0 = 28" %}
 
-4. `divi r3, 6`
+4. {% include cb.html text="divi r3, 6" %}
 
-- Before: `R3 = 30`
-- 16-bit instruction: `0111 11 0000000110`
-- After: `R3 = 5`
+- Before: {% include cb.html text="R3 = 30" %}
+- 16-bit instruction: {% include cb.html text="0111 11 0000000110" %}
+- After: {% include cb.html text="R3 = 5" %}
 
-9. `shift`:
+9. {% include cb.html text="shift" %}:
 ```md
 1000 | 00 | 0 | 00000000
 opcode | shift_at | direction | 9-bit shift amount
 ```
 
-10. `jmp`:
+10. {% include cb.html text="jmp" %}:
 ```md
 1001 | 000000000000 |
 opcode | jump_to_12_bit_address for now
 ```
 
-- Assembly literals for `jump_address` are accepted in **base-10 only**.
-- Valid `jump_address` range is **`0..4095`**, interpreted as an **unsigned** address.
+- Assembly literals for {% include cb.html text="jump_address" %} are accepted in **base-10 only**.
+- Valid {% include cb.html text="jump_address" %} range is **{% include cb.html text="0..4095" %}**, interpreted as an **unsigned** address.
 
 > [!NOTE]
-> **Assembler validation rule (jump family):** non-base-10 literals or values outside `0..4095` raise `Invalid jump address ... Expected a base-10 integer in range 0 to 4095.`
+> **Assembler validation rule (jump family):** non-base-10 literals or values outside {% include cb.html text="0..4095" %} raise {% include cb.html text="Invalid jump address ... Expected a base-10 integer in range 0 to 4095." %}
 
 ### Rule for future immediate/address-bearing instructions
 
@@ -141,44 +141,44 @@ Any future instruction that carries an immediate/address field should follow the
 
 - literal input is **base-10 only**,
 - the accepted range is the instruction field width interpreted as **unsigned**,
-- out-of-range or non-decimal input should raise an `Invalid ... Expected a base-10 integer in range ...` error matching the extractor style.
+- out-of-range or non-decimal input should raise an {% include cb.html text="Invalid ... Expected a base-10 integer in range ..." %} error matching the extractor style.
 
-13. `cjmp`:
+13. {% include cb.html text="cjmp" %}:
 ```md
 1010 | 00 | 00 | 00000000
 opcode | reg_to_check | condition | 8-bit jump address
 ```
 
-> `jeq` - 00 - jump equal - if `x == y`
-> `jne` - 01 - jump not equal to - if `x != y`
-> `jgt` - 10 - jump greater than - if `x > y`
-> `jlt` - 11 - jump less than - if `x < y`
+> {% include cb.html text="jeq" %} - 00 - jump equal - if {% include cb.html text="x == y" %}
+> {% include cb.html text="jne" %} - 01 - jump not equal to - if {% include cb.html text="x != y" %}
+> {% include cb.html text="jgt" %} - 10 - jump greater than - if {% include cb.html text="x > y" %}
+> {% include cb.html text="jlt" %} - 11 - jump less than - if {% include cb.html text="x < y" %}
 
-12. `and`:
+12. {% include cb.html text="and" %}:
 ```md
 1011 | 00 | 00 | 00 | xxxxxx
 opcode | store_at | operand_one | operand_two | dont-care values
 ```
 
-13. `or`:
+13. {% include cb.html text="or" %}:
 ```md
 1100 | 00 | 00 | 00 | xxxxxx
 opcode | store_at | operand_one | operand_two | dont-care values
 ```
 
-14. `not`:
+14. {% include cb.html text="not" %}:
 ```md
 1101 | 00 | 00 | xxxxxxxx
 opcode | store_at | operand_one | dont-care values
 ```
 
-15. `xor`:
+15. {% include cb.html text="xor" %}:
 ```md
 1110 | 00 | 00 | 00 | xxxxxx
 opcode | store_at | operand_one | operand_two | dont-care values
 ```
 
-16. `halt`:
+16. {% include cb.html text="halt" %}:
 ```md
 1111 | xxxxxxxxxxxx
 opcode | dont-care values

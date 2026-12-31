@@ -1,0 +1,19 @@
+{%- assign ci_src = include.src | default: "" | strip -%}
+{%- assign ci_mobile = include.mobile_src | default: "" | strip -%}
+{%- assign ci_focus = include.focus | default: "" | strip -%}
+{%- assign ci_focus_css = ci_focus | default: "center 25%" -%}
+{%- assign ci_class = include.img_class | default: "lg-preview" -%}
+{%- assign ci_pic_class = include.picture_class | default: "lg-picture" -%}
+{%- assign ci_alt = include.alt | default: "" -%}
+{%- assign ci_loading = include.loading | default: "lazy" -%}
+{%- assign ci_priority = include.fetchpriority | default: "auto" -%}
+{%- if ci_src != "" -%}
+    {%- if ci_mobile != "" -%}
+<picture class="{{ ci_pic_class }}">
+    <source media="(max-width: 576px)" srcset="{{ ci_mobile }}">
+    <img src="{{ ci_src }}" class="{{ ci_class }}" alt="{{ ci_alt | escape }}" data-focus="{{ ci_focus | escape }}" style="--img-focus: {{ ci_focus_css | escape }};" loading="{{ ci_loading }}" fetchpriority="{{ ci_priority }}" decoding="async">
+</picture>
+    {%- else -%}
+<img src="{{ ci_src }}" class="{{ ci_class }}" alt="{{ ci_alt | escape }}" data-focus="{{ ci_focus | escape }}" style="--img-focus: {{ ci_focus_css | escape }};" loading="{{ ci_loading }}" fetchpriority="{{ ci_priority }}" decoding="async">
+    {%- endif -%}
+{%- endif -%}

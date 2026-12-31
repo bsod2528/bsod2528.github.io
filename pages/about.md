@@ -6,16 +6,17 @@ anchor: false
 sidenav: false
 ---
 # About Me
-My name is Vishal Srivatsava from {% include hover_flag.html text="India" flag="&#127470;&#127475;" %}!. I'm an undergraduate in electronics and communication engineering.
+My name is Vishal Srivatsava from {% include hover_flag.html text="India" flag="&#127470;&#127475;" %}! I'm an undergraduate in electronics and communication engineering.
 
 I make music and design chips for a living!
 
-{% include artist_banners.html
-  artist="imav"
-  spotify="https://open.spotify.com/artist/0sPl7UmkWTw30SL77XYGKh"
-  youtube="https://www.youtube.com/channel/UCSgkA3y-YX7QYZOr7ZdAg7w"
-  apple="https://music.apple.com/us/artist/imav/1887411211"
-  note="Bandcamp is still being setup so kindly do wait!"
+{%
+    include artist_banners.html
+    artist="imav"
+    spotify="https://open.spotify.com/artist/0sPl7UmkWTw30SL77XYGKh"
+    youtube="https://www.youtube.com/channel/UCSgkA3y-YX7QYZOr7ZdAg7w"
+    apple="https://music.apple.com/us/artist/imav/1887411211"
+    note="Bandcamp is still being setup so kindly do wait!"
 %}
 
 ## Misc
@@ -34,6 +35,8 @@ I also speed cube, current personal best is at {% include cb.html text="11.96" %
 Classics like Witcher 3 GOTY, Cyberpunk 2077, Red Dead Redemption 2, ETS2, Assetta Corsa and many more!!! Just check my steam below to see my favs lol.
 
 As time goes, one matures. Take a look at my steam &#128064;: [Quite lifeless behaviour](https://steamcommunity.com/id/bsod2528/)
+
+Here's my [Steam Replay 2026](https://s.team/y26/fwvpgnjr?l=english).
 
 ### Favourite Musicians
 My spotify say them all, Hans Zimmer, Ludwig Göransson, and Joji take the first three places on the leaderboard.

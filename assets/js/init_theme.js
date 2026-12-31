@@ -1,3 +1,16 @@
+if (!window.bsodAbortController) {
+    window.bsodAbortController = new AbortController();
+    window.bsodCurrentSignal = window.bsodAbortController.signal;
+}
+
+document.addEventListener("contextmenu", (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest(".lg-photo-backdrop, .lg-preview, .mv-backdrop, .mv-img, .lg-video")) {
+        e.preventDefault();
+    }
+});
+
 (function () {
     const root = document.documentElement;
     const saved = localStorage.getItem("bsod-theme");

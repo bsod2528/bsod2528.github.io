@@ -20,8 +20,9 @@
                         </div>
                         <h2 class="b-title"><a href="{{ post.url }}">{{ post.title }}</a></h2>
                         {% if post.media %}
+                        {% assign p_focus = post.cover_position | default: "" | strip %}
                         <a class="b-media-wrapper" href="{{ post.url }}">
-                            <img class="b-media" src="{{ post.media }}" alt="{{ post.title }}">
+                            {% include cover_img.html src=post.media focus=p_focus img_class="b-media" alt=post.title loading="lazy" %}
                             {% if post.blog_no %}<span class="b-no b-no--overlay">#{{ post.blog_no }}</span>{% endif %}
                         </a>
                         {% endif %}

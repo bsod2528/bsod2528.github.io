@@ -1,5 +1,6 @@
 (function () {
     function initTagsFilter(signal) {
+    const activeSignal = signal || window.bsodCurrentSignal;
     const searchInput = document.getElementById("tags-search");
     const dirs = Array.from(document.querySelectorAll(".tag-dir"));
     const emptyEl = document.getElementById("tags-empty");
@@ -100,11 +101,11 @@
     }
 
     updateLastVisible();
-    window.addEventListener("hashchange", highlightTargetFromHash, signal ? { signal } : undefined);
+    window.addEventListener("hashchange", highlightTargetFromHash, activeSignal ? { signal: activeSignal } : undefined);
     highlightTargetFromHash();
     }
 
     window.bsodHooks = window.bsodHooks || {};
     window.bsodHooks.tagsFilter = initTagsFilter;
-    initTagsFilter();
+    initTagsFilter(window.bsodCurrentSignal);
 })();

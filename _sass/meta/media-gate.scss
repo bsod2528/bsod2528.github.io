@@ -1,0 +1,419 @@
+.latest-gallery {
+    .lg-quality-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .lg-quality-btn {
+        position: relative;
+        z-index: 31;
+        font-family: "Noto Sans Mono", monospace;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border: 1px solid color-mix(in srgb, var(--toc-link) 46%, transparent);
+        background: color-mix(in srgb, var(--toc-link) 10%, transparent);
+        color: var(--heading);
+        font-size: 0.72em;
+        font-weight: 700;
+        line-height: 1.25;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+            color 0.2s ease,
+            border-color 0.2s ease,
+            background-color 0.2s ease,
+            box-shadow 0.22s ease;
+
+        &:hover,
+        &:focus-visible,
+        &[aria-expanded="true"] {
+            color: var(--toc-link);
+            border-color: var(--toc-link);
+            background: color-mix(in srgb, var(--bg) 82%, var(--toc-link));
+            outline: none;
+        }
+
+        &[aria-expanded="true"] {
+            box-shadow: 0 3px 10px -2px var(--shadow-color);
+        }
+
+        &[aria-expanded="true"] .lg-quality-caret {
+            transform: rotate(180deg);
+        }
+    }
+
+    .lg-quality-icon {
+        flex: 0 0 auto;
+        color: var(--toc-link);
+    }
+
+    .lg-quality-prefix {
+        color: var(--heading-sub);
+        font-weight: 600;
+    }
+
+    .lg-quality-value {
+        color: var(--toc-link);
+        font-weight: 800;
+    }
+
+    .lg-quality-caret {
+        display: inline-block;
+        font-size: 0.85em;
+        line-height: 1;
+        color: var(--heading-sub);
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lg-quality-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        width: 100%;
+        min-width: 0;
+        z-index: 30;
+        overflow: hidden;
+        padding: 0 0 10px;
+        pointer-events: none;
+        visibility: hidden;
+        transition: visibility 0s linear 0.32s;
+    }
+
+    .lg-quality-sheet {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 5px;
+        background-color: color-mix(in srgb, var(--bg) 95%, var(--card-bg));
+        border: 1px solid color-mix(in srgb, var(--toc-link) 58%, transparent);
+        border-top: none;
+        box-shadow: 0 10px 20px var(--shadow-color);
+        transform: translate3d(0, -104%, 0);
+        transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: transform;
+    }
+
+    .lg-quality-menu-head {
+        font-family: "Noto Sans Mono", monospace;
+        padding: 3px 6px 5px;
+        margin-bottom: 2px;
+        border-bottom: 1px solid color-mix(in srgb, var(--card-border) 45%, transparent);
+        font-size: 0.64em;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--heading-sub);
+        opacity: 0;
+        transform: translate3d(0, -4px, 0);
+        transition:
+            opacity 0.16s ease,
+            transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lg-quality-opt {
+        font-family: "Noto Sans Mono", monospace;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        box-sizing: border-box;
+        text-align: left;
+        padding: 5px 6px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--fg);
+        font-size: 0.72em;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+        cursor: pointer;
+        opacity: 0;
+        transform: translate3d(0, -5px, 0);
+        transition:
+            opacity 0.16s ease,
+            transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            color 0.15s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: color-mix(in srgb, var(--toc-link) 12%, transparent);
+            color: var(--heading);
+            outline: none;
+        }
+
+        &.is-selected {
+            background-color: color-mix(in srgb, var(--toc-link) 16%, transparent);
+            border-color: color-mix(in srgb, var(--toc-link) 42%, transparent);
+            color: var(--toc-link);
+            font-weight: 800;
+
+            .lg-quality-check {
+                opacity: 1;
+            }
+
+            .lg-quality-hint {
+                color: var(--heading);
+            }
+        }
+    }
+
+    .lg-quality-wrap.is-open {
+        .lg-quality-menu {
+            pointer-events: auto;
+            visibility: visible;
+            transition: visibility 0s linear 0s;
+        }
+
+        .lg-quality-sheet {
+            transform: translate3d(0, 0, 0);
+        }
+
+        .lg-quality-menu-head {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+            transition-delay: 0.04s;
+        }
+
+        .lg-quality-opt {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+
+            &:nth-of-type(1) {
+                transition-delay: 0.07s, 0.07s, 0s, 0s, 0s;
+            }
+
+            &:nth-of-type(2) {
+                transition-delay: 0.11s, 0.11s, 0s, 0s, 0s;
+            }
+
+            &:nth-of-type(3) {
+                transition-delay: 0.15s, 0.15s, 0s, 0s, 0s;
+            }
+        }
+    }
+
+    .lg-quality-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .lg-quality-check {
+        display: inline-block;
+        width: 0.9em;
+        text-align: center;
+        opacity: 0;
+        color: var(--toc-link);
+        font-weight: 800;
+    }
+
+    .lg-quality-hint {
+        font-size: 0.86em;
+        font-weight: 600;
+        color: var(--heading-sub);
+    }
+
+    @keyframes lgPlaceholderShimmer {
+        0% {
+            background-position: 180% 0;
+        }
+        100% {
+            background-position: -80% 0;
+        }
+    }
+
+    .lg-gate {
+        display: none;
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        box-sizing: border-box;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        background-color: color-mix(in srgb, var(--bg) 42%, rgba(10, 12, 18, 0.48));
+        transition:
+            opacity 0.25s ease,
+            padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lg-gate-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        width: 100%;
+        max-width: 356px;
+        padding: 16px 18px;
+        box-sizing: border-box;
+        border: 1px solid color-mix(in srgb, var(--toc-link) 42%, rgba(255, 255, 255, 0.14));
+        background-color: color-mix(in srgb, var(--bg) 90%, var(--card-bg));
+        box-shadow: 0 14px 32px var(--shadow-color);
+    }
+
+    .lg-gate-prompt {
+        font-family: "Noto Sans Mono", monospace;
+        font-size: 0.78em;
+        font-weight: 700;
+        color: var(--toc-link);
+        letter-spacing: 0.01em;
+        line-height: 1.4;
+    }
+
+    .lg-gate-widget {
+        width: 100%;
+        min-height: 65px;
+        max-width: 100%;
+        overflow: visible;
+
+        &:empty {
+            border: 1px dashed color-mix(in srgb, var(--toc-link) 32%, transparent);
+            background: linear-gradient(
+                105deg,
+                color-mix(in srgb, var(--toc-link) 4%, transparent) 20%,
+                color-mix(in srgb, var(--toc-link) 12%, transparent) 50%,
+                color-mix(in srgb, var(--toc-link) 4%, transparent) 80%
+            );
+            background-size: 240% 100%;
+            animation: lgPlaceholderShimmer 1.8s ease-in-out infinite;
+        }
+    }
+
+    .lg-gate-status {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-family: "Noto Sans Mono", monospace;
+        font-size: 0.76em;
+        line-height: 1.35;
+        min-height: 1.2em;
+        color: var(--heading-sub);
+
+        &.is-error {
+            color: var(--nav-link);
+        }
+    }
+
+    .lg-gate-retry {
+        font-family: "Noto Sans Mono", monospace;
+        font-size: 1em;
+        font-weight: 700;
+        padding: 0 2px;
+        border: none;
+        background: transparent;
+        color: var(--toc-link);
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--link-hover);
+            outline: none;
+        }
+    }
+
+
+    &.is-locked {
+        .lg-gate {
+            display: flex;
+        }
+
+        .lg-quality-wrap,
+        .lg-fs-btn {
+            display: none;
+        }
+
+        &:not(.is-open) {
+            .lg-gate {
+                padding: 8px 14px;
+                justify-content: flex-start;
+            }
+
+            .lg-gate-card {
+                max-width: none;
+                padding: 0;
+                border: none;
+                background: transparent;
+                box-shadow: none;
+            }
+
+            .lg-gate-widget,
+            .lg-gate-status {
+                display: none;
+            }
+        }
+    }
+}
+
+[data-theme="light"] .latest-gallery {
+    .lg-gate {
+        background-color: color-mix(in srgb, var(--bg) 56%, rgba(255, 255, 255, 0.34));
+    }
+}
+
+@media only screen and (max-width: 768px) {
+    .latest-gallery {
+        .lg-head {
+            .lg-controls {
+            .lg-quality-wrap {
+                margin-right: auto;
+            }
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: 576px) {
+    .latest-gallery {
+        .lg-quality-btn {
+            font-size: 0.7em;
+            padding: 1px 6px;
+            gap: 5px;
+            min-height: 22px;
+        }
+
+        .lg-quality-prefix {
+            display: none;
+        }
+
+        .lg-quality-sheet {
+            padding: 4px;
+        }
+
+        .lg-quality-opt {
+            font-size: 0.68em;
+            padding: 4px 5px;
+            gap: 4px;
+        }
+
+        .lg-gate {
+            padding: 12px 10px;
+        }
+
+        .lg-gate-card {
+            padding: 12px;
+            gap: 8px;
+        }
+
+        .lg-gate-widget {
+            overflow-x: auto;
+        }
+    }
+}

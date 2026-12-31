@@ -22,8 +22,8 @@ TIDAL_EP_URL = 'https://tidal.com/album/518176351/u'
 TIDAL_SINGLE_URL = 'https://tidal.com/track/509537626/u'
 
 SNIPPETS = [
-  { 'label' => 'ending snippet', 'path' => '/assets/you_ending_snippet.mp3', 'duration_sec' => 30.9, 'bitrate_kbps' => 192 },
-  { 'label' => 'snippet #2', 'path' => '/assets/you_snippet_2.mp3', 'duration_sec' => 7.3, 'bitrate_kbps' => 320 }
+  { 'label' => 'ending snippet', 'path' => 'music/snippets/unrequited-love/you_ending_snippet.mp3', 'duration_sec' => 30.9, 'bitrate_kbps' => 192, 'size_kb' => 724.3 },
+  { 'label' => 'snippet #2', 'path' => 'music/snippets/unrequited-love/you_snippet_2.mp3', 'duration_sec' => 7.3, 'bitrate_kbps' => 320, 'size_kb' => 287.9 }
 ].freeze
 
 def load_existing
@@ -364,10 +364,19 @@ bandcamp_plat = {
 platforms = [yt_plat, spotify_plat, apple_plat, tidal_plat, bandcamp_plat]
 platforms_live = platforms.count { |p| p['live'] }
 
+existing_sn_by_label = {}
+Array(existing['snippets']).each do |sn|
+  existing_sn_by_label[sn['label']] = sn['size_kb'] if sn.is_a?(Hash) && sn['label'] && sn['size_kb'].to_f > 0
+end
+
 snippets_out = SNIPPETS.map do |sn|
   abs_sn = File.join(ROOT, sn['path'].sub(%r{^/}, ''))
-  bytes = File.exist?(abs_sn) ? File.size(abs_sn) : 0
-  sn.merge('size_kb' => (bytes / 1024.0).round(1))
+  size_kb = if File.exist?(abs_sn)
+              (File.size(abs_sn) / 1024.0).round(1)
+            else
+              existing_sn_by_label[sn['label']] || sn['size_kb'] || 0.0
+            end
+  sn.merge('size_kb' => size_kb)
 end
 
 tracks_with_pct = combined_tracks.map do |t|

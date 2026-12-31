@@ -1,6 +1,148 @@
 ---
 layout: null
 ---
+{%- assign content_docs = "" | split: "" -%}
+{%- assign media_docs = "" | split: "" -%}
+{%- for post in site.posts -%}
+  {%- assign content_docs = content_docs | push: post -%}
+  {%- assign media_docs = media_docs | push: post -%}
+{%- endfor -%}
+{%- for doc in site.vr16-docs -%}
+  {%- assign content_docs = content_docs | push: doc -%}
+  {%- assign media_docs = media_docs | push: doc -%}
+{%- endfor -%}
+{%- for doc in site.geralt-docs -%}
+  {%- assign content_docs = content_docs | push: doc -%}
+  {%- assign media_docs = media_docs | push: doc -%}
+{%- endfor -%}
+{%- for doc in site.unrequited-love -%}
+  {%- assign content_docs = content_docs | push: doc -%}
+  {%- assign media_docs = media_docs | push: doc -%}
+{%- endfor -%}
+{%- for p in site.pages -%}
+  {%- if p.title and p.url != "/404.html" -%}
+    {%- assign content_docs = content_docs | push: p -%}
+    {%- if p.url != "/pages/media.html" and p.url != "/pages/archive.html" -%}{%- assign media_docs = media_docs | push: p -%}{%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- assign seen_att_ids = "|" -%}
+{%- capture raw_att_nodes -%}{%- endcapture -%}
+{%- capture raw_att_links -%}{%- endcapture -%}
+{%- capture _att_work -%}
+  {%- capture raw_att_nodes -%}
+  {%- assign first_att_node = true -%}
+  {%- assign att_link_buf = "" -%}
+  {%- for file in site.static_files -%}
+    {%- assign ext = file.extname | downcase -%}
+    {%- assign att_kind = "" -%}
+    {%- if ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".gif" or ext == ".webp" -%}
+      {%- assign fp = file.path -%}
+      {%- unless fp contains "/emotes/" or fp contains "/squiggles/" or fp contains "bg-pattern-" or fp contains "sparkles" or fp contains "github-" or fp contains "arrow-" or fp contains "spiral-" or fp contains "/bsod." or fp contains "embed.png" or fp contains "media-vault-cover" or fp contains "/assets/images/wrapped/" -%}
+        {%- assign att_kind = "photo" -%}
+      {%- endunless -%}
+    {%- elsif ext == ".mp4" or ext == ".webm" or ext == ".mov" or ext == ".m4v" -%}
+      {%- assign att_kind = "video" -%}
+    {%- endif -%}
+    {%- if att_kind != "" -%}
+      {%- assign aid = "att:" | append: file.path -%}
+      {%- capture tok %}|{{ aid }}|{% endcapture -%}
+      {%- unless seen_att_ids contains tok -%}
+        {%- assign seen_att_ids = seen_att_ids | append: aid | append: "|" -%}
+        {%- assign first_src_url = "" -%}
+        {%- assign first_src_title = "" -%}
+        {%- for doc in media_docs -%}
+          {%- assign doc_matches = false -%}
+          {%- if doc.media == file.path or doc.cover == file.path or doc.new_image == file.path -%}
+            {%- assign doc_matches = true -%}
+          {%- elsif doc.content contains file.path -%}
+            {%- assign doc_matches = true -%}
+          {%- endif -%}
+          {%- if doc_matches -%}
+            {%- if first_src_url == "" -%}
+              {%- assign first_src_url = doc.url -%}
+              {%- assign first_src_title = doc.release_title | default: doc.title | default: "" -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- assign att_url = first_src_url | default: "/pages/media.html" -%}
+        {%- assign att_label = file.name -%}
+        {%- assign att_desc = att_kind -%}
+        {%- if first_src_title != "" -%}{%- assign att_desc = att_kind | append: " · " | append: first_src_title -%}{%- endif -%}
+        {%- unless first_att_node -%},{%- endunless -%}{%- assign first_att_node = false -%}
+        {"id":{{ aid | jsonify }},"label":{{ att_label | jsonify }},"url":{{ att_url | jsonify }},"group":"attachment","kind":{{ att_kind | jsonify }},"desc":{{ att_desc | jsonify }}{% if att_kind == "photo" %},"img":{{ file.path | jsonify }}{% endif %}}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- for post in site.posts -%}
+    {%- if post.gallery -%}
+      {%- for item in post.gallery -%}
+        {%- assign raw_src = item.src | default: item.video | default: item.image | default: "" | strip -%}
+        {%- if raw_src != "" -%}
+          {%- assign aid = "att:" | append: raw_src -%}
+          {%- capture tok %}|{{ aid }}|{% endcapture -%}
+          {%- unless seen_att_ids contains tok -%}
+            {%- assign seen_att_ids = seen_att_ids | append: aid | append: "|" -%}
+            {%- assign src_clean = raw_src | split: "?" | first | downcase -%}
+            {%- assign att_kind = "photo" -%}
+            {%- if item.type == "video" or item.video or src_clean contains ".mp4" or src_clean contains ".webm" or src_clean contains ".mov" or src_clean contains ".m4v" or src_clean contains ".m3u8" -%}
+              {%- assign att_kind = "video" -%}
+            {%- endif -%}
+            {%- assign att_label = item.caption | default: item.title | default: raw_src -%}
+            {%- assign att_desc = att_kind | append: " · " | append: post.title -%}
+            {%- unless first_att_node -%},{%- endunless -%}{%- assign first_att_node = false -%}
+            {"id":{{ aid | jsonify }},"label":{{ att_label | jsonify }},"url":{{ post.url | jsonify }},"group":"attachment","kind":{{ att_kind | jsonify }},"protected":true,"desc":{{ att_desc | jsonify }}}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- if post.music_gallery -%}
+      {%- for item in post.music_gallery -%}
+        {%- assign raw_src = item.src | default: item.video | default: item.image | default: "" | strip -%}
+        {%- if raw_src != "" -%}
+          {%- assign aid = "att:" | append: raw_src -%}
+          {%- capture tok %}|{{ aid }}|{% endcapture -%}
+          {%- unless seen_att_ids contains tok -%}
+            {%- assign seen_att_ids = seen_att_ids | append: aid | append: "|" -%}
+            {%- assign att_label = item.caption | default: item.title | default: raw_src -%}
+            {%- assign att_desc = "photo · " | append: post.title -%}
+            {%- unless first_att_node -%},{%- endunless -%}{%- assign first_att_node = false -%}
+            {"id":{{ aid | jsonify }},"label":{{ att_label | jsonify }},"url":{{ post.url | jsonify }},"group":"attachment","kind":"photo","protected":true,"desc":{{ att_desc | jsonify }}}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign releases = site.pages | where: "music", "release" -%}
+  {%- for rel in releases -%}
+    {%- if rel.snippets -%}
+      {%- assign rel_title = rel.release_title | default: rel.title -%}
+      {%- assign rel_cover = rel.cover | default: rel.new_image | default: "" -%}
+      {%- for sn in rel.snippets -%}
+        {%- assign sn_src = sn.src | default: "" | strip -%}
+        {%- if sn_src != "" -%}
+          {%- assign aid = "att:" | append: sn_src -%}
+          {%- capture tok %}|{{ aid }}|{% endcapture -%}
+          {%- unless seen_att_ids contains tok -%}
+            {%- assign seen_att_ids = seen_att_ids | append: aid | append: "|" -%}
+            {%- assign sn_url = sn.page_url | default: rel.url -%}
+            {%- assign sn_fmt = sn_src | split: "." | last | downcase -%}
+            {%- assign sn_title = sn.title | default: sn_src -%}
+            {%- assign att_label = sn_title | append: " (" | append: sn_fmt | append: ")" -%}
+            {%- assign att_desc = "audio · " | append: rel_title -%}
+            {%- assign sn_first = sn_src | slice: 0, 1 -%}
+            {%- assign sn_prot = true -%}
+            {%- if sn_first == "/" or sn_src contains "://" -%}{%- assign sn_prot = false -%}{%- endif -%}
+            {%- unless first_att_node -%},{%- endunless -%}{%- assign first_att_node = false -%}
+            {"id":{{ aid | jsonify }},"label":{{ att_label | jsonify }},"url":{{ sn_url | jsonify }},"group":"attachment","kind":"audio"{% if sn_prot %},"protected":true{% endif %}{% if rel_cover != "" %},"img":{{ rel_cover | jsonify }}{% endif %},"desc":{{ att_desc | jsonify }}}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- endcapture -%}
+{%- endcapture -%}
+
 {%- capture raw_nodes -%}
 [
 {%- assign first_node = true -%}
@@ -9,34 +151,62 @@ layout: null
     {%- if p.url == "/" or p.url contains ".html" -%}
       {%- assign grp = "page" -%}
       {%- if p.url contains "/pages/ventures/" -%}{%- assign grp = "project" -%}{%- endif -%}
+      {%- assign p_desc = p.description | default: p.subtitle | default: "" | strip_html | normalize_whitespace | truncate: 115 -%}
+      {%- assign p_img = p.media | default: p.cover | default: p.new_image | default: "" -%}
+      {%- if p_img == "" -%}
+        {%- if p.url == "/pages/archive.html" -%}{%- assign p_img = "procedural:archive-banner" -%}
+        {%- elsif p.url == "/" -%}{%- assign p_img = "procedural:home" -%}
+        {%- elsif p.url contains "about" -%}{%- assign p_img = "procedural:about" -%}
+        {%- elsif p.url == "/pages/blog.html" -%}{%- assign p_img = "procedural:blog" -%}
+        {%- elsif p.url contains "tags" -%}{%- assign p_img = "procedural:tags" -%}
+        {%- elsif p.url contains "vr16" -%}{%- assign p_img = "procedural:vr16" -%}
+        {%- elsif p.url contains "geralt" -%}{%- assign p_img = "procedural:geralt" -%}
+        {%- elsif p.url contains "cordic" -%}{%- assign p_img = "procedural:cordic" -%}
+        {%- elsif p.url contains "beach-bot" -%}{%- assign p_img = "procedural:beach-bot" -%}
+        {%- elsif p.url contains "stats" -%}{%- assign p_img = "procedural:stats" -%}
+        {%- elsif p.url contains "sitemap" -%}{%- assign p_img = "procedural:sitemap" -%}
+        {%- elsif p.url contains "graph" -%}{%- assign p_img = "procedural:graph" -%}
+        {%- elsif p.url contains "dump" -%}{%- assign p_img = "procedural:dump" -%}
+        {%- elsif p.url contains "links" -%}{%- assign p_img = "procedural:links" -%}
+        {%- elsif p.url contains "ventures" -%}{%- assign p_img = "procedural:ventures" -%}
+        {%- else -%}{%- assign p_img = "procedural:page" -%}
+        {%- endif -%}
+      {%- endif -%}
       {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
-      {"id":{{ p.url | jsonify }},"label":{{ p.title | jsonify }},"url":{{ p.url | jsonify }},"group":{{ grp | jsonify }}}
+      {"id":{{ p.url | jsonify }},"label":{{ p.title | jsonify }},"url":{{ p.url | jsonify }},"group":{{ grp | jsonify }}{% if p_desc != "" %},"desc":{{ p_desc | jsonify }}{% endif %}{% if p_img != "" %},"img":{{ p_img | jsonify }}{% endif %}}
     {%- endif -%}
   {%- endif -%}
 {%- endfor -%}
 {%- for post in site.posts -%}
+  {%- assign post_desc = post.excerpt | default: "" | strip_html | normalize_whitespace | truncate: 115 -%}
+  {%- assign post_img = post.media | default: "" -%}
   {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
-  {"id":{{ post.url | jsonify }},"label":{{ post.title | jsonify }},"url":{{ post.url | jsonify }},"group":"post","date":{{ post.date | date: "%d %b %Y" | jsonify }}}
+  {"id":{{ post.url | jsonify }},"label":{{ post.title | jsonify }},"url":{{ post.url | jsonify }},"group":"post","date":{{ post.date | date: "%d %b %Y" | jsonify }}{% if post_desc != "" %},"desc":{{ post_desc | jsonify }}{% endif %}{% if post_img != "" %},"img":{{ post_img | jsonify }}{% endif %}}
 {%- endfor -%}
 {%- for doc in site.vr16-docs -%}
+  {%- assign doc_desc = doc.description | default: doc.content | default: "" | strip_html | normalize_whitespace | truncate: 110 -%}
   {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
-  {"id":{{ doc.url | jsonify }},"label":{{ doc.title | jsonify }},"url":{{ doc.url | jsonify }},"group":"doc"}
+  {"id":{{ doc.url | jsonify }},"label":{{ doc.title | jsonify }},"url":{{ doc.url | jsonify }},"group":"doc","img":"procedural:vr16"{% if doc_desc != "" %},"desc":{{ doc_desc | jsonify }}{% endif %}}
 {%- endfor -%}
 {%- for doc in site.geralt-docs -%}
+  {%- assign doc_desc = doc.description | default: doc.content | default: "" | strip_html | normalize_whitespace | truncate: 110 -%}
   {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
-  {"id":{{ doc.url | jsonify }},"label":{{ doc.title | jsonify }},"url":{{ doc.url | jsonify }},"group":"doc"}
+  {"id":{{ doc.url | jsonify }},"label":{{ doc.title | jsonify }},"url":{{ doc.url | jsonify }},"group":"doc","img":"procedural:geralt"{% if doc_desc != "" %},"desc":{{ doc_desc | jsonify }}{% endif %}}
 {%- endfor -%}
 {%- for doc in site.unrequited-love -%}
+  {%- assign doc_desc = doc.description | default: doc.content | default: "" | strip_html | normalize_whitespace | truncate: 110 -%}
   {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
-  {"id":{{ doc.url | jsonify }},"label":{{ doc.title | jsonify }},"url":{{ doc.url | jsonify }},"group":"doc"}
+  {"id":{{ doc.url | jsonify }},"label":{{ doc.title | jsonify }},"url":{{ doc.url | jsonify }},"group":"doc","img":"procedural:music"{% if doc_desc != "" %},"desc":{{ doc_desc | jsonify }}{% endif %}}
 {%- endfor -%}
 {%- for tag in site.tags -%}
   {%- assign tag_id = "tag:" | append: tag[0] -%}
   {%- assign tag_label = "#" | append: tag[0] -%}
   {%- assign tag_url = "/pages/tags.html#" | append: tag[0] -%}
   {%- unless first_node -%},{%- endunless -%}{%- assign first_node = false -%}
-  {"id":{{ tag_id | jsonify }},"label":{{ tag_label | jsonify }},"url":{{ tag_url | jsonify }},"group":"tag"}
+  {"id":{{ tag_id | jsonify }},"label":{{ tag_label | jsonify }},"url":{{ tag_url | jsonify }},"group":"tag","img":{{ "procedural:tag:" | append: tag[0] | jsonify }}}
 {%- endfor -%}
+{%- assign raw_att_nodes_clean = raw_att_nodes | strip -%}
+{%- if raw_att_nodes_clean != "" -%},{{ raw_att_nodes_clean }}{%- endif -%}
 ]
 {%- endcapture -%}
 {%- capture raw_links -%}
@@ -52,11 +222,20 @@ layout: null
 {%- endfor -%}
 {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
 {"source":"/","target":"/pages/graph.html"}
+{%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+{"source":"/","target":"/pages/stats.html"}
+{%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+{"source":"/","target":"/pages/dump.html"}
+{%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+{"source":"/","target":"/pages/sitemap.html"}
+{%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+{"source":"/","target":"/pages/media.html"}
 {%- for post in site.posts limit:3 -%}
   {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
   {"source":"/pages/blog.html","target":{{ post.url | jsonify }}}
 {%- endfor -%}
 {%- for v in site.data.ventures -%}
+  {%- assign v_page = v.read_more | default: v.embed.url -%}
   {%- if v.read_more -%}
     {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
     {"source":"/pages/ventures.html","target":{{ v.read_more | jsonify }}}
@@ -64,6 +243,26 @@ layout: null
   {%- if v.embed and v.embed.url -%}
     {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
     {"source":"/pages/ventures.html","target":{{ v.embed.url | jsonify }}}
+  {%- endif -%}
+  {%- if v.stats_url and v_page -%}
+    {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+    {"source":{{ v_page | jsonify }},"target":{{ v.stats_url | jsonify }}}
+  {%- endif -%}
+{%- endfor -%}
+{%- for p in site.pages -%}
+  {%- if p.venture_url and p.url -%}
+    {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+    {"source":{{ p.venture_url | jsonify }},"target":{{ p.url | jsonify }}}
+  {%- endif -%}
+  {%- if p.is_new and p.url != "/" -%}
+    {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+    {"source":"/","target":{{ p.url | jsonify }}}
+  {%- endif -%}
+{%- endfor -%}
+{%- for post in site.posts -%}
+  {%- if post.is_new -%}
+    {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+    {"source":"/","target":{{ post.url | jsonify }}}
   {%- endif -%}
 {%- endfor -%}
 {%- for doc in site.vr16-docs -%}
@@ -85,13 +284,7 @@ layout: null
     {"source":{{ post.url | jsonify }},"target":{{ tag_id | jsonify }}}
   {%- endfor -%}
 {%- endfor -%}
-{%- assign all_docs = "" | split: "" -%}
-{%- for p in site.pages -%}{%- if p.title and p.url != "/404.html" -%}{%- assign all_docs = all_docs | push: p -%}{%- endif -%}{%- endfor -%}
-{%- for post in site.posts -%}{%- assign all_docs = all_docs | push: post -%}{%- endfor -%}
-{%- for doc in site.vr16-docs -%}{%- assign all_docs = all_docs | push: doc -%}{%- endfor -%}
-{%- for doc in site.geralt-docs -%}{%- assign all_docs = all_docs | push: doc -%}{%- endfor -%}
-{%- for doc in site.unrequited-love -%}{%- assign all_docs = all_docs | push: doc -%}{%- endfor -%}
-{%- for item in all_docs -%}
+{%- for item in content_docs -%}
   {%- assign md_parts = item.content | split: "](/" -%}
   {%- for part in md_parts offset:1 -%}
     {%- assign target_raw = part | split: ")" | first | split: " " | first -%}
@@ -122,6 +315,80 @@ layout: null
       {"source":{{ item.url | jsonify }},"target":{{ target | jsonify }}}
     {%- endif -%}
   {%- endfor -%}
+  {%- assign inc_stats = item.content | split: 'stats="/' -%}
+  {%- for part in inc_stats offset:1 -%}
+    {%- assign target_raw = part | split: '"' | first | split: "#" | first -%}
+    {%- assign target = "/" | append: target_raw -%}
+    {%- if target != item.url and target != "/" -%}
+      {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+      {"source":{{ item.url | jsonify }},"target":{{ target | jsonify }}}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign inc_urls = item.content | split: 'url="/' -%}
+  {%- for part in inc_urls offset:1 -%}
+    {%- assign target_raw = part | split: '"' | first | split: "#" | first -%}
+    {%- assign target = "/" | append: target_raw -%}
+    {%- if target != item.url and target != "/" -%}
+      {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+      {"source":{{ item.url | jsonify }},"target":{{ target | jsonify }}}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- comment -%} Attachment edges {%- endcomment -%}
+{%- for file in site.static_files -%}
+  {%- assign aid = "att:" | append: file.path -%}
+  {%- capture tok %}|{{ aid }}|{% endcapture -%}
+  {%- if seen_att_ids contains tok -%}
+    {%- assign matched_any = false -%}
+    {%- for doc in media_docs -%}
+      {%- if doc.media == file.path or doc.cover == file.path or doc.new_image == file.path or doc.content contains file.path -%}
+        {%- assign matched_any = true -%}
+        {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+        {"source":{{ doc.url | jsonify }},"target":{{ aid | jsonify }}}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- unless matched_any -%}
+      {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+      {"source":"/pages/media.html","target":{{ aid | jsonify }}}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for post in site.posts -%}
+  {%- if post.gallery -%}
+    {%- for item in post.gallery -%}
+      {%- assign raw_src = item.src | default: item.video | default: item.image | default: "" | strip -%}
+      {%- if raw_src != "" -%}
+        {%- assign aid = "att:" | append: raw_src -%}
+        {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+        {"source":{{ post.url | jsonify }},"target":{{ aid | jsonify }}}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- if post.music_gallery -%}
+    {%- for item in post.music_gallery -%}
+      {%- assign raw_src = item.src | default: item.video | default: item.image | default: "" | strip -%}
+      {%- if raw_src != "" -%}
+        {%- assign aid = "att:" | append: raw_src -%}
+        {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+        {"source":{{ post.url | jsonify }},"target":{{ aid | jsonify }}}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for rel in releases -%}
+  {%- if rel.snippets -%}
+    {%- for sn in rel.snippets -%}
+      {%- assign sn_src = sn.src | default: "" | strip -%}
+      {%- if sn_src != "" -%}
+        {%- assign aid = "att:" | append: sn_src -%}
+        {%- unless first_link -%},{%- endunless -%}{%- assign first_link = false -%}
+        {"source":{{ rel.url | jsonify }},"target":{{ aid | jsonify }}}
+        {%- if sn.page_url and sn.page_url != rel.url -%}
+          ,{"source":{{ sn.page_url | jsonify }},"target":{{ aid | jsonify }}}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
 {%- endfor -%}
 ]
 {%- endcapture -%}

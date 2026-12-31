@@ -1,0 +1,46 @@
+{%- assign lgs_url = include.url | default: "" -%}
+{%- assign lgs_title = include.title | default: "" -%}
+{%- assign lgs_excerpt = include.excerpt | default: "" -%}
+{%- assign lgs_label = include.label | default: "link" -%}
+{%- assign lgs_date = include.date | default: "" -%}
+{%- assign lgs_date_display = include.date_display | default: "" -%}
+{%- assign lgs_order = include.order | default: "" -%}
+{%- assign lgs_blog_no = include.blog_no | default: "" -%}
+{%- assign lgs_image = include.image | default: "" -%}
+{%- assign lgs_image_mobile = include.image_mobile | default: "" -%}
+{%- assign lgs_alt = include.alt | default: lgs_title -%}
+{%- assign lgs_focus = include.focus | default: "" | strip -%}
+{%- assign lgs_loading = include.loading | default: "lazy" -%}
+{%- assign lgs_priority = include.fetchpriority | default: "" -%}
+{%- assign lgs_badge_mod = "" -%}
+{%- if lgs_label contains "music" -%}
+    {%- assign lgs_badge_mod = " lg-badge--music" -%}
+{%- elsif lgs_label contains "blog" -%}
+    {%- assign lgs_badge_mod = " lg-badge--blog" -%}
+{%- elsif lgs_label contains "venture" -%}
+    {%- assign lgs_badge_mod = " lg-badge--venture" -%}
+{%- endif -%}
+<a href="{{ lgs_url }}" class="lg-slide{% if include.is_active %} is-active{% endif %}" data-order="{{ lgs_order }}"{% if lgs_blog_no != "" %} data-blog-no="{{ lgs_blog_no }}"{% endif %} data-date="{{ lgs_date }}" data-title="{{ lgs_title | escape }}" data-label="{{ lgs_label | escape }}" data-date-display="{{ lgs_date_display | escape }}">
+    <span class="lg-title-bar">
+        <span class="lg-bottom-copy">
+            <span class="lg-title">{{ lgs_title }}<span class="lg-open-cue" aria-hidden="true"> &nearr;</span></span>
+            {%- if lgs_excerpt != "" -%}
+            <span class="lg-excerpt">{{ lgs_excerpt }}</span>
+            {%- endif -%}
+        </span>
+        <span class="lg-meta">
+            {%- if lgs_date_display != "" -%}<span class="lg-date">{{ lgs_date_display }}</span>{%- endif -%}
+            <span class="lg-badge{{ lgs_badge_mod }}">{{ lgs_label }}</span>
+        </span>
+    </span>
+    {%- if lgs_image != "" -%}
+    <span class="lg-media-wrap">
+        {% include cover_img.html src=lgs_image mobile_src=lgs_image_mobile focus=lgs_focus img_class="lg-preview" picture_class="lg-picture" alt=lgs_alt loading=lgs_loading fetchpriority=lgs_priority %}
+    </span>
+    {%- else -%}
+    <span class="lg-media-wrap lg-media-wrap--fallback">
+        <span class="lg-fallback-label">{{ lgs_label }}</span>
+        <span class="lg-fallback-title">{{ lgs_title }}</span>
+    </span>
+    {%- endif -%}
+</a>

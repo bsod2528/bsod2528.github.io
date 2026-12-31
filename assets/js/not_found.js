@@ -1,13 +1,25 @@
 (function () {
+    let activeCleanup = null;
+
     function initNotFound(signal) {
+    if (typeof activeCleanup === "function") {
+        activeCleanup();
+        activeCleanup = null;
+    }
+    const activeSignal = signal || window.bsodCurrentSignal;
     const wrap = document.getElementById("nf-wrap");
     if (!wrap) return;
 
+    const cardEl = wrap.querySelector(".nf-card");
     const pathEl = document.getElementById("nf-path");
     const pctEl = document.getElementById("nf-pct");
+    const countdownEl = document.getElementById("nf-countdown");
     const sugBox = document.getElementById("nf-suggestions");
     const sugList = document.getElementById("nf-sug-list");
     const routesScript = document.getElementById("nf-routes");
+    const REDIRECT_URL = "/stopcode/";
+    const REDIRECT_MS = 3000;
+    let disposed = false;
 
     let routes = [];
     try {
@@ -24,26 +36,158 @@
 
     const rawPath = window.location.pathname || "/404.html";
     const displayPath = rawPath === "/404.html" ? "/missing/route" : rawPath;
-    const reduceMotion =
-        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (pctEl) {
-        if (reduceMotion) {
-            pctEl.textContent = "100";
-        } else {
-            const steps = [14, 31, 52, 74, 89, 100];
-            let idx = 0;
-            const timer = setInterval(() => {
-                pctEl.textContent = String(steps[idx] ?? 100);
-                idx += 1;
-                if (idx >= steps.length) clearInterval(timer);
-            }, 240);
-            if (signal) signal.addEventListener("abort", () => clearInterval(timer));
+    const pctSteps = [18, 37, 56, 76, 91, 100];
+    let pctIdx = 0;
+    let pctTimer = null;
+
+    function startPctTimer() {
+        if (!pctEl || pctTimer || pctIdx >= pctSteps.length) return;
+        pctTimer = setInterval(() => {
+            if (disposed || isPaused) return;
+            pctEl.textContent = String(pctSteps[pctIdx] ?? 100);
+            pctIdx += 1;
+            if (pctIdx >= pctSteps.length) {
+                clearInterval(pctTimer);
+                pctTimer = null;
+            }
+        }, 460);
+    }
+
+    let remainingMs = REDIRECT_MS;
+    let cycleStartedAt = 0;
+    let redirectTimeout = null;
+    let countdownTimer = null;
+    let isHovered = false;
+    let isFocused = false;
+    let isPaused = false;
+
+    function syncCountdownUI() {
+        if (countdownEl) {
+            countdownEl.textContent = String(Math.max(0, Math.ceil(remainingMs / 1000)));
         }
     }
 
+    function triggerRedirect() {
+        if (disposed || (activeSignal && activeSignal.aborted) || !document.contains(wrap)) return;
+        disposed = true;
+        clearInterval(countdownTimer);
+        if (pctTimer) clearInterval(pctTimer);
+        if (typeof window.bsodNavigate === "function") {
+            window.bsodNavigate(REDIRECT_URL, { replace: true });
+        } else {
+            window.location.replace(REDIRECT_URL);
+        }
+    }
+
+    function pauseRedirect() {
+        if (disposed || isPaused) return;
+        isPaused = true;
+        if (cardEl) cardEl.classList.add("is-paused");
+        if (redirectTimeout) {
+            clearTimeout(redirectTimeout);
+            redirectTimeout = null;
+            remainingMs = Math.max(0, remainingMs - (Date.now() - cycleStartedAt));
+        }
+        if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+        }
+        if (pctTimer) {
+            clearInterval(pctTimer);
+            pctTimer = null;
+        }
+        syncCountdownUI();
+    }
+
+    function resumeRedirect() {
+        if (disposed || isHovered || isFocused || document.hidden) return;
+        isPaused = false;
+        if (cardEl) cardEl.classList.remove("is-paused");
+        syncCountdownUI();
+        if (remainingMs <= 0) {
+            triggerRedirect();
+            return;
+        }
+        startPctTimer();
+        cycleStartedAt = Date.now();
+        if (!countdownTimer) {
+            countdownTimer = setInterval(() => {
+                if (disposed || isPaused) return;
+                const left = Math.max(0, remainingMs - (Date.now() - cycleStartedAt));
+                if (countdownEl) {
+                    countdownEl.textContent = String(Math.max(0, Math.ceil(left / 1000)));
+                }
+                if (left <= 0) {
+                    clearInterval(countdownTimer);
+                    countdownTimer = null;
+                }
+            }, 250);
+        }
+        redirectTimeout = setTimeout(triggerRedirect, remainingMs);
+    }
+
+    syncCountdownUI();
+    resumeRedirect();
+
+    const cleanup = () => {
+        disposed = true;
+        if (pctTimer) {
+            clearInterval(pctTimer);
+            pctTimer = null;
+        }
+        if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+        }
+        if (redirectTimeout) {
+            clearTimeout(redirectTimeout);
+            redirectTimeout = null;
+        }
+    };
+    activeCleanup = cleanup;
+
+    const listenerOpts = activeSignal ? { signal: activeSignal } : undefined;
+
+    if (cardEl) {
+        cardEl.addEventListener("mouseenter", () => {
+            isHovered = true;
+            pauseRedirect();
+        }, listenerOpts);
+
+        cardEl.addEventListener("mouseleave", () => {
+            isHovered = false;
+            resumeRedirect();
+        }, listenerOpts);
+
+        cardEl.addEventListener("focusin", () => {
+            isFocused = true;
+            pauseRedirect();
+        }, listenerOpts);
+
+        cardEl.addEventListener("focusout", (e) => {
+            if (!cardEl.contains(e.relatedTarget)) {
+                isFocused = false;
+                resumeRedirect();
+            }
+        }, listenerOpts);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            pauseRedirect();
+        } else {
+            resumeRedirect();
+        }
+    }, listenerOpts);
+
+    if (activeSignal) {
+        activeSignal.addEventListener("abort", cleanup, { once: true });
+    }
+    window.addEventListener("pagehide", cleanup, activeSignal ? { once: true, signal: activeSignal } : { once: true });
+
     if (pathEl) {
-        if (!reduceMotion && typeof window.humanType === "function") {
+        if (typeof window.humanType === "function") {
             pathEl.textContent = "";
             window.humanType(pathEl, displayPath, {
                 baseDelay: 22,
@@ -147,10 +291,12 @@
             if (idx > 0) {
                 sugList.appendChild(document.createTextNode(" · "));
             }
-            const span = document.createElement("span");
-            span.className = "nf-bsod-route-text";
-            span.textContent = route.url || route.title;
-            sugList.appendChild(span);
+            const link = document.createElement("a");
+            link.className = "nf-bsod-route-link";
+            link.href = route.url;
+            link.textContent = route.url || route.title;
+            link.addEventListener("click", cleanup);
+            sugList.appendChild(link);
         });
         sugBox.hidden = false;
     }
@@ -160,5 +306,11 @@
 
     window.bsodHooks = window.bsodHooks || {};
     window.bsodHooks.notFound = initNotFound;
-    initNotFound();
+    window.bsodHooks.notFoundCleanup = () => {
+        if (typeof activeCleanup === "function") {
+            activeCleanup();
+            activeCleanup = null;
+        }
+    };
+    initNotFound(window.bsodCurrentSignal);
 })();

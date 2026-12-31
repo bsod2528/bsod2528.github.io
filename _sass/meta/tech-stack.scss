@@ -2,16 +2,29 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
-    padding: 4px 6px;
+    padding: 5px 8px;
     counter-increment: item;
+    border-bottom: 1px dashed color-mix(in srgb, var(--card-border) 36%, transparent);
+    transition: background-color 0.16s ease;
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    &:hover {
+        background-color: color-mix(in srgb, var(--link) 8%, transparent);
+    }
 
     .li-lang {
         flex: 1;
     }
 
     .li-worked-with {
-        padding: 0 12px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 8px;
         flex-shrink: 0;
+        color: var(--heading-sub);
     }
 }
 

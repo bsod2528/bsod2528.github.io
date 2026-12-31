@@ -32,13 +32,13 @@
     {% endif %}
 {% endif %}
 <div class="venture-container{% if venture.embed %} venture-container--media{% endif %}"
-     id="venture-{{ include.index }}"
-     data-category="{{ venture.category }}"
-     data-title="{{ venture.title | escape }}"
-     {% if venture.repo %}data-repo="{{ venture.repo }}"{% endif %}
-     {% if start_date %}data-start="{{ start_date }}"{% endif %}
-     {% if end_date %}data-end="{{ end_date }}"{% endif %}
-     {% if date_label != "" %}data-date-label="{{ date_label | escape }}"{% endif %}>
+    id="venture-{{ include.index }}"
+    data-category="{{ venture.category }}"
+    data-title="{{ venture.title | escape }}"
+    data-repo="{{ venture.repo | default: '' }}"
+    data-start="{{ start_date | default: '' }}"
+    data-end="{{ end_date | default: '' }}"
+    data-date-label="{{ date_label | escape }}">
     <div class="v-card-body">
         <div class="v-header">
             <h2 class="v-title">{{ venture.title }}</h2>
@@ -58,12 +58,12 @@
         <div class="v-languages">
             <div class="v-lang-bar">
                 {% for lang in venture.languages %}
-                <div class="v-lang-seg" style="--bar-width: {{ lang.percent }}%; background-color: {{ lang.color }};" data-lang="{{ lang.name }}" data-pct="{{ lang.percent }}" data-color="{{ lang.color }}"></div>
+                <div class="v-lang-seg" style="--bar-width: {{ lang.percent }}%; --bar-color: {{ lang.color }};" data-lang="{{ lang.name }}" data-pct="{{ lang.percent }}" data-color="{{ lang.color }}"></div>
                 {% endfor %}
             </div>
             <div class="v-lang-legend">
                 {% for lang in venture.languages %}
-                <span class="v-lang-item"><span class="v-lang-dot" style="background-color: {{ lang.color }};"></span>{{ lang.name }} <span class="v-lang-pct">{{ lang.percent }}%</span></span>
+                <span class="v-lang-item"><span class="v-lang-dot" style="--dot-color: {{ lang.color }};"></span>{{ lang.name }} <span class="v-lang-pct">{{ lang.percent }}%</span></span>
                 {% endfor %}
             </div>
         </div>

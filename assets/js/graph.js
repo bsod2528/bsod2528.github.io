@@ -1,5 +1,12 @@
 (function () {
+    let activeGraphCleanup = null;
+
     function initGraph(signal) {
+    if (typeof activeGraphCleanup === "function") {
+        activeGraphCleanup();
+        activeGraphCleanup = null;
+    }
+    const activeSignal = signal || window.bsodCurrentSignal;
     const canvas = document.getElementById("obsidian-graph-canvas");
     if (!canvas) return;
     let disposed = false;
@@ -9,6 +16,7 @@
     const container = document.getElementById("graph-container");
     const searchInput = document.getElementById("graph-search");
     const showTagsCb = document.getElementById("graph-show-tags");
+    const showAttachmentsCb = document.getElementById("graph-show-attachments");
     const showLabelsCb = document.getElementById("graph-show-labels");
     const resetViewBtn = document.getElementById("graph-reset-view");
     const reheatBtn = document.getElementById("graph-reheat");
@@ -24,13 +32,8 @@
     const inspOpen = document.getElementById("graph-insp-open");
     const inspClose = document.getElementById("graph-insp-close");
 
-    const GROUP_META = {
-        page: { label: "Pages", colorVar: "--toc-link", fallback: "#afffeb" },
-        post: { label: "Posts", colorVar: "--link", fallback: "#9a63ff" },
-        project: { label: "Ventures", colorVar: "--nav-link", fallback: "#ff869a" },
-        doc: { label: "Docs", colorVar: "--hr", fallback: "#b69bff" },
-        tag: { label: "Tags", colorVar: "--tag-bg", fallback: "#b9f5a7" },
-    };
+    const engine = window.bsodGraphEngine;
+    const GROUP_META = engine.GROUP_META;
 
     let nodes = [];
     let links = [];
@@ -55,25 +58,11 @@
     let lastPan = null;
     let searchQuery = "";
     let themeColors = {};
+    let lastFrameTime = performance.now();
+    let inspCloseTimer = null;
 
     function readThemeColors() {
-        const styles = getComputedStyle(document.documentElement);
-        const get = (name, fb) => styles.getPropertyValue(name).trim() || fb;
-        themeColors = {
-            bg: get("--bg", "#201530"),
-            fg: get("--fg", "#d8e1ff"),
-            heading: get("--heading", "#ffffff"),
-            link: get("--link", "#9a63ff"),
-            navLink: get("--nav-link", "#ff869a"),
-            border: get("--card-border", "#505050"),
-            groups: {
-                page: get("--toc-link", GROUP_META.page.fallback),
-                post: get("--link", GROUP_META.post.fallback),
-                project: get("--nav-link", GROUP_META.project.fallback),
-                doc: get("--hr", GROUP_META.doc.fallback),
-                tag: get("--tag-bg", GROUP_META.tag.fallback),
-            },
-        };
+        themeColors = engine.readThemeColors();
     }
 
     function resizeCanvas() {
@@ -87,14 +76,12 @@
     }
 
     function screenToWorld(sx, sy) {
-        return {
-            x: (sx - width / 2) / zoom - panX,
-            y: (sy - height / 2) / zoom - panY,
-        };
+        return engine.screenToWorld(sx, sy, { width, height, zoom, panX, panY });
     }
 
     function isNodeVisible(n) {
         if (!showTagsCb.checked && n.group === "tag") return false;
+        if (showAttachmentsCb && !showAttachmentsCb.checked && n.group === "attachment") return false;
         if (hiddenGroups.has(n.group)) return false;
         return true;
     }
@@ -103,7 +90,9 @@
         if (!searchQuery) return true;
         return (
             n.label.toLowerCase().includes(searchQuery) ||
-            n.group.toLowerCase().includes(searchQuery)
+            n.group.toLowerCase().includes(searchQuery) ||
+            (n.kind && n.kind.toLowerCase().includes(searchQuery)) ||
+            (n.desc && n.desc.toLowerCase().includes(searchQuery))
         );
     }
 
@@ -150,20 +139,21 @@
     }
 
     function fitView() {
-        const visible = nodes.filter(isNodeVisible);
-        if (!visible.length) return;
-        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-        visible.forEach((n) => {
-            minX = Math.min(minX, n.x - n.radius);
-            maxX = Math.max(maxX, n.x + n.radius);
-            minY = Math.min(minY, n.y - n.radius);
-            maxY = Math.max(maxY, n.y + n.radius);
+        const next = engine.fitView(nodes, {
+            width,
+            height,
+            isNodeVisible,
+            padX: 70,
+            padY: 70,
+            minSpan: 80,
+            minZoom: 0.28,
+            maxZoom: 1.6,
+            fillRatio: 0.92,
         });
-        const spanX = Math.max(80, maxX - minX + 70);
-        const spanY = Math.max(80, maxY - minY + 70);
-        zoom = Math.max(0.28, Math.min(1.6, Math.min(width / spanX, height / spanY) * 0.92));
-        panX = -(minX + maxX) / 2;
-        panY = -(minY + maxY) / 2;
+        if (!next) return;
+        zoom = next.zoom;
+        panX = next.panX;
+        panY = next.panY;
     }
 
     function buildLegend() {
@@ -172,7 +162,9 @@
                 const count = nodes.filter((n) => n.group === key).length;
                 const color = themeColors.groups[key];
                 const muted =
-                    hiddenGroups.has(key) || (key === "tag" && !showTagsCb.checked)
+                    hiddenGroups.has(key) ||
+                    (key === "tag" && !showTagsCb.checked) ||
+                    (key === "attachment" && showAttachmentsCb && !showAttachmentsCb.checked)
                         ? " is-muted"
                         : "";
                 return `<button type="button" class="graph-legend-item${muted}" data-group="${key}">
@@ -188,11 +180,15 @@
                 if (g === "tag" && !showTagsCb.checked) {
                     showTagsCb.checked = true;
                     hiddenGroups.delete("tag");
+                } else if (g === "attachment" && showAttachmentsCb && !showAttachmentsCb.checked) {
+                    showAttachmentsCb.checked = true;
+                    hiddenGroups.delete("attachment");
                 } else if (hiddenGroups.has(g)) {
                     hiddenGroups.delete(g);
                 } else {
                     hiddenGroups.add(g);
                     if (g === "tag") showTagsCb.checked = false;
+                    if (g === "attachment" && showAttachmentsCb) showAttachmentsCb.checked = false;
                 }
                 if (selectedNode && !isNodeVisible(selectedNode)) {
                     closeInspector();
@@ -209,7 +205,9 @@
         legendEl.querySelectorAll(".graph-legend-item").forEach((btn) => {
             const g = btn.dataset.group;
             const muted =
-                hiddenGroups.has(g) || (g === "tag" && !showTagsCb.checked);
+                hiddenGroups.has(g) ||
+                (g === "tag" && !showTagsCb.checked) ||
+                (g === "attachment" && showAttachmentsCb && !showAttachmentsCb.checked);
             btn.classList.toggle("is-muted", muted);
         });
     }
@@ -224,6 +222,11 @@
     }
 
     function openInspector(node) {
+        if (inspCloseTimer) {
+            clearTimeout(inspCloseTimer);
+            inspCloseTimer = null;
+        }
+        const wasHidden = inspectorEl.hidden;
         selectedNode = node;
         inspTitle.textContent = node.label;
         const nIds = Array.from(neighborsMap.get(node.id) || []);
@@ -232,6 +235,8 @@
             .filter((n) => n && isNodeVisible(n));
 
         const parts = [GROUP_META[node.group]?.label || node.group];
+        if (node.kind) parts.push(node.kind);
+        if (node.protected) parts.push("R2");
         if (node.date) parts.push(node.date);
         parts.push(`${neighborNodes.length} connections`);
         inspMeta.textContent = parts.join(" · ");
@@ -257,219 +262,119 @@
         });
 
         inspOpen.href = node.url;
+        inspOpen.textContent = node.group === "attachment" ? "Open Source →" : "Open Page →";
+        inspectorEl.classList.remove("is-closing");
         inspectorEl.hidden = false;
+        if (wasHidden) {
+            inspectorEl.classList.remove("is-open");
+            void inspectorEl.offsetWidth;
+            requestAnimationFrame(() => {
+                inspectorEl.classList.add("is-open");
+            });
+        } else {
+            inspectorEl.classList.add("is-open");
+        }
     }
 
     function closeInspector() {
         selectedNode = null;
-        inspectorEl.hidden = true;
+        if (inspectorEl.hidden || inspectorEl.classList.contains("is-closing")) return;
+        if (inspCloseTimer) {
+            clearTimeout(inspCloseTimer);
+            inspCloseTimer = null;
+        }
+        inspectorEl.classList.remove("is-open");
+        inspectorEl.classList.add("is-closing");
+        inspCloseTimer = setTimeout(() => {
+            inspCloseTimer = null;
+            if (inspectorEl.classList.contains("is-closing")) {
+                inspectorEl.classList.remove("is-closing");
+                inspectorEl.hidden = true;
+            }
+        }, 240);
     }
 
     function stepPhysics() {
-        if (alpha <= 0) return;
-
-        const visible = nodes.filter(isNodeVisible);
-        const nLen = visible.length;
-        const repulsion = 2400;
-        const springLen = 58;
-        const springK = 0.024;
-
-        for (let i = 0; i < nLen; i++) {
-            const a = visible[i];
-            for (let j = i + 1; j < nLen; j++) {
-                const b = visible[j];
-                let dx = b.x - a.x;
-                let dy = b.y - a.y;
-                if (dx === 0 && dy === 0) {
-                    dx = 0.5;
-                    dy = 0.5;
-                }
-                const distSq = dx * dx + dy * dy + 36;
-                const dist = Math.sqrt(distSq);
-                const minSep = a.radius + b.radius + 12;
-                let f = (repulsion / distSq) * alpha;
-                if (dist < minSep) {
-                    f += (minSep - dist) * 0.12;
-                }
-                const fx = (dx / dist) * f;
-                const fy = (dy / dist) * f;
-                a.vx -= fx;
-                a.vy -= fy;
-                b.vx += fx;
-                b.vy += fy;
-            }
-        }
-
-        for (let i = 0; i < links.length; i++) {
-            const l = links[i];
-            const s = l.source;
-            const t = l.target;
-            if (!isNodeVisible(s) || !isNodeVisible(t)) continue;
-            const dx = t.x - s.x;
-            const dy = t.y - s.y;
-            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-            const f = (dist - springLen) * springK * alpha;
-            const fx = (dx / dist) * f;
-            const fy = (dy / dist) * f;
-            s.vx += fx;
-            s.vy += fy;
-            t.vx -= fx;
-            t.vy -= fy;
-        }
-
-        for (let i = 0; i < nLen; i++) {
-            const n = visible[i];
-            if (n === draggedNode) {
-                n.vx = 0;
-                n.vy = 0;
-                continue;
-            }
-            n.vx *= 0.82;
-            n.vy *= 0.82;
-            n.x += n.vx;
-            n.y += n.vy;
-        }
-
-        if (!draggedNode) {
-            alpha *= 0.985;
-            if (alpha < 0.002) alpha = 0;
-        }
+        alpha = engine.stepPhysics({
+            nodes,
+            links,
+            alpha,
+            draggedNode,
+            isNodeVisible,
+            repulsion: 2400,
+            distSqPad: 36,
+            minSepPad: 12,
+            overlapK: 0.12,
+            springLen: 58,
+            springK: 0.024,
+            damping: 0.82,
+            alphaDecay: 0.985,
+            minAlpha: 0.002,
+        });
     }
 
-    function draw() {
-        ctx.clearRect(0, 0, width, height);
-        ctx.save();
-        ctx.translate(width / 2, height / 2);
-        ctx.scale(zoom, zoom);
-        ctx.translate(panX, panY);
-
+    function draw(dt) {
         const activeNode = hoveredNode || selectedNode;
         const activeNeighbors = activeNode
             ? neighborsMap.get(activeNode.id) || new Set()
             : null;
-        const hasSearch = searchQuery.length > 0;
-
-        // Edges
-        for (let i = 0; i < links.length; i++) {
-            const l = links[i];
-            const s = l.source;
-            const t = l.target;
-            if (!isNodeVisible(s) || !isNodeVisible(t)) continue;
-
-            const connectedToActive =
-                activeNode && (s === activeNode || t === activeNode);
-            const matchesAny =
-                !hasSearch || matchesSearch(s) || matchesSearch(t);
-
-            ctx.beginPath();
-            ctx.moveTo(s.x, s.y);
-            ctx.lineTo(t.x, t.y);
-
-            if (connectedToActive) {
-                ctx.strokeStyle = themeColors.link;
-                ctx.globalAlpha = 0.85;
-                ctx.lineWidth = 1.6 / zoom;
-            } else if (activeNode || (hasSearch && !matchesAny)) {
-                ctx.strokeStyle = themeColors.border;
-                ctx.globalAlpha = 0.1;
-                ctx.lineWidth = 0.8 / zoom;
-            } else {
-                ctx.strokeStyle = themeColors.border;
-                ctx.globalAlpha = 0.45;
-                ctx.lineWidth = 1 / zoom;
-            }
-            ctx.stroke();
-        }
-
-        // Nodes
-        const visible = nodes.filter(isNodeVisible);
-        for (let i = 0; i < visible.length; i++) {
-            const n = visible[i];
-            const isActive = n === activeNode;
-            const isNeighbor = activeNeighbors && activeNeighbors.has(n.id);
-            const isMatch = matchesSearch(n);
-            const dimmed =
-                (activeNode && !isActive && !isNeighbor) ||
-                (hasSearch && !isMatch);
-
-            const color = themeColors.groups[n.group] || themeColors.link;
-            const r = n.radius;
-
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, isActive ? r * 1.3 : r, 0, Math.PI * 2);
-            ctx.fillStyle = color;
-            ctx.globalAlpha = dimmed ? 0.16 : 0.95;
-            ctx.fill();
-
-            if (isActive || (hasSearch && isMatch)) {
-                ctx.strokeStyle = themeColors.heading;
-                ctx.lineWidth = 2 / zoom;
-                ctx.globalAlpha = 0.95;
-                ctx.stroke();
-            }
-        }
-
-        // Labels
-        if (showLabelsCb.checked || activeNode || hasSearch) {
-            ctx.font = `${11 / Math.max(0.75, Math.min(1.2, zoom))}px "Noto Sans Mono", monospace`;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "top";
-
-            for (let i = 0; i < visible.length; i++) {
-                const n = visible[i];
-                const isActive = n === activeNode;
-                const isNeighbor = activeNeighbors && activeNeighbors.has(n.id);
-                const isMatch = matchesSearch(n);
-
-                let labelAlpha = 0;
-                if (isActive || (hasSearch && isMatch)) {
-                    labelAlpha = 1;
-                } else if (isNeighbor) {
-                    labelAlpha = 0.9;
-                } else if (
-                    showLabelsCb.checked &&
-                    !activeNode &&
-                    !hasSearch &&
-                    (zoom >= 0.9 || n.degree >= 4)
-                ) {
-                    labelAlpha = Math.min(0.82, Math.max(0.25, (zoom - 0.45) * 1.1));
-                }
-
-                if (labelAlpha <= 0.02) continue;
-                ctx.globalAlpha = labelAlpha;
-                ctx.fillStyle = isActive ? themeColors.heading : themeColors.fg;
-                ctx.fillText(n.label, n.x, n.y + n.radius + 4 / zoom);
-            }
-        }
-
-        ctx.restore();
+        engine.drawGraph({
+            ctx,
+            dt,
+            width,
+            height,
+            zoom,
+            panX,
+            panY,
+            nodes,
+            links,
+            activeNode,
+            activeNeighbors,
+            themeColors,
+            isNodeVisible,
+            hasSearch: searchQuery.length > 0,
+            matchesSearch,
+            showLabels: showLabelsCb.checked,
+            baseEdgeAlpha: 0.45,
+            activeEdgeAlpha: 0.88,
+            activeEdgeWidth: 1.75,
+            dimEdgeAlpha: 0.1,
+            dimNodeAlpha: 0.16,
+            neighborScale: 1.1,
+            centerHighlight: false,
+            fontBase: 11,
+            fontMaxZoom: 1.2,
+            labelOffset: 4,
+            maxLabelLen: 0,
+        });
     }
 
-    function loop() {
+    function loop(now) {
         if (disposed) return;
+        const ts = typeof now === "number" ? now : performance.now();
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastFrameTime) / 1000));
+        lastFrameTime = ts;
         stepPhysics();
-        draw();
+        draw(dt);
         rafId = requestAnimationFrame(loop);
     }
 
     function findNodeAt(sx, sy) {
-        const { x, y } = screenToWorld(sx, sy);
-        const visible = nodes.filter(isNodeVisible);
-        const hitPad = Math.max(6, 10 / zoom);
-        for (let i = visible.length - 1; i >= 0; i--) {
-            const n = visible[i];
-            const dx = n.x - x;
-            const dy = n.y - y;
-            const r = n.radius + hitPad;
-            if (dx * dx + dy * dy <= r * r) return n;
-        }
-        return null;
+        return engine.findNodeAt(sx, sy, {
+            nodes,
+            width,
+            height,
+            zoom,
+            panX,
+            panY,
+            isNodeVisible,
+            hitPadMin: 6,
+            hitPadScale: 10,
+        });
     }
 
     function getCanvasPos(e) {
-        const rect = canvas.getBoundingClientRect();
-        const pt = e.touches ? e.touches[0] : e;
-        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+        return engine.getCanvasPos(e, canvas);
     }
 
     function onPointerDown(e) {
@@ -534,8 +439,14 @@
     }
 
     canvas.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("mousemove", onPointerMove, signal ? { signal } : undefined);
-    window.addEventListener("mouseup", onPointerUp, signal ? { signal } : undefined);
+    canvas.addEventListener("mouseleave", () => {
+        if (hoveredNode) {
+            hoveredNode = null;
+            canvas.classList.remove("is-hovering");
+        }
+    });
+    window.addEventListener("mousemove", onPointerMove, activeSignal ? { signal: activeSignal } : undefined);
+    window.addEventListener("mouseup", onPointerUp, activeSignal ? { signal: activeSignal } : undefined);
 
     canvas.addEventListener(
         "touchstart",
@@ -561,7 +472,13 @@
     canvas.addEventListener("dblclick", (e) => {
         const pos = getCanvasPos(e);
         const hit = findNodeAt(pos.x, pos.y);
-        if (hit && hit.url) window.location.href = hit.url;
+        if (hit && hit.url) {
+            if (typeof window.bsodNavigate === "function") {
+                window.bsodNavigate(hit.url, { push: true });
+            } else {
+                window.location.href = hit.url;
+            }
+        }
     });
 
     canvas.addEventListener(
@@ -592,6 +509,18 @@
         updateLegendStates();
         updateStats();
     });
+
+    if (showAttachmentsCb) {
+        showAttachmentsCb.addEventListener("change", () => {
+            if (showAttachmentsCb.checked) hiddenGroups.delete("attachment");
+            else hiddenGroups.add("attachment");
+            if (selectedNode && !isNodeVisible(selectedNode)) closeInspector();
+            updateNodeRadii();
+            alpha = Math.max(alpha, 0.25);
+            updateLegendStates();
+            updateStats();
+        });
+    }
 
     resetViewBtn.addEventListener("click", fitView);
     reheatBtn.addEventListener("click", () => {
@@ -628,7 +557,7 @@
                 closeInspector();
             }
         }
-    }, signal ? { signal } : undefined);
+    }, activeSignal ? { signal: activeSignal } : undefined);
 
     const themeObs = new MutationObserver(readThemeColors);
     themeObs.observe(document.documentElement, {
@@ -639,13 +568,24 @@
     const resizeObs = new ResizeObserver(() => resizeCanvas());
     resizeObs.observe(canvas.parentElement);
 
-    if (signal) {
-        signal.addEventListener("abort", () => {
-            disposed = true;
-            if (rafId !== null) cancelAnimationFrame(rafId);
-            themeObs.disconnect();
-            resizeObs.disconnect();
-        });
+    function cleanupGraph() {
+        if (disposed) return;
+        disposed = true;
+        if (inspCloseTimer) {
+            clearTimeout(inspCloseTimer);
+            inspCloseTimer = null;
+        }
+        if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+        themeObs.disconnect();
+        resizeObs.disconnect();
+    }
+    activeGraphCleanup = cleanupGraph;
+
+    if (activeSignal) {
+        activeSignal.addEventListener("abort", cleanupGraph, { once: true });
     }
 
     async function init() {
@@ -653,8 +593,11 @@
         resizeCanvas();
 
         try {
-            const res = await fetch("/assets/data/graph.json");
-            const data = await res.json();
+            const data = typeof window.bsodGetGraphData === "function"
+                ? await window.bsodGetGraphData()
+                : await fetch("/assets/data/graph.json", activeSignal ? { signal: activeSignal } : undefined).then((res) => (res.ok ? res.json() : null));
+            if (disposed || (activeSignal && activeSignal.aborted)) return;
+            if (!data) throw new Error("Empty graph data");
 
             const seenNodes = new Set();
             nodes = (data.nodes || [])
@@ -672,6 +615,10 @@
                     degree: 0,
                     baseDegree: 0,
                     radius: 4.5,
+                    animAlpha: 0.95,
+                    animScale: 1,
+                    animStroke: 0,
+                    animLabel: 0,
                 }));
 
             nodeMap = new Map(nodes.map((n) => [n.id, n]));
@@ -686,7 +633,13 @@
                 const key = s.id < t.id ? `${s.id}|${t.id}` : `${t.id}|${s.id}`;
                 if (seenLinks.has(key)) return;
                 seenLinks.add(key);
-                links.push({ source: s, target: t });
+                links.push({
+                    source: s,
+                    target: t,
+                    animAlpha: 0.45,
+                    animWidth: 1,
+                    animAccent: 0,
+                });
                 s.baseDegree += 1;
                 t.baseDegree += 1;
                 neighborsMap.get(s.id).add(t.id);
@@ -711,5 +664,17 @@
 
     window.bsodHooks = window.bsodHooks || {};
     window.bsodHooks.graph = initGraph;
-    initGraph();
+    window.bsodHooks.graphCleanup = () => {
+        if (typeof activeGraphCleanup === "function") {
+            activeGraphCleanup();
+            activeGraphCleanup = null;
+        }
+    };
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+            initGraph(window.bsodCurrentSignal);
+        }, { once: true });
+    } else {
+        initGraph(window.bsodCurrentSignal);
+    }
 })();

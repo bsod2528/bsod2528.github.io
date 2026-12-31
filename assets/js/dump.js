@@ -1,5 +1,19 @@
 (function () {
+    if (!window.location.hash) {
+        const dl = document.getElementById("dump-log");
+        if (dl) dl.classList.add("is-pending");
+    }
+})();
+
+(function () {
+    let activeDumpCleanup = null;
+
     function initDump(signal) {
+    if (typeof activeDumpCleanup === "function") {
+        activeDumpCleanup();
+        activeDumpCleanup = null;
+    }
+    const activeSignal = signal || window.bsodCurrentSignal;
     const dumpLog = document.getElementById("dump-log");
     const dumpWait = document.getElementById("dump-wait");
     const dumpLead = document.getElementById("dump-lead");
@@ -18,6 +32,13 @@
     let activeTyping = null;
     let openDelayTimer = null;
     let streamTimers = [];
+    let tempUnfolded = false;
+
+    if (termToggle) {
+        termToggle.addEventListener("click", () => {
+            tempUnfolded = false;
+        }, activeSignal ? { signal: activeSignal } : undefined);
+    }
 
     function clearTimers() {
         if (openDelayTimer !== null) {
@@ -75,10 +96,11 @@
             if (termCmd) termCmd.textContent = cmd;
             if (termBar) termBar.classList.remove("is-typing");
             populateDump(true);
-        });
+        }, activeSignal ? { signal: activeSignal } : undefined);
     });
 
     const wasFolded = openTerminalForCommand();
+    tempUnfolded = wasFolded;
 
     if (window.location.hash) {
         if (termCmd) termCmd.textContent = cmd;
@@ -110,14 +132,29 @@
         }
     };
 
-    if (signal) {
-        signal.addEventListener("abort", () => {
-            clearTimers();
-            if (activeTyping && typeof activeTyping.cancel === "function") {
-                activeTyping.cancel();
-                activeTyping = null;
+    function cleanupDump() {
+        clearTimers();
+        if (activeTyping && typeof activeTyping.cancel === "function") {
+            activeTyping.cancel();
+            activeTyping = null;
+        }
+        if (termBar) termBar.classList.remove("is-typing");
+        if (termCmd) termCmd.textContent = "";
+        if (tempUnfolded) {
+            tempUnfolded = false;
+            if (localStorage.getItem("bsod-path-folded") === "1") {
+                rootEl.setAttribute("data-path-folded", "true");
+                if (termToggle) {
+                    termToggle.setAttribute("aria-expanded", "false");
+                    termToggle.setAttribute("title", "Unfold terminal path");
+                }
             }
-        });
+        }
+    }
+    activeDumpCleanup = cleanupDump;
+
+    if (activeSignal) {
+        activeSignal.addEventListener("abort", cleanupDump, { once: true });
     }
 
     if (wasFolded) {
@@ -129,5 +166,11 @@
 
     window.bsodHooks = window.bsodHooks || {};
     window.bsodHooks.dump = initDump;
-    initDump();
+    window.bsodHooks.dumpCleanup = () => {
+        if (typeof activeDumpCleanup === "function") {
+            activeDumpCleanup();
+            activeDumpCleanup = null;
+        }
+    };
+    initDump(window.bsodCurrentSignal);
 })();

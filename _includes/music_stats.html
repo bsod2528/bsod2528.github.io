@@ -30,7 +30,7 @@
             {% for t in ms.tracks %}
                 {% assign seg_color = music_colors[forloop.index0] | default: "#9a63ff" %}
                 {% if t.views > 0 %}
-            <div class="stats-dna-seg stats-music-seg" data-track="{{ t.key }}" data-title="{{ t.title }}" data-release="{{ t.release }}" data-views="{{ t.views }}" data-pct="{{ t.share_pct }}" data-dur="{{ t.duration_label }}" data-words="{{ t.words }}" data-color="{{ seg_color }}" style="width: {{ t.share_pct }}%; background-color: {{ seg_color }};"></div>
+            <div class="stats-dna-seg stats-music-seg" data-track="{{ t.key | escape }}" data-title="{{ t.title | escape }}" data-release="{{ t.release | escape }}" data-views="{{ t.views }}" data-pct="{{ t.share_pct }}" data-dur="{{ t.duration_label | escape }}" data-words="{{ t.words }}" data-color="{{ seg_color }}" style="--seg-w: {{ t.share_pct }}%; --seg-color: {{ seg_color }};"></div>
                 {% endif %}
             {% endfor %}
         </div>
@@ -45,7 +45,7 @@
         <div class="stats-fold">
             <div class="stats-fold-bar">
                 <button type="button" class="stats-fold-toggle" aria-expanded="false" data-fold-label="platforms ({{ ms.platforms_live }}/{{ ms.platforms_total }} live)">[+] show platforms ({{ ms.platforms_live }}/{{ ms.platforms_total }} live)</button>
-                {% if ms.genre != "" %}<span class="stats-music-note">{{ ms.genre | downcase }}</span>{% endif %}
+                {% if ms.genre != "" %}<span class="stats-music-note">{{ ms.genre | downcase | escape }}</span>{% endif %}
             </div>
             <div class="stats-fold-clip" aria-hidden="true">
                 <div class="stats-fold-inner">
@@ -53,15 +53,15 @@
                         {% for p in ms.platforms %}
                             {% if p.url != "" %}
                         <a href="{{ p.url }}" target="_blank" rel="noopener" class="stats-music-plat{% unless p.live %} is-pending{% endunless %}" style="--plat-color: {{ p.color }};">
-                            <span class="stats-music-plat-head"><i class="stats-ext-dot" style="background-color: {{ p.color }};"></i>{{ p.name }}</span>
-                            <span class="stats-music-plat-val">{{ p.metric }}</span>
-                            <span class="stats-music-plat-note">{{ p.note }}</span>
+                            <span class="stats-music-plat-head"><i class="stats-ext-dot" style="--dot-color: {{ p.color }};"></i>{{ p.name }}</span>
+                            <span class="stats-music-plat-val">{{ p.metric | escape }}</span>
+                            <span class="stats-music-plat-note">{{ p.note | escape }}</span>
                         </a>
                             {% else %}
                         <span class="stats-music-plat{% unless p.live %} is-pending{% endunless %}" style="--plat-color: {{ p.color }};">
-                            <span class="stats-music-plat-head"><i class="stats-ext-dot" style="background-color: {{ p.color }};"></i>{{ p.name }}</span>
-                            <span class="stats-music-plat-val">{{ p.metric }}</span>
-                            <span class="stats-music-plat-note">{{ p.note }}</span>
+                            <span class="stats-music-plat-head"><i class="stats-ext-dot" style="--dot-color: {{ p.color }};"></i>{{ p.name }}</span>
+                            <span class="stats-music-plat-val">{{ p.metric | escape }}</span>
+                            <span class="stats-music-plat-note">{{ p.note | escape }}</span>
                         </span>
                             {% endif %}
                         {% endfor %}
@@ -82,7 +82,7 @@
                             {% assign seg_color = music_colors[forloop.index0] | default: "#9a63ff" %}
                         <div class="stats-music-row" data-track="{{ t.key }}" style="--row-accent: {{ seg_color }};">
                             <div class="stats-music-main">
-                                <span class="stats-ext-badge"><i class="stats-ext-dot" style="background-color: {{ seg_color }};"></i>{% if t.release == "single" %}single{% else %}#0{{ t.order }}{% endif %}</span>
+                                <span class="stats-ext-badge"><i class="stats-ext-dot" style="--dot-color: {{ seg_color }};"></i>{% if t.release == "single" %}single{% else %}#0{{ t.order }}{% endif %}</span>
                                 <a href="{{ t.url | relative_url }}" class="stats-music-title">{{ t.title }}</a>
                                 {% if t.featuring != "" %}<span class="stats-music-tag">feat. {{ t.featuring }}</span>{% elsif t.instrumental %}<span class="stats-music-tag">instrumental</span>{% endif %}
                             </div>

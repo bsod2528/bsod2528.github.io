@@ -1,0 +1,212 @@
+.page-body,
+.post-body {
+    line-height: 1.75;
+
+    > :first-child {
+        margin-top: 0;
+    }
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+
+    > h1,
+    > h2 {
+        margin: 28px 0 12px;
+        padding-bottom: 5px;
+        border-bottom: 1px dashed color-mix(in srgb, var(--link) 32%, var(--card-border));
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    > h3,
+    > h4 {
+        margin: 20px 0 8px;
+    }
+
+    > p,
+    > ul,
+    > ol {
+        margin: 0 0 14px;
+    }
+
+    p a,
+    ul a,
+    ol a,
+    blockquote a,
+    table a,
+    dl a,
+    .info a,
+    .warning a,
+    .caption a,
+    .deprecated a,
+    .go a,
+    .v-description a,
+    .music-liner-note a {
+        font-weight: 650;
+    }
+
+    strong a {
+        font-weight: inherit;
+    }
+
+    > ul,
+    > ol {
+        padding-left: 22px;
+
+        li + li {
+            margin-top: 4px;
+        }
+    }
+
+    > blockquote {
+        margin: 16px 0;
+        padding: 10px 14px;
+        background-color: color-mix(in srgb, var(--card-bg) 48%, transparent);
+        border: 1px solid var(--card-border);
+        border-left: 3px solid var(--nav-link);
+        box-shadow: 3px 3px 0 color-mix(in srgb, var(--nav-link) 35%, transparent);
+        color: var(--fg);
+
+        > :first-child {
+            margin-top: 0;
+        }
+
+        > :last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    > hr,
+    hr.c-line {
+        border: none;
+        border-top: 1px dashed var(--card-border);
+        margin: 24px 0;
+    }
+
+    > .info,
+    > .warning,
+    > .caption,
+    > .date-added,
+    > .deprecated,
+    > .go,
+    > .figure,
+    > .obsidian-embed-wrapper,
+    > .latest-gallery,
+    > pre,
+    > .highlighter-rouge,
+    > table {
+        margin-top: 14px;
+        margin-bottom: 14px;
+    }
+}
+
+:where(.content pre),
+:where(.content .highlight) {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+:where(.content table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+:where(.content img, .content video) {
+    max-width: 100%;
+    height: auto;
+}
+
+@media only screen and (max-width: 576px) {
+    .page-body,
+    .post-body {
+        line-height: 1.68;
+
+        > h1,
+        > h2 {
+            margin: 22px 0 10px;
+            padding-bottom: 5px;
+        }
+
+        > h3,
+        > h4 {
+            margin: 18px 0 7px;
+        }
+
+        > p,
+        > ul,
+        > ol {
+            margin-bottom: 14px;
+        }
+
+        > ul,
+        > ol {
+            padding-left: 18px;
+        }
+
+        > blockquote {
+            margin: 14px 0;
+            padding: 10px 12px;
+        }
+
+        > hr,
+        hr.c-line {
+            margin: 20px 0;
+        }
+
+        > .info,
+        > .warning,
+        > .caption,
+        > .date-added,
+        > .deprecated,
+        > .go,
+        > .figure,
+        > .obsidian-embed-wrapper,
+        > .latest-gallery,
+        > pre,
+        > .highlighter-rouge,
+        > table {
+            margin-top: 13px;
+            margin-bottom: 13px;
+        }
+    }
+
+    :where(.content h1) {
+        font-size: 1.52em;
+        line-height: 1.2;
+        margin: 12px 0 10px;
+    }
+
+    :where(.content h2) {
+        font-size: 1.24em;
+        line-height: 1.26;
+        margin: 16px 0 8px;
+    }
+
+    :where(.content h3) {
+        font-size: 1.06em;
+        line-height: 1.3;
+    }
+
+    :where(.content pre),
+    :where(.content .highlight) {
+        max-width: 100%;
+        overflow-x: auto;
+        font-size: 0.86em;
+    }
+
+    :where(.content table) {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        font-size: 0.88em;
+    }
+
+    :where(.content img, .content video) {
+        max-width: 100%;
+        height: auto;
+    }
+}

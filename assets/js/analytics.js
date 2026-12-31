@@ -37,7 +37,13 @@
         device: getDevice()
     };
 
+    function isLocalHost() {
+        const h = window.location.hostname;
+        return h === "localhost" || h === "127.0.0.1";
+    }
+
     function sendTrack(kind, page, target, label) {
+        if (isLocalHost()) return;
         if (!page || page.startsWith("/links/stats")) return;
         const payload = JSON.stringify({
             kind,

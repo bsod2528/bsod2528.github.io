@@ -7,4 +7,7 @@ sidenav: false
 ---
 # Site Stats
 
-{% include stats_dashboard.html mode="site" %}
+{%
+    include stats_dashboard.html
+    mode="site"
+%}

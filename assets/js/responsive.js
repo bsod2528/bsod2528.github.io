@@ -1,5 +1,6 @@
 (function () {
     function initResponsive(signal) {
+    const activeSignal = signal || window.bsodCurrentSignal;
     const childContainer = document.querySelector(".child-container");
     const content = document.querySelector(".content");
     const sidenav = document.querySelector(".sidenav");
@@ -10,33 +11,44 @@
     const tocList = toc ? toc.querySelector(".table-of-contents") : null;
 
     let tocToggleBtn = null;
+    let tocBodyWrap = null;
     let snToggleBtn = null;
+    let snBodyWrap = null;
     let tocLinks = [];
 
     if (snChild) {
+        snBodyWrap = document.createElement("div");
+        snBodyWrap.className = "sn-body";
+        const snBodyClip = document.createElement("div");
+        snBodyClip.className = "sn-body-clip";
+        snChild.parentNode.insertBefore(snBodyWrap, snChild);
+        snBodyClip.appendChild(snChild);
+        snBodyWrap.appendChild(snBodyClip);
+
         snToggleBtn = document.createElement("button");
         snToggleBtn.type = "button";
         snToggleBtn.className = "sidenav-toggle";
         snToggleBtn.setAttribute("aria-expanded", "false");
         snToggleBtn.textContent = "docs [+]";
-        sidenav.insertBefore(snToggleBtn, snChild);
+        sidenav.insertBefore(snToggleBtn, snBodyWrap);
 
         snToggleBtn.addEventListener("click", () => {
             sidenav.classList.toggle("is-collapsed");
             const collapsed = sidenav.classList.contains("is-collapsed");
             snToggleBtn.setAttribute("aria-expanded", String(!collapsed));
             snToggleBtn.textContent = collapsed ? "docs [+]" : "docs [-]";
+            snBodyWrap.setAttribute("aria-hidden", String(collapsed));
         });
     }
 
     if (tocList) {
-        const bodyWrap = document.createElement("div");
-        bodyWrap.className = "toc-body";
+        tocBodyWrap = document.createElement("div");
+        tocBodyWrap.className = "toc-body";
         const bodyClip = document.createElement("div");
         bodyClip.className = "toc-body-clip";
-        tocList.parentNode.insertBefore(bodyWrap, tocList);
+        tocList.parentNode.insertBefore(tocBodyWrap, tocList);
         bodyClip.appendChild(tocList);
-        bodyWrap.appendChild(bodyClip);
+        tocBodyWrap.appendChild(bodyClip);
 
         tocLinks = Array.from(tocList.querySelectorAll('a[href^="#"]'));
         tocToggleBtn = document.createElement("button");
@@ -44,13 +56,14 @@
         tocToggleBtn.className = "toc-toggle";
         tocToggleBtn.setAttribute("aria-expanded", "false");
         tocToggleBtn.textContent = "toc [+]";
-        toc.insertBefore(tocToggleBtn, bodyWrap);
+        toc.insertBefore(tocToggleBtn, tocBodyWrap);
 
         tocToggleBtn.addEventListener("click", () => {
             toc.classList.toggle("is-collapsed");
             const collapsed = toc.classList.contains("is-collapsed");
             tocToggleBtn.setAttribute("aria-expanded", String(!collapsed));
             tocToggleBtn.textContent = collapsed ? "toc [+]" : "toc [-]";
+            tocBodyWrap.setAttribute("aria-hidden", String(collapsed));
         });
 
         tocLinks.forEach((link) => {
@@ -59,12 +72,13 @@
                     toc.classList.add("is-collapsed");
                     tocToggleBtn.setAttribute("aria-expanded", "false");
                     tocToggleBtn.textContent = "toc [+]";
+                    tocBodyWrap.setAttribute("aria-hidden", "true");
                 }
             });
         });
     }
 
-    const mql = window.matchMedia("(max-width: 960px)");
+    const mql = window.matchMedia("(max-width: 1120px)");
     function placePanels() {
         if (mql.matches) {
             let insertAfter =
@@ -87,6 +101,7 @@
                     snToggleBtn.setAttribute("aria-expanded", "false");
                     snToggleBtn.textContent = "docs [+]";
                 }
+                if (snBodyWrap) snBodyWrap.setAttribute("aria-hidden", "true");
             }
 
             if (tocList) {
@@ -104,6 +119,7 @@
                     tocToggleBtn.setAttribute("aria-expanded", "false");
                     tocToggleBtn.textContent = "toc [+]";
                 }
+                if (tocBodyWrap) tocBodyWrap.setAttribute("aria-hidden", "true");
             }
         } else {
             if (snChild && sidenav.parentNode !== childContainer) {
@@ -112,6 +128,7 @@
             if (sidenav) {
                 sidenav.classList.remove("is-mobile-sidenav", "is-collapsed");
             }
+            if (snBodyWrap) snBodyWrap.removeAttribute("aria-hidden");
 
             if (tocList && toc.parentNode !== childContainer) {
                 childContainer.appendChild(toc);
@@ -119,15 +136,19 @@
             if (toc) {
                 toc.classList.remove("is-mobile-toc", "is-collapsed");
             }
+            if (tocBodyWrap) tocBodyWrap.removeAttribute("aria-hidden");
         }
     }
 
     placePanels();
-    const mqlOpts = signal ? { signal } : undefined;
+    const mqlOpts = activeSignal ? { signal: activeSignal } : undefined;
     if (typeof mql.addEventListener === "function") {
         mql.addEventListener("change", placePanels, mqlOpts);
     } else if (typeof mql.addListener === "function") {
         mql.addListener(placePanels);
+        if (activeSignal) {
+            activeSignal.addEventListener("abort", () => mql.removeListener(placePanels), { once: true });
+        }
     }
 
     // Scroll-spy for TOC headings
@@ -172,7 +193,7 @@
                     requestAnimationFrame(updateActiveHeading);
                 }
             },
-            signal ? { passive: true, signal } : { passive: true }
+            activeSignal ? { passive: true, signal: activeSignal } : { passive: true }
         );
         updateActiveHeading();
     }
@@ -255,5 +276,5 @@
 
     window.bsodHooks = window.bsodHooks || {};
     window.bsodHooks.responsive = initResponsive;
-    initResponsive();
+    initResponsive(window.bsodCurrentSignal);
 })();

@@ -1,5 +1,12 @@
 (function () {
+    let activeCleanup = null;
+
     function initStopcode(signal) {
+    if (typeof activeCleanup === "function") {
+        activeCleanup();
+        activeCleanup = null;
+    }
+    const activeSignal = signal || window.bsodCurrentSignal;
     const wrap = document.getElementById("sc-wrap");
     if (!wrap) return;
 
@@ -9,12 +16,36 @@
     const video = document.getElementById("sc-video");
     const unmuteBtn = document.getElementById("sc-unmute");
     const soundOverlay = document.getElementById("sc-sound-overlay");
+    let disposed = false;
+    let pausedByVisibility = false;
+
+    const listenerOpts = activeSignal ? { signal: activeSignal } : undefined;
+    const gestureOpts = activeSignal ? { once: true, signal: activeSignal } : { once: true };
+    const touchGestureOpts = activeSignal ? { once: true, passive: true, signal: activeSignal } : { once: true, passive: true };
+
+    function stopMedia() {
+        disposed = true;
+        pausedByVisibility = false;
+        if (!video) return;
+        try {
+            if (!video.paused) video.pause();
+            video.muted = true;
+            video.removeAttribute("src");
+            video.load();
+        } catch (_) {}
+    }
+
+    activeCleanup = stopMedia;
+    if (activeSignal) {
+        activeSignal.addEventListener("abort", stopMedia, { once: true });
+    }
+    window.addEventListener("pagehide", stopMedia, activeSignal ? { once: true, signal: activeSignal } : { once: true });
 
     function unlockFullVolume() {
-        if (!video) return;
+        if (disposed || !video || !document.contains(wrap)) return;
         video.muted = false;
         video.volume = 1;
-        if (video.paused) {
+        if (video.paused && !document.hidden) {
             video.play().catch(() => {});
         }
         if (unmuteBtn) unmuteBtn.hidden = true;
@@ -24,43 +55,57 @@
     if (video) {
         video.volume = 1;
         video.muted = false;
-        const tryPlay = video.play();
-        if (tryPlay && typeof tryPlay.catch === "function") {
-            tryPlay.catch(() => {
-                video.muted = true;
-                video.volume = 1;
-                video.play().catch(() => {});
-                if (unmuteBtn) unmuteBtn.hidden = false;
-                if (soundOverlay) soundOverlay.hidden = false;
+        if (!document.hidden) {
+            const tryPlay = video.play();
+            if (tryPlay && typeof tryPlay.catch === "function") {
+                tryPlay.catch(() => {
+                    if (disposed || !document.contains(wrap)) return;
+                    video.muted = true;
+                    video.volume = 1;
+                    if (!document.hidden) {
+                        video.play().catch(() => {});
+                    }
+                    if (unmuteBtn) unmuteBtn.hidden = false;
+                    if (soundOverlay) soundOverlay.hidden = false;
 
-                const onFirstGesture = () => {
-                    unlockFullVolume();
-                    window.removeEventListener("pointerdown", onFirstGesture);
-                    window.removeEventListener("keydown", onFirstGesture);
-                    window.removeEventListener("touchstart", onFirstGesture);
-                };
-                window.addEventListener("pointerdown", onFirstGesture, { once: true, signal });
-                window.addEventListener("keydown", onFirstGesture, { once: true, signal });
-                window.addEventListener("touchstart", onFirstGesture, { once: true, passive: true, signal });
-                if (signal) {
-                    signal.addEventListener("abort", () => {
-                        video.pause();
-                    });
-                }
-            });
+                    const onFirstGesture = () => {
+                        unlockFullVolume();
+                    };
+                    window.addEventListener("pointerdown", onFirstGesture, gestureOpts);
+                    window.addEventListener("keydown", onFirstGesture, gestureOpts);
+                    window.addEventListener("touchstart", onFirstGesture, touchGestureOpts);
+                });
+            }
+        } else {
+            pausedByVisibility = true;
+            if (!video.paused) video.pause();
         }
         video.addEventListener("volumechange", () => {
+            if (disposed) return;
             const quiet = video.muted || video.volume === 0;
             if (unmuteBtn) unmuteBtn.hidden = !quiet;
             if (soundOverlay) soundOverlay.hidden = !quiet;
-        });
+        }, listenerOpts);
     }
 
+    document.addEventListener("visibilitychange", () => {
+        if (disposed || !video || !document.contains(wrap)) return;
+        if (document.hidden) {
+            if (!video.paused) {
+                pausedByVisibility = true;
+                video.pause();
+            }
+        } else if (pausedByVisibility) {
+            pausedByVisibility = false;
+            video.play().catch(() => {});
+        }
+    }, listenerOpts);
+
     if (unmuteBtn) {
-        unmuteBtn.addEventListener("click", unlockFullVolume);
+        unmuteBtn.addEventListener("click", unlockFullVolume, listenerOpts);
     }
     if (soundOverlay) {
-        soundOverlay.addEventListener("click", unlockFullVolume);
+        soundOverlay.addEventListener("click", unlockFullVolume, listenerOpts);
     }
 
     const LOCAL_KEY = "bsod-stopcode-hits";
@@ -97,5 +142,11 @@
 
     window.bsodHooks = window.bsodHooks || {};
     window.bsodHooks.stopcode = initStopcode;
-    initStopcode();
+    window.bsodHooks.stopcodeCleanup = () => {
+        if (typeof activeCleanup === "function") {
+            activeCleanup();
+            activeCleanup = null;
+        }
+    };
+    initStopcode(window.bsodCurrentSignal);
 })();

@@ -1,0 +1,206 @@
+// Minimalist terminal video player controls
+.has-vctl {
+    --vctl-accent: var(--toc-link, #afffeb);
+    --vctl-stop: var(--nav-link, #ff869a);
+
+    &.is-playing .vctl-play-btn {
+        color: var(--vctl-accent);
+        background-color: transparent;
+        border-color: transparent;
+    }
+
+    &.is-playing .music-player-icon {
+        width: 8px;
+        height: 10px;
+        margin-left: 0;
+        border-width: 0 2.5px;
+        border-style: solid;
+        border-color: currentColor;
+        box-sizing: border-box;
+    }
+
+    &.is-playing.is-vctl-idle .vctl-bar {
+        opacity: 0;
+    }
+}
+
+.lg-media-wrap--video .vctl-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+}
+
+.lg-lb-slide--video .vctl-bar {
+    position: relative;
+    flex: 0 0 auto;
+    z-index: 4;
+    padding: 8px 14px 10px;
+    background: rgba(10, 7, 18, 0.92);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vctl-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 12px 8px;
+    box-sizing: border-box;
+    font-family: "Noto Sans Mono", monospace;
+    background: linear-gradient(180deg, transparent 0%, rgba(10, 7, 18, 0.84) 100%);
+    transition: opacity 0.22s ease;
+
+    &:hover,
+    &:focus-within {
+        opacity: 1 !important;
+    }
+
+    .music-player-btn {
+        width: 20px;
+        height: 20px;
+        border: none;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.88);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--vctl-accent);
+            outline: none;
+        }
+    }
+
+    .music-player-icon {
+        border-width: 4.5px 0 4.5px 8px;
+    }
+
+    .vctl-stop-btn {
+        width: 18px;
+        color: rgba(255, 255, 255, 0.56);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--vctl-stop);
+        }
+    }
+
+    .vctl-stop-icon {
+        display: block;
+        width: 7px;
+        height: 7px;
+        background-color: currentColor;
+    }
+
+    .vctl-seek {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 48px;
+        height: 3px;
+        padding: 5px 0;
+        margin: -5px 0;
+        background-color: transparent;
+        border: none;
+        background-clip: content-box;
+        box-sizing: content-box;
+        cursor: pointer;
+        overflow: visible;
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 5px;
+            bottom: 5px;
+            background-color: rgba(255, 255, 255, 0.22);
+            transition: transform 0.16s ease;
+        }
+
+        &:hover::before,
+        &:hover .vctl-buffered,
+        &:hover .vctl-seek-fill {
+            transform: scaleY(1.6);
+        }
+    }
+
+    .vctl-buffered {
+        position: absolute;
+        left: 0;
+        top: 5px;
+        bottom: 5px;
+        width: 0%;
+        background-color: rgba(255, 255, 255, 0.28);
+        pointer-events: none;
+        transition: transform 0.16s ease;
+    }
+
+    .vctl-seek-fill {
+        position: relative;
+        z-index: 1;
+        height: 3px;
+        width: 0%;
+        background-color: var(--vctl-accent);
+        transition: transform 0.16s ease;
+    }
+
+    .vctl-time {
+        flex: 0 0 auto;
+        font-size: 0.66em;
+        font-variant-numeric: tabular-nums;
+        color: rgba(232, 238, 255, 0.72);
+        white-space: nowrap;
+    }
+
+    .vctl-vol-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex: 0 0 auto;
+    }
+
+    .vctl-mute-btn,
+    .vctl-fs-btn {
+        font-size: 0.66em;
+        padding: 1px 4px;
+        border: none;
+        color: rgba(255, 255, 255, 0.72);
+        background: transparent;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--vctl-accent);
+            outline: none;
+        }
+    }
+
+    .vctl-mute-btn.is-muted {
+        color: var(--vctl-stop);
+    }
+
+    .vctl-vol-slider {
+        width: 36px;
+        flex: 0 0 auto;
+        height: 3px;
+        border: none;
+        background-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .vctl-vol-fill {
+        background-color: var(--vctl-stop);
+    }
+}
+
+@media only screen and (max-width: 520px) {
+    .vctl-bar {
+        gap: 6px;
+        padding: 12px 9px 7px;
+
+        .vctl-vol-slider {
+            display: none;
+        }
+
+        .vctl-time {
+            font-size: 0.62em;
+        }
+    }
+}

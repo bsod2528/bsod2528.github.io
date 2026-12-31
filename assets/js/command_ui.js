@@ -1,7 +1,16 @@
 (function () {
-    function initCommandUi() {
+    function initCommandUi(signal) {
+        const activeSignal = signal || window.bsodCurrentSignal;
         document.querySelectorAll(".c-copy-btn").forEach((btn) => {
         let resetTimer = null;
+        if (activeSignal) {
+            activeSignal.addEventListener("abort", () => {
+                if (resetTimer !== null) {
+                    clearTimeout(resetTimer);
+                    resetTimer = null;
+                }
+            }, { once: true });
+        }
         btn.addEventListener("click", () => {
             const sig = btn.closest(".c-signature");
             const textEl = sig ? sig.querySelector(".c-sig-text") : null;
@@ -62,5 +71,5 @@
 
     window.bsodHooks = window.bsodHooks || {};
     window.bsodHooks.commandUi = initCommandUi;
-    initCommandUi();
+    initCommandUi(window.bsodCurrentSignal);
 })();

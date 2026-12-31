@@ -1,4 +1,4 @@
-.toc {
+.toc:not(:empty) {
     position: sticky;
     top: 20px;
     align-self: flex-start;
@@ -104,18 +104,47 @@
     }
 
     .toc-body {
-        display: block;
+        display: grid;
+        grid-template-rows: 1fr;
+        opacity: 1;
         padding-bottom: 8px;
+        transition:
+            grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.2s ease,
+            padding-bottom 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toc-body-clip {
+        overflow: hidden;
+        min-height: 0;
     }
 
     .table-of-contents {
         padding-left: 6px;
         font-size: 0.82em;
+        transform: translate3d(0, 0, 0);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     &.is-collapsed {
         .toc-body {
-            display: none;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            padding-bottom: 0;
+            pointer-events: none;
+        }
+
+        .table-of-contents {
+            transform: translate3d(0, -6px, 0);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toc.is-mobile-toc {
+        .toc-body,
+        .table-of-contents {
+            transition: none;
         }
     }
 }

@@ -7,9 +7,17 @@ sidenav: true
 ---
 # Beach-Bot
 
-{% include callout.html type="date-added" text="06-02-2023" %}
+{%
+    include callout.html
+    type="date-added"
+    text="06-02-2023"
+%}
 
-{% include repo_bar.html repo="https://github.com/bsod2528/beach-bot" stats="/pages/ventures/beach-bot/stats.html" %}
+{%
+    include repo_bar.html
+    repo="https://github.com/bsod2528/beach-bot"
+    stats="/pages/ventures/beach-bot/stats.html"
+%}
 
 A collaborative project with [Zeus432](https://github.com/Zeus432) to make people who're unaware of Python or discord.py feel less intimidated by the sheer ocean of concepts which are required to create a discord bot
 using discord bot.

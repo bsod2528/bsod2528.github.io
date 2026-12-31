@@ -3,3 +3,8 @@ _site
 *.jekyll-cache
 *.jekyll-metadata
 .wrangler
+Post/
+.dev.vars
+**/.dev.vars
+assets/images/media-vault-cover.jpg
+assets/images/media-vault-cover-mobile.jpg

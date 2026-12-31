@@ -1,10 +1,12 @@
-- name: Home
+- name: home
   link: /
-- name: About Me
+- name: about me
   link: /pages/about.html
-- name: Blog
+- name: blog
   link: /pages/blog.html
-- name: Ventures
+- name: ventures
   link: /pages/ventures.html
-- name: GitHub
+- name: media
+  link: /pages/media.html
+- name: github
   link: https://github.com/bsod2528

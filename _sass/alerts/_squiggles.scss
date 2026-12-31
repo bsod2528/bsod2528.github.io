@@ -1,5 +1,16 @@
-@mixin squiggle-bg($file) {
-    background-image: url("/assets/images/squiggles/#{$file}");
+@mixin squiggle-bg($color, $alpha, $lightColor: null, $lightAlpha: null) {
+    --sq-color: #{$color};
+    --sq-opacity: #{$alpha};
+    background-image: var(--squiggle-bg, none);
     background-repeat: repeat;
-    background-size: 220px 120px;
+    background-size: 260px 132px;
+
+    @if $lightColor {
+        [data-theme="light"] & {
+            --sq-color: #{$lightColor};
+            @if $lightAlpha {
+                --sq-opacity: #{$lightAlpha};
+            }
+        }
+    }
 }

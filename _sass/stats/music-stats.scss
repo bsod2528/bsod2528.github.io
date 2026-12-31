@@ -1,0 +1,206 @@
+.stats-music-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 14px;
+    margin-top: 8px;
+}
+
+.stats-music-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    font-size: 0.8em;
+    color: var(--nav-text);
+
+    em {
+        font-style: italic;
+        color: var(--heading);
+    }
+
+    strong {
+        color: var(--heading);
+        font-weight: 700;
+    }
+}
+
+.stats-music-note {
+    font-size: 0.72em;
+    color: var(--heading-sub);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.stats-music-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    &.has-active .stats-music-row {
+        opacity: 0.3;
+    }
+}
+
+.stats-music-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 14px;
+    padding: 6px;
+    border-bottom: 1px dashed var(--card-border);
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        opacity 0.18s ease;
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    &:hover,
+    &.is-active {
+        opacity: 1 !important;
+        background-color: color-mix(in srgb, var(--box-bg) 45%, transparent);
+        border-bottom-color: var(--row-accent, var(--link));
+    }
+}
+
+.stats-music-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    min-width: 0;
+}
+
+.stats-music-title {
+    font-size: 0.84em;
+    font-weight: 600;
+    color: var(--link);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--link-hover);
+        text-decoration: underline;
+    }
+}
+
+.stats-music-tag {
+    font-size: 0.72em;
+    color: var(--heading-sub);
+    font-style: italic;
+}
+
+.stats-music-nums {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-shrink: 0;
+    font-size: 0.78em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--heading-sub);
+}
+
+.stats-music-plays {
+    color: var(--heading);
+    font-weight: 700;
+    text-decoration: none;
+
+    span {
+        font-weight: 400;
+        color: var(--heading-sub);
+    }
+
+    &:hover {
+        color: var(--link-hover);
+    }
+}
+
+.stats-section--embedded {
+    margin-top: 8px;
+}
+
+.stats-music-plats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 8px;
+    padding: 2px 1px 1px 0;
+}
+
+.stats-music-plat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 9px;
+    border: 1px solid color-mix(in srgb, var(--sp-rest) 24%, color-mix(in srgb, var(--card-border) 58%, transparent));
+    background-color: color-mix(in srgb, var(--box-bg) 42%, transparent);
+    text-decoration: none;
+    box-sizing: border-box;
+    min-width: 0;
+    transition:
+        border-color 0.16s ease,
+        background-color 0.16s ease,
+        transform 0.16s ease;
+
+    &:hover:not(.is-pending) {
+        border-color: color-mix(in srgb, var(--plat-color, var(--sp-hover)) 60%, var(--card-border));
+        background-color: color-mix(in srgb, var(--box-bg) 72%, transparent);
+        transform: translate(-1px, -1px);
+    }
+
+    &.is-pending {
+        border-style: dashed;
+        opacity: 0.72;
+    }
+}
+
+.stats-music-plat-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74em;
+    font-weight: 700;
+    color: var(--heading);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stats-music-plat-val {
+    font-size: 0.8em;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--nav-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stats-music-plat-note {
+    font-size: 0.68em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--heading-sub);
+}
+
+.stats-music-snippets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--card-border);
+}
+
+.stats-music-snip {
+    font-size: 0.74em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--nav-text);
+}
+
+.stats-raw-view[hidden],
+.stats-visual-view[hidden] {
+    display: none;
+}
+

@@ -15,9 +15,9 @@
     inset: 0;
     z-index: 10050;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    padding: clamp(54px, 12vh, 130px) 14px 20px;
+    padding: 20px 14px;
     box-sizing: border-box;
     font-family: "Noto Sans Mono", monospace;
 
@@ -29,44 +29,39 @@
 .spotlight-backdrop {
     position: fixed;
     inset: 0;
-    background-color: rgba(12, 7, 22, 0.56);
-    backdrop-filter: blur(0px) saturate(100%);
-    -webkit-backdrop-filter: blur(0px) saturate(100%);
+    background-color: rgba(18, 12, 28, 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     opacity: 0;
-    transition:
-        opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-        backdrop-filter 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-        -webkit-backdrop-filter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .spotlight-dialog {
     position: relative;
     z-index: 1;
-    width: min(600px, 100%);
-    background-color: color-mix(in srgb, var(--box-bg) 92%, transparent);
-    border: 1px solid color-mix(in srgb, var(--card-border) 85%, var(--link));
+    width: min(580px, 100%);
+    background-color: var(--box-bg);
+    border: 1px solid var(--card-border);
     border-radius: 0;
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.48);
+    box-shadow: 0 20px 52px var(--shadow-color);
     opacity: 0;
-    transform: translateY(-20px) scale(0.965);
-    transform-origin: top center;
+    transform: scale(0.92);
+    transform-origin: center center;
     will-change: transform, opacity;
     transition:
-        opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     overflow: hidden;
 }
 
 .spotlight-overlay.is-open {
     .spotlight-backdrop {
         opacity: 1;
-        backdrop-filter: blur(14px) saturate(140%);
-        -webkit-backdrop-filter: blur(14px) saturate(140%);
     }
 
     .spotlight-dialog {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: scale(1);
     }
 }
 
@@ -75,20 +70,15 @@
 
     .spotlight-dialog {
         opacity: 0;
-        transform: translateY(-10px) scale(0.975);
+        transform: scale(0.95);
         transition:
-            opacity 0.2s cubic-bezier(0.4, 0, 1, 1),
-            transform 0.22s cubic-bezier(0.4, 0, 1, 1);
+            opacity 0.16s ease,
+            transform 0.18s cubic-bezier(0.4, 0, 1, 1);
     }
 
     .spotlight-backdrop {
         opacity: 0;
-        backdrop-filter: blur(0px) saturate(100%);
-        -webkit-backdrop-filter: blur(0px) saturate(100%);
-        transition:
-            opacity 0.24s ease,
-            backdrop-filter 0.24s ease,
-            -webkit-backdrop-filter 0.24s ease;
+        transition: opacity 0.18s ease;
     }
 }
 
@@ -96,16 +86,16 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 14px;
+    padding: 11px 14px;
     border-bottom: 1px solid var(--card-border);
-    background-color: color-mix(in srgb, var(--card-bg) 52%, transparent);
+    background-color: color-mix(in srgb, var(--card-bg) 45%, transparent);
 }
 
 .spotlight-prompt {
     flex: 0 0 auto;
     color: var(--nav-link);
-    font-size: 1em;
-    font-weight: 800;
+    font-size: 0.96em;
+    font-weight: 700;
     user-select: none;
 }
 
@@ -116,13 +106,13 @@
     background: transparent;
     color: var(--heading);
     font-family: inherit;
-    font-size: 0.98em;
-    font-weight: 600;
+    font-size: 0.94em;
+    font-weight: 500;
     outline: none;
 
     &::placeholder {
         color: var(--heading-sub);
-        opacity: 0.72;
+        opacity: 0.7;
         font-weight: 400;
     }
 
@@ -133,32 +123,30 @@
 
 .spotlight-esc {
     flex: 0 0 auto;
-    padding: 3px 8px;
+    padding: 2px 7px;
     border: 1px solid var(--card-border);
     border-radius: 0;
-    background-color: color-mix(in srgb, var(--box-bg) 80%, transparent);
+    background-color: transparent;
     color: var(--heading-sub);
     font-family: inherit;
-    font-size: 0.76em;
-    font-weight: 700;
+    font-size: 0.72em;
+    font-weight: 600;
     cursor: pointer;
     transition:
-        border-color 0.15s ease,
-        color 0.15s ease,
-        background-color 0.15s ease;
+        border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 
     &:hover,
     &:focus-visible {
         color: var(--heading);
         border-color: var(--nav-link);
-        background-color: color-mix(in srgb, var(--nav-link) 14%, transparent);
         outline: none;
     }
 }
 
 .spotlight-status {
     padding: 6px 14px;
-    font-size: 0.74em;
+    font-size: 0.72em;
     color: var(--heading-sub);
     border-bottom: 1px dashed color-mix(in srgb, var(--card-border) 65%, transparent);
 
@@ -169,10 +157,10 @@
 
 .spotlight-results {
     position: relative;
-    max-height: min(380px, 52vh);
+    max-height: min(360px, 52vh);
     overflow-y: auto;
     scroll-behavior: smooth;
-    padding: 6px 0;
+    padding: 4px 0;
 }
 
 .spotlight-cursor {
@@ -184,12 +172,12 @@
     z-index: 0;
     pointer-events: none;
     opacity: 0;
-    background-color: color-mix(in srgb, var(--link) 16%, transparent);
-    border-left: 3px solid var(--nav-link);
+    background-color: color-mix(in srgb, var(--link) 14%, transparent);
+    border-left: 2px solid var(--nav-link);
     box-sizing: border-box;
     transform: translate3d(0, 0, 0);
     transition:
-        transform 0.17s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
         height 0.14s cubic-bezier(0.22, 1, 0.36, 1),
         background-color 0.16s ease,
         opacity 0.14s ease;
@@ -199,7 +187,7 @@
     }
 
     &.is-route {
-        background-color: color-mix(in srgb, var(--nav-link) 15%, transparent);
+        background-color: color-mix(in srgb, var(--nav-link) 12%, transparent);
     }
 }
 
@@ -209,14 +197,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 9px 14px;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 14px;
+    box-sizing: border-box;
+    border: none;
+    background: transparent;
+    font: inherit;
+    text-align: left;
     text-decoration: none;
     color: var(--fg);
-    border-left: 3px solid transparent;
+    border-left: 2px solid transparent;
     cursor: pointer;
-    transition: color 0.14s ease;
-    animation: spotlight-row-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    transition: color 0.16s ease;
 
     &.is-active,
     &:hover {
@@ -224,44 +217,47 @@
     }
 
     &.is-active .spotlight-item-main {
-        transform: translateX(4px);
+        transform: translate3d(3px, 0, 0);
     }
 
     &--route {
-        border-top: 1px dashed color-mix(in srgb, var(--card-border) 70%, transparent);
+        border-top: 1px dashed color-mix(in srgb, var(--card-border) 65%, transparent);
         margin-top: 2px;
     }
 }
 
 .spotlight-item-main {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: baseline;
+    gap: 10px;
     min-width: 0;
     flex: 1 1 auto;
     transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .spotlight-item-title {
-    font-size: 0.88em;
-    font-weight: 700;
+    font-size: 0.86em;
+    font-weight: 600;
     color: var(--heading);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    flex: 0 1 auto;
 }
 
 .spotlight-item-sub {
-    font-size: 0.74em;
+    font-size: 0.72em;
     color: var(--heading-sub);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1 1 auto;
 }
 
 .spotlight-badge {
     flex: 0 0 auto;
-    font-size: 0.72em;
+    font-size: 0.7em;
     font-weight: 600;
     text-transform: lowercase;
     color: var(--heading-sub);
@@ -289,6 +285,10 @@
     &--route {
         color: var(--nav-link);
     }
+
+    &--cmd {
+        color: var(--toc-link);
+    }
 }
 
 .spotlight-foot {
@@ -297,7 +297,7 @@
     align-items: center;
     gap: 8px 16px;
     padding: 7px 14px;
-    font-size: 0.7em;
+    font-size: 0.68em;
     color: var(--heading-sub);
     border-top: 1px solid color-mix(in srgb, var(--card-border) 65%, transparent);
 }
@@ -309,29 +309,18 @@
 
     kbd {
         font-family: inherit;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--fg);
-    }
-}
-
-@keyframes spotlight-row-in {
-    from {
-        opacity: 0;
-        transform: translateY(4px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
     }
 }
 
 [data-theme="light"] {
     .spotlight-backdrop {
-        background-color: rgba(232, 224, 245, 0.62);
+        background-color: rgba(232, 224, 245, 0.55);
     }
 
     .spotlight-dialog {
-        box-shadow: 0 22px 60px rgba(42, 26, 62, 0.18);
+        box-shadow: 0 18px 48px rgba(42, 26, 62, 0.16);
     }
 }
 
@@ -340,16 +329,12 @@
         padding: 20px 10px 16px;
     }
 
-    .spotlight-dialog {
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-    }
-
     .spotlight-head {
         padding: 10px 12px;
     }
 
     .spotlight-input {
-        font-size: 0.92em;
+        font-size: 0.9em;
     }
 
     .spotlight-results {
@@ -360,23 +345,12 @@
         padding: 8px 12px;
     }
 
+    .spotlight-item-sub {
+        display: none;
+    }
+
     .spotlight-foot {
         gap: 6px 12px;
         padding: 7px 12px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .spotlight-backdrop,
-    .spotlight-dialog,
-    .spotlight-cursor,
-    .spotlight-item,
-    .spotlight-item-main {
-        transition: none;
-        animation: none;
-    }
-
-    .spotlight-results {
-        scroll-behavior: auto;
     }
 }

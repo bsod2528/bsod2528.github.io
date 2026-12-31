@@ -10,4 +10,7 @@ venture_name: "Beach Bot"
 ---
 # Beach Bot — Stats
 
-{% include stats_dashboard.html mode="repo" %}
+{%
+    include stats_dashboard.html
+    mode="repo"
+%}

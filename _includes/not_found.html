@@ -2,7 +2,7 @@
     <div class="nf-card nf-card--bsod">
         <div class="nf-screen">
             <div class="nf-bsod-frown" aria-hidden="true">:(</div>
-            <p class="nf-bsod-lead" id="nf-sub">Your browser ran into a problem and needs to redirect. We're just collecting some error info, and then we'll suggest a route.</p>
+            <p class="nf-bsod-lead" id="nf-sub">Your browser ran into a problem and needs to redirect. We're collecting some error info, and then we'll redirect you in <span id="nf-countdown">3</span>s.</p>
             <div class="nf-bsod-pct"><span id="nf-pct">0</span>% complete</div>
             <div class="nf-qr-row">
                 <a href="/stopcode/" class="nf-qr-box" title="Scan or click QR for recovery details" aria-label="Scan or click QR code for error details">
@@ -20,6 +20,7 @@
                     </div>
                 </div>
             </div>
+            <span class="nf-progress" aria-hidden="true"></span>
         </div>
     </div>
 </div>
@@ -31,24 +32,24 @@
     {% assign p_name = p.title | default: "" %}
     {% if p.url != "/404.html" and p.url != "/stopcode/" and p.hidden != true and p_name != "" and p.url != "/feed.xml" and p_ext != ".scss" and p_ext != ".json" %}
         {% unless nf_first %},{% endunless %}{% assign nf_first = false %}
-        {"title":{{ p_name | jsonify }},"url":{{ p.url | jsonify }},"kind":"page"}
+        {"title":{{ p_name | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"url":{{ p.url | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"kind":"page"}
     {% endif %}
 {% endfor %}
 {% for p in site.posts %}
     {% unless nf_first %},{% endunless %}{% assign nf_first = false %}
-    {"title":{{ p.title | jsonify }},"url":{{ p.url | jsonify }},"kind":"blog"}
+    {"title":{{ p.title | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"url":{{ p.url | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"kind":"blog"}
 {% endfor %}
 {% for d in site.unrequited-love %}
     {% unless nf_first %},{% endunless %}{% assign nf_first = false %}
-    {"title":{{ d.title | jsonify }},"url":{{ d.url | jsonify }},"kind":"song"}
+    {"title":{{ d.title | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"url":{{ d.url | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"kind":"song"}
 {% endfor %}
 {% for d in site.vr16-docs %}
     {% unless nf_first %},{% endunless %}{% assign nf_first = false %}
-    {"title":{{ d.title | jsonify }},"url":{{ d.url | jsonify }},"kind":"vr16"}
+    {"title":{{ d.title | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"url":{{ d.url | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"kind":"vr16"}
 {% endfor %}
 {% for d in site.geralt-docs %}
     {% unless nf_first %},{% endunless %}{% assign nf_first = false %}
-    {"title":{{ d.title | jsonify }},"url":{{ d.url | jsonify }},"kind":"geralt"}
+    {"title":{{ d.title | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"url":{{ d.url | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"kind":"geralt"}
 {% endfor %}
 ]
 </script>

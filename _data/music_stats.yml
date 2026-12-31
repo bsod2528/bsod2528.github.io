@@ -1,23 +1,23 @@
 ---
-generated_at: '2026-12-18T17:57:43Z'
-synced_date: '2026-12-18'
+generated_at: '2026-12-31T16:02:47Z'
+synced_date: '2026-12-31'
 releases_count: 2
 unique_songs_count: 4
 cuts_count: 5
 platforms_live: 4
 platforms_total: 5
 genre: Pop
-total_views: 677
-single_views: 414
-ep_views: 263
-you_combined_views: 492
+total_views: 691
+single_views: 424
+ep_views: 267
+you_combined_views: 503
 ep_runtime_sec: 569
 ep_runtime: '9:29'
 total_runtime_sec: 731
 total_runtime: '12:11'
-total_words: 749
-total_unique_words: 393
-total_lines: 130
+total_words: 754
+total_unique_words: 395
+total_lines: 133
 total_sections: 13
 platforms:
 - id: youtube
@@ -25,7 +25,7 @@ platforms:
   url: https://www.youtube.com/playlist?list=OLAK5uy_lLh5QLenn64E4AYxq0nReedtJHcuNEb2Y
   live: true
   status: live
-  metric: 677 plays
+  metric: 691 plays
   note: 5 cuts live
   color: "#ff4757"
 - id: spotify
@@ -69,7 +69,7 @@ single:
   url: "/pages/ventures/you.html"
   featuring: ''
   instrumental: false
-  views: 414
+  views: 424
   duration_sec: 162
   duration_label: '2:42'
   published: '2026-04-23T03:04:25-07:00'
@@ -79,7 +79,7 @@ single:
   unique_words: 116
   lyric_lines: 36
   sections: 2
-  commits: 2
+  commits: 3
 tracks:
 - key: you-single
   release: single
@@ -88,7 +88,7 @@ tracks:
   url: "/pages/ventures/you.html"
   featuring: ''
   instrumental: false
-  views: 414
+  views: 424
   duration_sec: 162
   duration_label: '2:42'
   published: '2026-04-23T03:04:25-07:00'
@@ -98,8 +98,8 @@ tracks:
   unique_words: 116
   lyric_lines: 36
   sections: 2
-  commits: 2
-  share_pct: 61.2
+  commits: 3
+  share_pct: 61.4
 - key: wbu
   release: ep
   order: 1
@@ -107,7 +107,7 @@ tracks:
   url: "/unrequited-love/wbu.html"
   featuring: ''
   instrumental: false
-  views: 81
+  views: 84
   duration_sec: 168
   duration_label: '2:48'
   published: '2026-05-19T03:02:04-07:00'
@@ -117,8 +117,8 @@ tracks:
   unique_words: 119
   lyric_lines: 44
   sections: 6
-  commits: 2
-  share_pct: 12.0
+  commits: 3
+  share_pct: 12.2
 - key: ad
   release: ep
   order: 2
@@ -136,8 +136,8 @@ tracks:
   unique_words: 142
   lyric_lines: 43
   sections: 5
-  commits: 2
-  share_pct: 9.2
+  commits: 3
+  share_pct: 9.0
 - key: wi
   release: ep
   order: 3
@@ -151,12 +151,12 @@ tracks:
   published: '2026-05-19T03:02:39-07:00'
   video_id: tNy_1RYMdew
   yt_url: https://music.youtube.com/watch?v=tNy_1RYMdew
-  words: 23
-  unique_words: 16
-  lyric_lines: 7
+  words: 28
+  unique_words: 18
+  lyric_lines: 10
   sections: 0
-  commits: 2
-  share_pct: 6.2
+  commits: 3
+  share_pct: 6.1
 - key: you
   release: ep
   order: 4
@@ -164,7 +164,7 @@ tracks:
   url: "/unrequited-love/you.html"
   featuring: ''
   instrumental: false
-  views: 78
+  views: 79
   duration_sec: 159
   duration_label: '2:39'
   published: '2026-05-19T03:04:52-07:00'
@@ -174,16 +174,16 @@ tracks:
   unique_words: 116
   lyric_lines: 36
   sections: 2
-  commits: 2
-  share_pct: 11.5
+  commits: 3
+  share_pct: 11.4
 snippets:
 - label: ending snippet
-  path: "/assets/you_ending_snippet.mp3"
+  path: music/snippets/unrequited-love/you_ending_snippet.mp3
   duration_sec: 30.9
   bitrate_kbps: 192
   size_kb: 724.3
 - label: 'snippet #2'
-  path: "/assets/you_snippet_2.mp3"
+  path: music/snippets/unrequited-love/you_snippet_2.mp3
   duration_sec: 7.3
   bitrate_kbps: 320
   size_kb: 287.9

@@ -11,4 +11,7 @@ venture_name: "Geralt"
 ---
 # Geralt — Stats
 
-{% include stats_dashboard.html mode="repo" %}
+{%
+    include stats_dashboard.html
+    mode="repo"
+%}

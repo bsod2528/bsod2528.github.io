@@ -1,0 +1,6 @@
+{%- assign _lp_on = true -%}
+{%- if site.link_preview == false or site.graph_preview == false -%}{%- assign _lp_on = false -%}{%- endif -%}
+{%- if page.link_preview == false or page.graph_preview == false or page.hover_preview == false -%}{%- assign _lp_on = false -%}
+{%- elsif page.link_preview == true or page.graph_preview == true or page.hover_preview == true -%}{%- assign _lp_on = true -%}
+{%- endif -%}
+data-page-music="{{ page.music | default: '' }}" data-page-url="{{ page.url }}" data-link-preview="{{ _lp_on }}"

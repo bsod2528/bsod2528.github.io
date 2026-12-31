@@ -1,12 +1,5 @@
 .tags-page {
-    --tg-rest: var(--mp-a, var(--link));
-    --tg-hover: var(--mp-b, var(--nav-link));
     margin-top: 12px;
-}
-
-[data-music-flip="true"] .tags-page {
-    --tg-rest: var(--mp-b, var(--nav-link));
-    --tg-hover: var(--mp-a, var(--link));
 }
 
 .tags-toolbar {
@@ -15,24 +8,19 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px 14px;
-    padding: 7px 11px;
-    margin-bottom: 12px;
-    background-color: color-mix(in srgb, var(--box-bg) 42%, transparent);
-    border: 1px solid color-mix(in srgb, var(--tg-rest) 60%, var(--card-border));
-    border-left: 2px solid var(--tg-rest);
+    padding: 7px 12px;
+    margin-bottom: 10px;
+    background-color: color-mix(in srgb, var(--box-bg) 38%, transparent);
+    border: 1px solid color-mix(in srgb, var(--card-border) 75%, transparent);
+    border-left: 2px solid var(--link);
     box-sizing: border-box;
-    transition: border-color 0.2s ease;
-
-    &:hover {
-        border-color: var(--tg-hover);
-        border-left-color: var(--tg-hover);
-    }
+    transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tags-path {
-    font-weight: 700;
+    font-weight: 600;
     color: var(--heading);
-    font-size: 0.98em;
+    font-size: 0.94em;
 
     .tags-path-meta {
         font-size: 0.84em;
@@ -43,27 +31,22 @@
 .tags-actions {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
 }
 
 .tags-action-btn {
     font-family: "Noto Sans Mono", monospace;
     font-size: 0.78em;
-    font-weight: 700;
-    padding: 3px 9px;
-    background-color: color-mix(in srgb, var(--box-bg) 52%, transparent);
-    border: 1px solid var(--card-border);
+    font-weight: 600;
+    padding: 2px 4px;
+    background: transparent;
+    border: none;
     color: var(--nav-link);
     cursor: pointer;
-    transition:
-        border-color 0.15s ease,
-        color 0.15s ease,
-        transform 0.14s ease;
+    transition: color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 
     &:hover {
-        border-color: var(--tg-hover);
         color: var(--link-hover);
-        transform: translate(-1px, -1px);
     }
 }
 
@@ -72,39 +55,45 @@
     width: 100%;
     box-sizing: border-box;
     font-size: 0.86em;
-    padding: 7px 11px;
-    margin-bottom: 14px;
-    background-color: color-mix(in srgb, var(--box-bg) 56%, transparent);
+    padding: 8px 12px;
+    margin-bottom: 16px;
+    background-color: color-mix(in srgb, var(--box-bg) 48%, transparent);
     color: var(--fg);
-    border: 1px solid color-mix(in srgb, var(--tg-rest) 48%, var(--card-border));
+    border: 1px solid color-mix(in srgb, var(--card-border) 75%, transparent);
+    border-left: 2px solid color-mix(in srgb, var(--card-border) 85%, transparent);
     outline: none;
-    transition: border-color 0.2s ease;
+    transition:
+        border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &::placeholder {
+        color: var(--heading-sub);
+        opacity: 0.72;
+    }
+
+    &:hover {
+        border-color: color-mix(in srgb, var(--fg) 30%, var(--card-border));
+    }
 
     &:focus {
-        border-color: var(--tg-hover);
+        border-color: var(--card-border);
+        border-left-color: var(--nav-link);
+        background-color: color-mix(in srgb, var(--box-bg) 70%, transparent);
     }
 }
 
 .tags-tree {
-    padding: 14px 16px;
-    background-color: color-mix(in srgb, var(--card-bg) 38%, transparent);
-    border: 1px solid color-mix(in srgb, var(--tg-rest) 68%, var(--card-border));
-    box-shadow: 4px 4px 0 color-mix(in srgb, var(--card-border) 50%, transparent);
+    padding: 4px 2px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
     box-sizing: border-box;
-    transition:
-        background-color 0.25s ease,
-        border-color 0.2s ease;
-
-    &:hover {
-        border-color: var(--tg-hover);
-    }
 }
 
 .tags-root {
     font-weight: 700;
-    color: var(--tg-rest);
+    color: var(--link);
     margin-bottom: 6px;
-    transition: color 0.2s ease;
 }
 
 .tag-dirs {
@@ -144,8 +133,8 @@
     }
 
     &.is-targeted > .tag-dir-row {
-        background-color: color-mix(in srgb, var(--tg-hover) 14%, transparent);
-        border-color: var(--tg-hover);
+        background-color: color-mix(in srgb, var(--box-bg) 72%, transparent);
+        border-color: var(--card-border);
     }
 
     &[hidden] {
@@ -206,7 +195,7 @@
     line-height: 1.4;
 
     .anchor {
-        padding-left: 16px;
+        padding-left: 4px;
     }
 }
 
@@ -293,10 +282,10 @@
     }
 
     &:hover {
-        background-color: color-mix(in srgb, var(--box-bg) 52%, transparent);
+        background-color: color-mix(in srgb, var(--link) 10%, transparent);
 
         &::after {
-            background-color: var(--tg-hover);
+            background-color: var(--nav-link);
         }
 
         .tag-file-title {
@@ -364,13 +353,13 @@
 
     .tags-search {
         font-size: 0.84em;
-        padding: 6px 9px;
-        margin-bottom: 12px;
+        padding: 7px 10px;
+        margin-bottom: 14px;
     }
 
     .tags-tree {
-        padding: 10px 12px;
-        box-shadow: 3px 3px 0 color-mix(in srgb, var(--card-border) 50%, transparent);
+        padding: 2px 0;
+        box-shadow: none;
     }
 
     .tag-dirs {

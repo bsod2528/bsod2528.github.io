@@ -183,6 +183,21 @@
 
         renderLikeState();
 
+        const isLocalPreview = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        if (isLocalPreview) {
+            fetch(`${API_BASE}/post?slug=${encodeURIComponent(slug)}`, {
+                method: "GET",
+                mode: "cors",
+                signal
+            })
+                .then((res) => (res.ok ? res.json() : null))
+                .then((data) => {
+                    if (data && !closed) renderMetrics(data);
+                })
+                .catch(() => {});
+            return () => { closed = true; };
+        }
+
         const shouldCountView = !hasViewedSlug(slug);
         fetch(`${API_BASE}/post/view`, {
             method: "POST",
@@ -222,20 +237,24 @@
             }
         }, HEARTBEAT_MS);
 
+        const evtOpt = signal ? { signal } : undefined;
+        function onVisibilityChange() {
+            if (!document.hidden && !closed) {
+                sendHeartbeat(true, false);
+            }
+        }
+        document.addEventListener("visibilitychange", onVisibilityChange, evtOpt);
+        window.addEventListener("pagehide", leavePost, evtOpt);
+
         function leavePost() {
             if (closed) return;
             closed = true;
             clearInterval(hbTimer);
+            document.removeEventListener("visibilitychange", onVisibilityChange);
+            window.removeEventListener("pagehide", leavePost);
             sendHeartbeat(false, true);
         }
 
-        const evtOpt = signal ? { signal } : undefined;
-        document.addEventListener("visibilitychange", () => {
-            if (!document.hidden && !closed) {
-                sendHeartbeat(true, false);
-            }
-        }, evtOpt);
-        window.addEventListener("pagehide", leavePost, evtOpt);
         if (signal) {
             signal.addEventListener("abort", leavePost, { once: true });
         }
@@ -257,7 +276,7 @@
                     method: "POST",
                     mode: "cors",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ slug, action: nextLiked ? "like" : "unlike" }),
+                    body: JSON.stringify({ slug, viewerId, action: nextLiked ? "like" : "unlike" }),
                     signal
                 })
                     .then((res) => {
@@ -278,22 +297,48 @@
                     });
             }, evtOpt);
         }
+
+        return leavePost;
     }
 
+    let activePostCleanup = null;
+
     function initPostRead(signal) {
+        if (typeof activePostCleanup === "function") {
+            activePostCleanup();
+            activePostCleanup = null;
+        }
+        const activeSignal = signal || window.bsodCurrentSignal;
+        const localAbort = new AbortController();
+        const postSignal = localAbort.signal;
+        if (activeSignal) {
+            if (activeSignal.aborted) return;
+            activeSignal.addEventListener("abort", () => localAbort.abort(), { once: true });
+        }
         const progressEl = document.getElementById("post-progress");
         const copyBtn = document.getElementById("post-copy-link");
+        let resetTimer = null;
+        let scrollRaf = null;
 
         if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", initTornSheets, { once: true });
+            document.addEventListener("DOMContentLoaded", initTornSheets, { once: true, signal: postSignal });
         } else {
             initTornSheets();
         }
 
+        if (typeof window.bsodAutoFocusCovers === "function") {
+            window.bsodAutoFocusCovers(document, ".b-media", postSignal);
+        } else {
+            document.addEventListener("DOMContentLoaded", () => {
+                if (typeof window.bsodAutoFocusCovers === "function") {
+                    window.bsodAutoFocusCovers(document, ".b-media", postSignal);
+                }
+            }, { once: true, signal: postSignal });
+        }
+
         if (progressEl) {
-            let rafPending = false;
             function updateProgress() {
-                rafPending = false;
+                scrollRaf = null;
                 const doc = document.documentElement;
                 const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
                 const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
@@ -303,18 +348,16 @@
             window.addEventListener(
                 "scroll",
                 () => {
-                    if (!rafPending) {
-                        rafPending = true;
-                        requestAnimationFrame(updateProgress);
+                    if (scrollRaf === null) {
+                        scrollRaf = requestAnimationFrame(updateProgress);
                     }
                 },
-                signal ? { passive: true, signal } : { passive: true }
+                { passive: true, signal: postSignal }
             );
             updateProgress();
         }
 
         if (copyBtn) {
-            let resetTimer = null;
             copyBtn.addEventListener("click", () => {
                 const url = window.location.href;
                 const markCopied = () => {
@@ -343,13 +386,37 @@
                     } catch (_) {}
                     document.body.removeChild(ta);
                 }
-            }, signal ? { signal } : undefined);
+            }, { signal: postSignal });
         }
 
-        initPostEngagement(signal);
+        const leaveEng = initPostEngagement(postSignal);
+
+        activePostCleanup = () => {
+            if (resetTimer !== null) {
+                clearTimeout(resetTimer);
+                resetTimer = null;
+            }
+            if (scrollRaf !== null) {
+                cancelAnimationFrame(scrollRaf);
+                scrollRaf = null;
+            }
+            if (typeof leaveEng === "function") {
+                leaveEng();
+            }
+            localAbort.abort();
+        };
+        if (activeSignal) {
+            activeSignal.addEventListener("abort", activePostCleanup, { once: true });
+        }
     }
 
     window.bsodHooks = window.bsodHooks || {};
     window.bsodHooks.postRead = initPostRead;
-    initPostRead();
+    window.bsodHooks.postReadCleanup = () => {
+        if (typeof activePostCleanup === "function") {
+            activePostCleanup();
+            activePostCleanup = null;
+        }
+    };
+    initPostRead(window.bsodCurrentSignal);
 })();

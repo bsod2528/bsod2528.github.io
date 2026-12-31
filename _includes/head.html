@@ -4,42 +4,94 @@
     <script src="/assets/js/init_theme.js?v={{ site.time | date: '%s' }}"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    {%- assign tab_title = page.tab_title -%}
+    {%- unless tab_title -%}
+        {%- if page.layout == "post" and page.blog_no -%}
+            {%- assign tab_title = "site.blog." | append: page.blog_no -%}
+        {%- elsif page.collection == "vr16-docs" and page.slug -%}
+            {%- assign tab_title = "site.tech.vr16." | append: page.slug -%}
+        {%- elsif page.collection == "geralt-docs" and page.slug -%}
+            {%- assign tab_title = "site.tech.geralt." | append: page.slug -%}
+        {%- elsif page.collection == "unrequited-love" and page.slug -%}
+            {%- assign tab_title = "site.music.ul." | append: page.slug -%}
+        {%- endif -%}
+    {%- endunless -%}
+
+    {%- assign meta_origin = site.url | append: site.baseurl -%}
+    {%- assign og_type = "website" -%}
+    {%- if page.layout == "post" -%}
+        {%- assign og_type = "article" -%}
+    {%- endif -%}
+
+    {%- if page.url == "/" -%}
+        {%- assign meta_title = site.title | default: "bsod's site" -%}
+    {%- else -%}
+        {%- assign meta_title = page.title | default: tab_title | default: site.title -%}
+        {%- unless meta_title contains "bsod" -%}
+            {%- assign meta_title = meta_title | append: " · " | append: site.title -%}
+        {%- endunless -%}
+    {%- endif -%}
+
+    {%- assign raw_desc = page.description -%}
+    {%- if raw_desc == nil or raw_desc == "" -%}
+        {%- if page.excerpt -%}
+            {%- assign raw_desc = page.excerpt | strip_html | normalize_whitespace | truncate: 160 -%}
+        {%- endif -%}
+    {%- endif -%}
+    {%- assign meta_desc = raw_desc | default: "yes, this is bluescreen's profile 🗿" -%}
+    {%- if meta_desc == "" -%}
+        {%- assign meta_desc = "yes, this is bluescreen's profile 🗿" -%}
+    {%- endif -%}
+
+    {%- assign meta_url = meta_origin | append: page.url -%}
+    {%- if page.url == "/" or page.url == "/index.html" -%}
+        {%- assign meta_url = meta_origin | append: "/" -%}
+    {%- endif -%}
+
+    {%- assign meta_image_path = page.media | default: page.image | default: page.cover -%}
+    {%- unless meta_image_path -%}
+        {%- for v in site.data.ventures -%}
+            {%- if v.read_more == page.url or v.embed.url == page.url -%}
+                {%- if v.embed and v.embed.image -%}
+                    {%- assign meta_image_path = v.embed.image -%}
+                {%- endif -%}
+                {%- break -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endunless -%}
+    {%- assign meta_image_path = meta_image_path | default: "/assets/images/emotes/donkey_stare.png" -%}
+    {%- if meta_image_path contains "://" -%}
+        {%- assign meta_image = meta_image_path -%}
+    {%- else -%}
+        {%- assign meta_image = meta_origin | append: meta_image_path -%}
+    {%- endif -%}
+
     <!-- primary meta tags -->
-    <meta name="title" content="bsod's site">
+    <meta name="title" content="{{ meta_title | escape }}">
     <meta name="theme-color" content="#FFADAD">
-    <meta name="description" content="yes, this is bluescreen's profile &#128511;">
+    <meta name="description" content="{{ meta_desc | escape }}">
 
     <!-- open graph / facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://bsod2528.site/">
-    <meta property="og:title" content="bsod's site">
-    <meta property="og:description" content="yes, this is bluescreen's profile &#128511;">
-    <meta property="og:image" content="https://bsod2528.site/assets/images/embed.png">
+    <meta property="og:type" content="{{ og_type }}">
+    <meta property="og:url" content="{{ meta_url | escape }}">
+    <meta property="og:title" content="{{ meta_title | escape }}">
+    <meta property="og:description" content="{{ meta_desc | escape }}">
+    <meta property="og:image" content="{{ meta_image | escape }}">
 
     <!-- twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:domain" content="https://bsod2528.site">
-    <meta property="twitter:url" content="https://bsod2528.site/">
-    <meta property="twitter:title" content="bsod's site">
-    <meta property="twitter:description" content="yes, this is bluescreen's profile &#128511;">
-    <meta property="twitter:image" content="https://bsod2528.site/assets/images/embed.png">
+    <meta property="twitter:domain" content="{{ meta_origin | escape }}">
+    <meta property="twitter:url" content="{{ meta_url | escape }}">
+    <meta property="twitter:title" content="{{ meta_title | escape }}">
+    <meta property="twitter:description" content="{{ meta_desc | escape }}">
+    <meta property="twitter:image" content="{{ meta_image | escape }}">
 
+    <link rel="dns-prefetch" href="https://api.bsod2528.site">
+    <link rel="preconnect" href="https://api.bsod2528.site" crossorigin>
     <link rel="icon" type="image/gif" href="/assets/images/bsod.gif">
     <link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/bsod.png">
     <link rel="stylesheet" type="text/css" href="/assets/css/styles.css?v={{ site.time | date: '%s' }}">
 
-    {%- assign tab_title = page.tab_title -%}
-    {%- unless tab_title -%}
-      {%- if page.layout == "post" and page.blog_no -%}
-        {%- assign tab_title = "site.blog." | append: page.blog_no -%}
-      {%- elsif page.collection == "vr16-docs" and page.slug -%}
-        {%- assign tab_title = "site.tech.vr16." | append: page.slug -%}
-      {%- elsif page.collection == "geralt-docs" and page.slug -%}
-        {%- assign tab_title = "site.tech.geralt." | append: page.slug -%}
-      {%- elsif page.collection == "unrequited-love" and page.slug -%}
-        {%- assign tab_title = "site.music.ul." | append: page.slug -%}
-      {%- endif -%}
-    {%- endunless -%}
     <title>{{ tab_title | default: page.title }}</title>
 </head>

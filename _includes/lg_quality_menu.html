@@ -1,0 +1,32 @@
+<div class="lg-quality-wrap"{% if include.protected %} hidden{% endif %}>
+    <button type="button" class="lg-quality-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Change video quality">
+        <svg class="lg-quality-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="4" x2="14" y2="4"/>
+            <circle cx="5.5" cy="4" r="1.5" fill="currentColor"/>
+            <line x1="2" y1="8" x2="14" y2="8"/>
+            <circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>
+            <line x1="2" y1="12" x2="14" y2="12"/>
+            <circle cx="6.5" cy="12" r="1.5" fill="currentColor"/>
+        </svg>
+        <span class="lg-quality-prefix">quality:</span>
+        <span class="lg-quality-value">auto (1080p)</span>
+        <span class="lg-quality-caret" aria-hidden="true">&#9662;</span>
+    </button>
+    <div class="lg-quality-menu" role="menu" aria-label="Video quality" aria-hidden="true" inert>
+        <div class="lg-quality-sheet">
+            <div class="lg-quality-menu-head">quality</div>
+            <button type="button" class="lg-quality-opt is-selected" role="menuitemradio" aria-checked="true" data-quality="auto">
+                <span class="lg-quality-name"><span class="lg-quality-check" aria-hidden="true">&#10003;</span> auto</span>
+                <span class="lg-quality-hint" data-auto-hint>1080p</span>
+            </button>
+            <button type="button" class="lg-quality-opt" role="menuitemradio" aria-checked="false" data-quality="4k">
+                <span class="lg-quality-name"><span class="lg-quality-check" aria-hidden="true">&#10003;</span> 4k</span>
+                <span class="lg-quality-hint">2160p</span>
+            </button>
+            <button type="button" class="lg-quality-opt" role="menuitemradio" aria-checked="false" data-quality="1080p">
+                <span class="lg-quality-name"><span class="lg-quality-check" aria-hidden="true">&#10003;</span> 1080p</span>
+                <span class="lg-quality-hint">fast</span>
+            </button>
+        </div>
+    </div>
+</div>

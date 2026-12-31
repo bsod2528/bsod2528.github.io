@@ -1,4 +1,4 @@
-.child-container > .sidenav {
+.child-container > .sidenav:not(:empty) {
     position: sticky;
     top: 20px;
     align-self: flex-start;
@@ -12,6 +12,17 @@
 
     .sidenav-toggle {
         display: none;
+    }
+
+    .sn-body {
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+    }
+
+    .sn-body-clip {
+        width: 100%;
+        max-width: 240px;
     }
 
     .sn-child {
@@ -82,9 +93,28 @@
         }
     }
 
+    .sn-body {
+        display: grid;
+        grid-template-rows: 1fr;
+        opacity: 1;
+        padding-bottom: 8px;
+        transition:
+            grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.2s ease,
+            padding-bottom 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sn-body-clip {
+        overflow: hidden;
+        min-height: 0;
+        max-width: none;
+    }
+
     .sn-child {
         max-width: none;
-        padding-bottom: 8px;
+        padding-bottom: 0;
+        transform: translate3d(0, 0, 0);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     ul {
@@ -93,8 +123,25 @@
     }
 
     &.is-collapsed {
+        .sn-body {
+            grid-template-rows: 0fr;
+            opacity: 0;
+            padding-bottom: 0;
+            pointer-events: none;
+        }
+
         .sn-child {
-            display: none;
+            transform: translate3d(0, -6px, 0);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .child-container > .sidenav.is-mobile-sidenav,
+    .content > .sidenav.is-mobile-sidenav {
+        .sn-body,
+        .sn-child {
+            transition: none;
         }
     }
 }

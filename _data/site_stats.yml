@@ -1,43 +1,43 @@
 files:
-  total: 303
-  folders: 39
+  total: 404
+  folders: 65
 code:
   - ext: md
     label: ".md"
     badge: md
     color: "#083fa1"
-    files: 62
-    lines: 3881
+    files: 65
+    lines: 4817
   - ext: html
     label: ".html"
     badge: html
     color: "#e34c26"
-    files: 58
-    lines: 2705
+    files: 69
+    lines: 4415
   - ext: scss
     label: ".scss"
     badge: scss
     color: "#c6538c"
-    files: 41
-    lines: 10861
+    files: 71
+    lines: 17128
   - ext: js
     label: ".js"
     badge: js
     color: "#f1e05a"
-    files: 25
-    lines: 5318
+    files: 42
+    lines: 14435
   - ext: yml
     label: ".yml"
     badge: yml
     color: "#cb171e"
-    files: 25
-    lines: 11769
+    files: 23
+    lines: 11665
   - ext: txt
     label: ".txt"
     badge: cb
     color: "#6b6578"
-    files: 2
-    lines: 63
+    files: 7
+    lines: 876
   - ext: sql
     label: ".sql"
     badge: sql
@@ -55,13 +55,13 @@ media:
     - label: PNG
       count: 20
     - label: JPG
-      count: 16
+      count: 19
     - label: JPEG
       count: 0
     - label: GIF
       count: 19
     - label: SVG
-      count: 11
+      count: 7
     - label: WebP
       count: 0
   video:
@@ -71,25 +71,25 @@ media:
       count: 0
   audio:
     - label: MP3
-      count: 2
+      count: 0
     - label: WAV
       count: 0
 git:
-  commits: 80
+  commits: 83
   branches: 2
-  latest_hash: "31106bf7751c171e99a7762603ea6395d3ce65b2"
-  latest_date: "Fri Aug 14 19:03:43 2026 +0530"
-  latest_message: "fix: update jekyll version and fix 'blog population' in blogs.html page"
+  latest_hash: "59973228dc9cc3214541f58e70491b3e712a0c9d"
+  latest_date: "Sat Dec 19 00:45:34 2026 +0530"
+  latest_message: "feat: added new search, sitemap, and toned colours and spacing throughout"
 misc:
   most_edited_file: "_includes/code_stats.html"
-  most_edited_count: 36
+  most_edited_count: 37
   largest_file: "./assets/blogs/blog-11.gif"
   largest_file_size: "19M"
-  largest_non_media_file: "./_data/venture_stats.yml"
-  largest_non_media_file_size: "184K"
+  largest_non_media_file: "./scripts/stopcode-worker/.wrangler/state/v3/observability/miniflare-wobs-trace-store/a590acd76969f996ec6e4b599c3c09f58c283a76f2d61392b5d3046caf557602.sqlite-wal"
+  largest_non_media_file_size: "3.6M"
   smallest_file: "./_includes/hr.html"
   smallest_file_size: "1.0K"
-  size_without_git: "64M"
-  size_with_git: "118M"
-  size_without_git_kb: 65245
-  size_with_git_kb: 120536
+  size_without_git: "69M"
+  size_with_git: "136M"
+  size_without_git_kb: 70407
+  size_with_git_kb: 138965

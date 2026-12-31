@@ -14,6 +14,7 @@
         "/pages/ventures.html",
         "/pages/ventures/vr16.html",
         "/pages/ventures/unrequited-love.html",
+        "/pages/media.html",
         "/pages/sitemap.html",
         "/pages/stats.html",
         "/pages/graph.html",
@@ -48,8 +49,10 @@
     async function ensureIndex() {
         if (items.length > 0) return items;
         if (!indexPromise) {
-            indexPromise = fetch("/assets/data/graph.json")
-                .then((res) => (res.ok ? res.json() : null))
+            const loadGraph = typeof window.bsodGetGraphData === "function"
+                ? window.bsodGetGraphData
+                : () => fetch("/assets/data/graph.json").then((res) => (res.ok ? res.json() : null));
+            indexPromise = loadGraph()
                 .then((data) => {
                     const seen = new Set();
                     const nodes = Array.isArray(data && data.nodes) ? data.nodes : [];
@@ -90,6 +93,77 @@
         return 0;
     }
 
+    function getActiveTheme() {
+        return window.bsodTheme ? window.bsodTheme.get() : (document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+    }
+
+    function runThemeAction(targetMode) {
+        if (window.bsodTheme) {
+            if (targetMode === "dark" || targetMode === "light") {
+                window.bsodTheme.set(targetMode);
+            } else {
+                window.bsodTheme.toggle();
+            }
+            return;
+        }
+        const cur = getActiveTheme();
+        const next = (targetMode === "dark" || targetMode === "light") ? targetMode : (cur === "dark" ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("bsod-theme", next); } catch (_) {}
+    }
+
+    function getCommandActions(rawQuery) {
+        const cur = getActiveTheme();
+        const other = cur === "dark" ? "light" : "dark";
+        const q = rawQuery.replace(/^\s*[:/>]+\s*/, "").trim().toLowerCase();
+        const defs = [
+            {
+                id: "theme-toggle",
+                title: `theme: switch to ${other}`,
+                sub: `currently ${cur} · Alt+T`,
+                badge: "cmd",
+                keywords: `theme toggle switch mode dark light color appearance palette alt+t ${other}`,
+                exactAliases: ["theme", "theme toggle", "toggle theme", "switch theme"],
+                onSelect: () => runThemeAction("toggle")
+            },
+            {
+                id: "theme-dark",
+                title: "theme: dark",
+                sub: cur === "dark" ? "active palette (#201530)" : "deep violet dark palette",
+                badge: "cmd",
+                keywords: "theme dark violet night mode color appearance",
+                exactAliases: ["dark", "theme dark", "dark mode"],
+                onSelect: () => runThemeAction("dark")
+            },
+            {
+                id: "theme-light",
+                title: "theme: light",
+                sub: cur === "light" ? "active palette (#f6f2fc)" : "lavender light palette",
+                badge: "cmd",
+                keywords: "theme light lavender day mode color appearance",
+                exactAliases: ["light", "theme light", "light mode"],
+                onSelect: () => runThemeAction("light")
+            }
+        ];
+
+        if (!q) {
+            return [{ ...defs[0], isCommand: true }];
+        }
+
+        const tokens = q.split(/[\s:/._-]+/).filter(Boolean);
+        return defs
+            .map((def) => {
+                let score = 0;
+                if (def.exactAliases.includes(q)) score = 150;
+                else if (def.title.toLowerCase().includes(q)) score = 115;
+                else if (tokens.length > 0 && tokens.every((t) => def.keywords.includes(t))) score = 105;
+                return { def, score };
+            })
+            .filter((x) => x.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .map(({ def }) => ({ ...def, isCommand: true }));
+    }
+
     function buildResults(rawQuery) {
         const trimmed = rawQuery.trim();
         const stripped = stripCmdPrefix(trimmed);
@@ -102,24 +176,19 @@
             const fallback = curated.length > 0 ? curated : items.slice(0, 8);
             const list = fallback.map((it) => ({
                 title: it.label,
-                sub: it.date ? `${it.url} · ${it.date}` : it.url,
+                sub: it.url,
                 url: it.url,
                 badge: it.group,
                 isRoute: false,
             }));
-            list.push({
-                title: "cd /nowhere",
-                sub: "dare to wander off-map? (404?)",
-                url: "/nowhere",
-                badge: "try route",
-                isRoute: true,
-            });
+            list.push(...getCommandActions(""));
             return {
-                status: `suggested pages · ${items.length} routes indexed · type /anything to explore`,
+                status: "",
                 list,
             };
         }
 
+        const cmdMatches = /^\s*\//.test(trimmed) ? [] : getCommandActions(trimmed);
         const tokens = qLower.split(/[\s/._-]+/).filter(Boolean);
         const matches = items
             .map((it) => ({ it, score: scoreItem(it, qLower, tokens) }))
@@ -128,7 +197,7 @@
             .slice(0, 10)
             .map(({ it }) => ({
                 title: it.label,
-                sub: it.date ? `${it.url} · ${it.date}` : it.url,
+                sub: it.url,
                 url: it.url,
                 badge: it.group,
                 isRoute: false,
@@ -136,16 +205,14 @@
 
         const routeCandidate = sanitizeRoute(trimmed);
         const exactRouteMatch = matches.some((m) => m.url.toLowerCase() === routeCandidate.toLowerCase());
-        const list = [...matches];
+        const list = cmdMatches.concat(matches);
 
-        if (!exactRouteMatch && routeCandidate !== "/") {
+        if (!exactRouteMatch && routeCandidate !== "/" && cmdMatches.length === 0) {
             const routeEntry = {
                 title: `cd ${routeCandidate}`,
-                sub: matches.length === 0
-                    ? "no matches — press Enter to visit route (might 404)"
-                    : `jump directly to ${routeCandidate} (might 404)`,
+                sub: matches.length === 0 ? "visit route" : `jump to ${routeCandidate}`,
                 url: routeCandidate,
-                badge: "try route",
+                badge: "route",
                 isRoute: true,
             };
             if (explicitPath || matches.length === 0) {
@@ -155,9 +222,9 @@
             }
         }
 
-        const status = matches.length > 0
-            ? `${matches.length} ${matches.length === 1 ? "match" : "matches"} found`
-            : `0 indexed matches for "${stripped}" — Enter jumps to ${routeCandidate}`;
+        const status = list.length > 0
+            ? ""
+            : `no indexed match — press enter to visit ${routeCandidate}`;
 
         return { status, list };
     }
@@ -216,10 +283,16 @@
 
         const frag = document.createDocumentFragment();
         list.forEach((entry, idx) => {
-            const row = document.createElement("a");
+            const row = document.createElement(entry.isCommand ? "button" : "a");
             row.id = `spotlight-opt-${idx}`;
-            row.className = "spotlight-item" + (entry.isRoute ? " spotlight-item--route" : "");
-            row.href = entry.url;
+            row.className = "spotlight-item"
+                + (entry.isRoute ? " spotlight-item--route" : "")
+                + (entry.isCommand ? " spotlight-item--cmd" : "");
+            if (entry.isCommand) {
+                row.type = "button";
+            } else {
+                row.href = entry.url;
+            }
             row.setAttribute("role", "option");
             row.setAttribute("aria-selected", String(idx === 0));
             row.style.animationDelay = `${Math.min(idx, 7) * 18}ms`;
@@ -239,7 +312,7 @@
             main.appendChild(sub);
 
             const badge = document.createElement("span");
-            badge.className = `spotlight-badge spotlight-badge--${entry.isRoute ? "route" : entry.badge}`;
+            badge.className = `spotlight-badge spotlight-badge--${entry.isRoute ? "route" : entry.isCommand ? "cmd" : entry.badge}`;
             badge.textContent = entry.badge;
 
             row.appendChild(main);
@@ -251,7 +324,12 @@
                 }
             });
             row.addEventListener("click", () => {
-                closeSpotlight({ restoreFocus: false });
+                if (typeof entry.onSelect === "function") {
+                    entry.onSelect();
+                    closeSpotlight({ restoreFocus: false });
+                } else {
+                    closeSpotlight({ restoreFocus: false });
+                }
             });
             frag.appendChild(row);
         });
@@ -262,7 +340,13 @@
     }
 
     function navigateToEntry(entry) {
-        if (!entry || !entry.url || !entry.url.startsWith("/") || entry.url.startsWith("//")) return;
+        if (!entry) return;
+        if (typeof entry.onSelect === "function") {
+            entry.onSelect();
+            closeSpotlight({ restoreFocus: false });
+            return;
+        }
+        if (!entry.url || !entry.url.startsWith("/") || entry.url.startsWith("//")) return;
         closeSpotlight({ restoreFocus: false });
         if (typeof window.bsodNavigate === "function") {
             window.bsodNavigate(entry.url, { push: true });
@@ -294,7 +378,7 @@
         if (items.length > 0) {
             renderResults("");
         }
-        input.focus();
+        input.focus({ preventScroll: true });
     }
 
     function closeSpotlight(opts) {
@@ -314,13 +398,24 @@
                 overlay.hidden = true;
             }
         };
-        closeTimer = setTimeout(finishHide, 280);
+        closeTimer = setTimeout(finishHide, 240);
         if (restoreFocus) {
             const target = document.getElementById("term-search-btn") || lastFocus;
             if (target && typeof target.focus === "function") {
-                target.focus();
+                target.focus({ preventScroll: true });
             }
         }
+    }
+
+    document.addEventListener("pointerenter", (e) => {
+        if (e.target instanceof Element && e.target.closest("#term-search-btn")) {
+            ensureIndex();
+        }
+    }, true);
+    if (typeof requestIdleCallback === "function") {
+        requestIdleCallback(() => ensureIndex(), { timeout: 1500 });
+    } else {
+        setTimeout(() => ensureIndex(), 400);
     }
 
     document.addEventListener("click", (e) => {
@@ -334,12 +429,6 @@
             }
         }
     });
-
-    document.addEventListener("pointerenter", (e) => {
-        if (e.target && e.target.closest && e.target.closest("#term-search-btn")) {
-            ensureIndex();
-        }
-    }, true);
 
     if (backdrop) {
         backdrop.addEventListener("click", () => closeSpotlight({ restoreFocus: false }));
@@ -381,6 +470,12 @@
 
     document.addEventListener("keydown", (e) => {
         const keyLower = (e.key || "").toLowerCase();
+        if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (keyLower === "t" || e.code === "KeyT")) {
+            if (!overlay.hidden && overlay.classList.contains("is-open")) {
+                setTimeout(() => renderResults(input.value), 0);
+            }
+            return;
+        }
         if ((e.ctrlKey || e.metaKey) && keyLower === "k") {
             e.preventDefault();
             if (overlay.hidden || !overlay.classList.contains("is-open")) {

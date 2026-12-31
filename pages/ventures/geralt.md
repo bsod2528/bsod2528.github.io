@@ -9,9 +9,17 @@ collection: geralt-docs
 
 # Geralt
 
-{% include callout.html type="date-added" text="06-02-2023" %}
+{%
+    include callout.html
+    type="date-added"
+    text="06-02-2023"
+%}
 
-{% include repo_bar.html repo="https://github.com/bsod2528/geralt/" stats="/pages/ventures/geralt/stats.html" %}
+{%
+    include repo_bar.html
+    repo="https://github.com/bsod2528/geralt/"
+    stats="/pages/ventures/geralt/stats.html"
+%}
 
 Geralt is a Discord bot that I created to help manage servers and provide fun and useful features to users. Here you can find the documentation for Geralt, including how to set it up and use its commands.
 
@@ -28,10 +36,17 @@ Started off as a simple project to impress friends which later became a whole bo
 - Setup all the tables in PostgreSQL database named <span class="cb">geralt</span> with any role from <a href="/assets/tables.sql">tables.sql</a>.
 - Now simply open up the folder in your favourite IDE and run <span class="cb">geralt.py</span>.
 
-{% include callout.html type="info" text="Default prefix is <span class='cb'>.g</span>." %}
+{%
+    include callout.html
+    type="info"
+    text="Default prefix is <span class='cb'>.g</span>."
+%}
 
 ## Cogs Present
-{% include collection_list.html collection="geralt-docs" %}
+{%
+    include collection_list.html
+    collection="geralt-docs"
+%}
 
 {%
 	include paginate.html

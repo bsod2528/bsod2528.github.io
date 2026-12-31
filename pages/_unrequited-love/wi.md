@@ -17,7 +17,10 @@ credits:
   composed: "imav"
 ---
 
-{% include track_header.html instrumental=true %}
+{%
+    include track_header.html
+    instrumental=true
+%}
 
 # Credits
 {% include track_credits.html %}

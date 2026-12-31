@@ -14,11 +14,11 @@
 
 .post-notebook-wrap {
     position: relative;
-    margin: 22px 0 8px;
+    margin: 20px 0 8px;
 }
 
 .post-sheet-drop {
-    filter: drop-shadow(4px 4px 0 color-mix(in srgb, var(--card-border) 55%, transparent));
+    filter: drop-shadow(0 8px 20px var(--shadow-color));
 
     &--bottom {
         filter: none;
@@ -27,8 +27,8 @@
 
 .post-notebook {
     position: relative;
-    background-color: color-mix(in srgb, var(--card-bg) 52%, transparent);
-    border: 1px solid var(--card-border);
+    background-color: color-mix(in srgb, var(--card-bg) 46%, transparent);
+    border: 1px solid color-mix(in srgb, var(--card-border) 72%, transparent);
     border-bottom: none;
     box-sizing: border-box;
     padding-bottom: 14px;
@@ -58,37 +58,16 @@
     );
     transition:
         background-color 0.25s ease,
-        border-color 0.25s ease;
-
-    &::before,
-    &::after {
-        content: "";
-        position: absolute;
-        top: 6px;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background-color: var(--nav-link);
-        box-shadow: 0 0 0 2px color-mix(in srgb, var(--card-border) 55%, transparent);
-        pointer-events: none;
-    }
-
-    &::before {
-        left: 7px;
-    }
-
-    &::after {
-        right: 7px;
-    }
+        border-color 0.2s ease;
 }
 
 .post-spiral {
     position: relative;
     height: 22px;
-    margin: 0 22px -9px;
+    margin: 0 16px -9px;
     background-image: url("/assets/images/spiral-dark.svg");
-    background-repeat: repeat-x;
-    background-position: center top;
+    background-repeat: space no-repeat;
+    background-position: left top;
     background-size: 28px 22px;
     z-index: 2;
     pointer-events: none;
@@ -111,8 +90,8 @@
     justify-content: space-between;
     gap: 8px 12px;
     padding-bottom: 10px;
-    border-bottom: 1px dashed var(--card-border);
-    font-size: 0.8em;
+    border-bottom: 1px solid color-mix(in srgb, var(--card-border) 42%, transparent);
+    font-size: 0.78em;
 }
 
 .post-header-meta {
@@ -222,7 +201,48 @@
 }
 
 .post-header .post-media-wrapper {
-    border: 1px solid var(--card-border);
+    position: relative;
+    border: none;
+    background-color: #080510;
+    box-shadow: 0 16px 40px rgba(4, 2, 10, 0.52);
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        box-shadow: inset 0 0 30px rgba(4, 2, 10, 0.24);
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background:
+            radial-gradient(
+                ellipse at center,
+                transparent 56%,
+                rgba(5, 3, 12, 0.24) 100%
+            ),
+            linear-gradient(
+                180deg,
+                rgba(6, 4, 14, 0.12) 0%,
+                transparent 24%,
+                transparent 76%,
+                rgba(6, 4, 14, 0.24) 100%
+            );
+    }
+}
+
+[data-theme="light"] .post-header .post-media-wrapper {
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+
+    &::after {
+        opacity: 0.35;
+    }
 }
 
 .post-tags-bar {
@@ -232,13 +252,13 @@
     gap: 8px 10px;
     margin-top: 14px;
     padding-top: 10px;
-    border-top: 1px dashed var(--card-border);
-    font-size: 0.82em;
+    border-top: 1px solid color-mix(in srgb, var(--card-border) 38%, transparent);
+    font-size: 0.8em;
 }
 
 .post-tags-label {
-    color: var(--toc-link);
-    font-weight: 700;
+    color: var(--heading-sub);
+    font-weight: 600;
 }
 
 .post-tags-list {
@@ -250,32 +270,33 @@
 .post-tag-link {
     display: inline-block;
     padding: 2px 8px;
-    font-weight: 700;
-    background-color: var(--tag-bg);
-    color: var(--tag-colour) !important;
+    font-weight: 600;
+    background-color: color-mix(in srgb, var(--toc-link) 11%, transparent);
+    border: 1px solid color-mix(in srgb, var(--toc-link) 30%, transparent);
+    color: var(--toc-link) !important;
     text-decoration: none;
     transition:
         background-color 0.2s ease,
-        color 0.2s ease,
-        transform 0.15s ease;
+        border-color 0.2s ease,
+        color 0.2s ease;
 
     &:hover {
         background-color: var(--link);
+        border-color: var(--link);
         color: #ffffff !important;
-        transform: translateY(-1px);
     }
 }
 
 .post-body-wrap {
     position: relative;
-    margin: 0 0 26px;
+    margin: 0 0 24px;
 }
 
 .post-body-tear {
     height: 14px;
-    background-color: color-mix(in srgb, var(--card-bg) 30%, transparent);
-    border-left: 1px solid var(--card-border);
-    border-right: 1px solid var(--card-border);
+    background-color: color-mix(in srgb, var(--card-bg) 28%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--card-border) 72%, transparent);
+    border-right: 1px solid color-mix(in srgb, var(--card-border) 72%, transparent);
     box-sizing: border-box;
     clip-path: polygon(
         0% 6px,
@@ -308,8 +329,8 @@
 
 .post-body-sheet {
     position: relative;
-    background-color: color-mix(in srgb, var(--card-bg) 30%, transparent);
-    border: 1px solid var(--card-border);
+    background-color: color-mix(in srgb, var(--card-bg) 28%, transparent);
+    border: 1px solid color-mix(in srgb, var(--card-border) 72%, transparent);
     border-top: none;
     box-sizing: border-box;
     padding-top: 2px;
@@ -317,7 +338,6 @@
         background-color 0.25s ease,
         border-color 0.25s ease;
 
-    /* Folded bottom-right page dog-ear flap */
     &::after {
         content: "";
         position: absolute;
@@ -327,21 +347,14 @@
         height: 0;
         border-style: solid;
         border-width: 9px;
-        border-color: color-mix(in srgb, var(--link) 32%, var(--box-bg)) var(--bg) var(--bg) color-mix(in srgb, var(--link) 32%, var(--box-bg));
+        border-color: color-mix(in srgb, var(--link) 28%, var(--box-bg)) var(--bg) var(--bg) color-mix(in srgb, var(--link) 28%, var(--box-bg));
         pointer-events: none;
     }
 }
 
 .post-body {
-    padding: 18px 20px 26px;
-    background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0,
-        transparent calc(1.75em - 1px),
-        color-mix(in srgb, var(--card-border) 20%, transparent) calc(1.75em - 1px),
-        color-mix(in srgb, var(--card-border) 20%, transparent) 1.75em
-    );
-    background-position: 0 18px;
+    padding: 18px 20px 24px;
+    background-image: none;
 }
 
 .post-eng-bar {
@@ -350,10 +363,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px 14px;
-    margin: 0 22px 0 20px;
-    padding: 12px 6px 20px 0;
-    border-top: 1px dashed var(--card-border);
-    font-size: 0.84em;
+    margin: 0 20px;
+    padding: 12px 2px 18px 0;
+    border-top: 1px solid color-mix(in srgb, var(--card-border) 42%, transparent);
+    font-size: 0.82em;
     font-variant-numeric: tabular-nums;
 }
 
@@ -383,14 +396,12 @@
     font-size: 0.94em;
     font-weight: 700;
     color: var(--heading);
-    background-color: var(--excerpt-bg);
-    border: 1px solid var(--card-border);
-    box-shadow: 2px 2px 0 var(--card-border);
+    background-color: color-mix(in srgb, var(--excerpt-bg) 65%, transparent);
+    border: 1px solid color-mix(in srgb, var(--card-border) 75%, transparent);
+    box-shadow: none;
     cursor: pointer;
     transition:
-        transform 0.15s ease,
         border-color 0.18s ease,
-        box-shadow 0.18s ease,
         color 0.18s ease,
         background-color 0.25s ease;
 
@@ -400,9 +411,7 @@
     }
 
     &:hover:not(:disabled) {
-        transform: translate(-1px, -1px);
         border-color: var(--nav-link);
-        box-shadow: 3px 3px 0 var(--nav-link);
         color: var(--nav-link);
 
         .post-like-heart {
@@ -412,13 +421,12 @@
     }
 
     &:active:not(:disabled) {
-        transform: translate(1px, 1px);
-        box-shadow: 1px 1px 0 var(--nav-link);
+        transform: scale(0.96);
     }
 
     &.is-liked {
         border-color: var(--nav-link);
-        box-shadow: 2px 2px 0 var(--nav-link);
+        background-color: color-mix(in srgb, var(--nav-link) 10%, transparent);
         color: var(--nav-link);
 
         .post-like-heart {
@@ -434,16 +442,10 @@
     100% { transform: scale(1); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .post-live-dot::after,
-    .post-like-btn.is-liked .post-like-heart {
-        animation: none;
-    }
-}
-
 .post-nav-wrap {
-    margin-top: 24px;
+    margin-top: 22px;
     padding-top: 12px;
+    border-top: 1px dashed color-mix(in srgb, var(--card-border) 68%, transparent);
 
     .paginate {
         display: grid;
@@ -531,12 +533,12 @@
 
     .post-spiral {
         height: 18px;
-        margin: 0 14px -7px;
+        margin: 0 10px -7px;
         background-size: 22px 18px;
     }
 
     .post-sheet-drop {
-        filter: drop-shadow(3px 3px 0 color-mix(in srgb, var(--card-border) 55%, transparent));
+        filter: drop-shadow(0 6px 14px var(--shadow-color));
 
         &--bottom {
             filter: none;
@@ -544,7 +546,7 @@
     }
 
     .post-header {
-        padding: 13px 15px 15px;
+        padding: 12px 11px 13px;
     }
 
     .post-header-top {
@@ -570,19 +572,19 @@
     }
 
     .post-body {
-        padding: 13px 15px 18px;
-        background-position: 0 13px;
+        padding: 12px 11px 16px;
+        background-position: 0 12px;
     }
 
     .post-eng-bar {
-        margin: 0 18px 0 15px;
-        padding: 10px 4px 18px 0;
+        margin: 0 11px;
+        padding: 10px 2px 16px;
         font-size: 0.8em;
     }
 
     .post-nav-wrap {
-        margin: 18px 0 10px;
-        padding: 10px 12px;
+        margin: 16px 0 8px;
+        padding: 10px 0 0;
 
         .paginate {
             .p-back a,

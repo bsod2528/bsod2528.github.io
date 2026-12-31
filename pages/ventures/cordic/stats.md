@@ -10,4 +10,7 @@ venture_name: "CORDIC Accelerator"
 ---
 # CORDIC Accelerator — Stats
 
-{% include stats_dashboard.html mode="repo" %}
+{%
+    include stats_dashboard.html
+    mode="repo"
+%}

@@ -1,0 +1,27 @@
+{%- assign _sal_section = "" -%}
+{%- assign _sal_doc = include.doc -%}
+{%- assign _sal_token = include.token | default: "" -%}
+{%- if _sal_doc and _sal_token != "" -%}
+    {%- assign _sal_before = _sal_doc.content | split: _sal_token | first -%}
+    {%- if _sal_before != _sal_doc.content -%}
+        {%- assign _sal_h_chunks = _sal_before | split: "<h" -%}
+        {%- for ch in _sal_h_chunks -%}
+            {%- assign ch_head = ch | slice: 0, 2 -%}
+            {%- if ch_head == "1 " or ch_head == "2 " or ch_head == "3 " or ch_head == "4 " or ch_head == "5 " or ch_head == "6 " -%}
+                {%- if ch contains 'id="' -%}
+                    {%- assign _sal_section = ch | split: 'id="' | slice: 1, 1 | first | split: '"' | first -%}
+                {%- endif -%}
+            {%- endif -%}
+        {%- endfor -%}
+        {%- if _sal_section == "" -%}
+            {%- assign _sal_lines = _sal_before | newline_to_br | split: "<br />" -%}
+            {%- for ln in _sal_lines -%}
+                {%- assign lns = ln | strip -%}
+                {%- assign hash_prefix = lns | slice: 0, 2 -%}
+                {%- if hash_prefix == "# " or lns contains "## " -%}
+                    {%- assign _sal_section = lns | remove: "######" | remove: "#####" | remove: "####" | remove: "###" | remove: "##" | remove: "#" | strip | slugify -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+    {%- endif -%}
+{%- endif -%}{{ _sal_section | strip }}

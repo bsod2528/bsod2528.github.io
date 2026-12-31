@@ -1,6 +1,9 @@
-<div class="obsidian-embed-wrapper">
-    <a href="{{ include.url }}" class="obsidian-embed">
-        <span class="oe-title">{{ include.title }}</span>
-        <img src="{{ include.image }}" class="oe-preview" alt="{{ include.alt | default: include.title | escape }}">
-    </a>
-</div>
+{% 
+    include latest_gallery.html 
+    url=include.url 
+    title=include.title 
+    image=include.image 
+    alt=include.alt 
+    label=include.label 
+    date=include.date 
+%}

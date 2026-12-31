@@ -1,0 +1,358 @@
+{%- assign seen_paths = "|" -%}
+{%- assign mv_total = 0 -%}
+{%- assign mv_videos = 0 -%}
+{%- assign mv_audio = 0 -%}
+{%- assign mv_concert = 0 -%}
+{%- assign mv_music = 0 -%}
+{%- assign mv_frames = 0 -%}
+{%- assign mv_covers = 0 -%}
+{%- assign mv_media_base = "https://api.bsod2528.site/media" -%}
+
+{%- comment -%} 1. Collect gallery items from posts (protected concert reels & embedded galleries) {%- endcomment -%}
+{%- capture mv_gallery_cards -%}
+{%- for post in site.posts -%}
+    {%- if post.gallery -%}
+        {%- assign gal_url = post.url -%}
+        {%- assign first_raw = post.gallery[0].src | default: "" -%}
+        {%- assign g_token = "page.gallery" -%}
+        {%- unless post.content contains g_token -%}
+            {%- assign g_token = first_raw -%}
+        {%- endunless -%}
+        {%- capture g_section %}{% include section_anchor_lookup.html doc=post token=g_token %}{% endcapture -%}
+        {%- assign g_section = g_section | strip -%}
+        {%- if g_section != "" -%}
+            {%- assign gal_url = post.url | append: "#" | append: g_section -%}
+        {%- endif -%}
+        {%- for item in post.gallery -%}
+            {%- assign raw_src = item.src | default: item.video | default: item.image | default: "" | strip -%}
+            {%- if raw_src != "" -%}
+                {%- capture tok %}|{{ raw_src }}|{% endcapture -%}
+                {%- unless seen_paths contains tok -%}
+                    {%- assign seen_paths = seen_paths | append: raw_src | append: "|" -%}
+                    {%- assign src_clean = raw_src | split: "?" | first | downcase -%}
+                    {%- assign is_video = false -%}
+                    {%- if item.type == "video" or item.video or src_clean contains ".mp4" or src_clean contains ".webm" or src_clean contains ".mov" or src_clean contains ".m4v" or src_clean contains ".m3u8" -%}
+                        {%- assign is_video = true -%}
+                    {%- endif -%}
+                    {%- assign raw_first = raw_src | slice: 0, 1 -%}
+                    {%- assign is_protected = true -%}
+                    {%- if raw_first == "/" or raw_src contains "://" -%}
+                        {%- assign is_protected = false -%}
+                    {%- endif -%}
+                    {%- assign sd_src = item.src_1080p | default: "" | strip -%}
+                    {%- assign title = item.caption | default: item.title | default: "concert frame" -%}
+                    {%- assign excerpt = item.excerpt | default: item.description | default: "" | strip_html | normalize_whitespace -%}
+                    {%- assign badge = item.badge | default: "solaris 2026" -%}
+                    {%- assign date_str = post.date | date: "%d %b %Y" | downcase -%}
+                    {%- assign mv_total = mv_total | plus: 1 -%}
+                    {%- assign mv_concert = mv_concert | plus: 1 -%}
+                    {%- if is_video -%}{%- assign mv_videos = mv_videos | plus: 1 -%}{%- endif -%}
+                    {%- assign cats = "concert" -%}
+                    {%- if is_video -%}{%- assign cats = cats | append: " videos" -%}{%- endif -%}
+                    {%- capture full_badge -%}{% if is_video %}{% if sd_src != "" %}4k · {% endif %}video{% else %}photo{% endif %} · {{ badge }}{%- endcapture -%}
+                    {%- capture g_search -%}{{ title | downcase }} {{ excerpt | downcase }} {{ badge | downcase }} {{ post.title | downcase }} {{ cats }}{%- endcapture -%}
+                    {% include mv_card.html index=mv_total cats=cats search=g_search title=title excerpt=excerpt badge=full_badge date=date_str href=gal_url src=raw_src sd_src=sd_src alt=title is_video=is_video is_protected=is_protected %}
+                {%- endunless -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+
+{%- comment -%} 2. Collect local site videos (excluding Easter egg stopcode.mp4) {%- endcomment -%}
+{%- capture mv_video_cards -%}
+{%- for file in site.static_files -%}
+    {%- if file.path contains "/assets/videos/" -%}
+        {%- unless file.name == "stopcode.mp4" -%}
+            {%- capture tok %}|{{ file.path }}|{% endcapture -%}
+            {%- unless seen_paths contains tok -%}
+                {%- assign seen_paths = seen_paths | append: file.path | append: "|" -%}
+                {%- assign v_title = file.basename | replace: "-", " " | replace: "_", " " -%}
+                {%- assign v_excerpt = "" -%}
+                {%- assign v_url = "/pages/archive.html" -%}
+                {%- assign v_badge = "video · clip" -%}
+                {%- assign v_date = "" -%}
+                {%- assign v_section = "" -%}
+                {%- assign v_doc = nil -%}
+                {%- for post in site.posts -%}
+                    {%- if post.content contains file.path -%}
+                        {%- assign v_doc = post -%}
+                        {%- assign v_url = post.url -%}
+                        {%- assign v_date = post.date | date: "%d %b %Y" | downcase -%}
+                        {%- assign v_excerpt = post.title -%}
+                        {%- if post.blog_no -%}
+                            {%- assign v_badge = "video · blog #" | append: post.blog_no -%}
+                        {%- else -%}
+                            {%- assign v_badge = "video · blog" -%}
+                        {%- endif -%}
+                        {%- break -%}
+                    {%- endif -%}
+                {%- endfor -%}
+                {%- unless v_doc -%}
+                    {%- for pg in site.pages -%}
+                        {%- if pg.url != "/pages/media.html" and pg.content contains file.path -%}
+                            {%- assign v_doc = pg -%}
+                            {%- assign v_url = pg.url -%}
+                            {%- assign v_excerpt = pg.title -%}
+                            {%- break -%}
+                        {%- endif -%}
+                    {%- endfor -%}
+                {%- endunless -%}
+                {%- if v_doc -%}
+                    {%- capture v_section %}{% include section_anchor_lookup.html doc=v_doc token=file.path %}{% endcapture -%}
+                    {%- assign v_section = v_section | strip -%}
+                    {%- if v_section != "" -%}
+                        {%- assign v_url = v_url | append: "#" | append: v_section -%}
+                    {%- endif -%}
+                {%- endif -%}
+                {%- assign mv_total = mv_total | plus: 1 -%}
+                {%- assign mv_videos = mv_videos | plus: 1 -%}
+                {%- assign mv_frames = mv_frames | plus: 1 -%}
+                {%- capture v_search -%}{{ v_title | downcase }} {{ v_excerpt | downcase }} {{ v_badge | downcase }} {{ v_section | downcase }} {{ file.path | downcase }}{%- endcapture -%}
+                {% include mv_card.html index=mv_total cats="videos frames" search=v_search title=v_title excerpt=v_excerpt badge=v_badge date=v_date href=v_url src=file.path alt=v_title is_video=true %}
+            {%- endunless -%}
+        {%- endunless -%}
+    {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+
+{%- comment -%} 3. Collect music release covers {%- endcomment -%}
+{%- capture mv_music_cards -%}
+{%- assign releases = site.pages | where: "music", "release" | sort: "release_date" | reverse -%}
+{%- for rel in releases -%}
+    {%- assign r_img = rel.cover | default: rel.new_image | default: rel.media | default: "" -%}
+    {%- if r_img != "" -%}
+        {%- capture tok %}|{{ r_img }}|{% endcapture -%}
+        {%- unless seen_paths contains tok -%}
+            {%- assign seen_paths = seen_paths | append: r_img | append: "|" -%}
+            {%- assign r_title = rel.release_title | default: rel.title -%}
+            {%- assign r_excerpt = rel.release_subtitle | default: rel.description | default: "imav music release" | strip_html | normalize_whitespace -%}
+            {%- assign r_badge = rel.release_kicker | default: "music · release" -%}
+            {%- assign r_date = rel.release_date | date: "%d %b %Y" | downcase -%}
+            {%- assign mv_total = mv_total | plus: 1 -%}
+            {%- assign mv_music = mv_music | plus: 1 -%}
+            {%- assign r_alt = rel.cover_alt | default: r_title -%}
+            {%- capture r_search -%}{{ r_title | downcase }} {{ r_excerpt | downcase }} {{ r_badge | downcase }} imav cover artwork{%- endcapture -%}
+            {% include mv_card.html card_class="mv-card--music" index=mv_total cats="music" search=r_search title=r_title excerpt=r_excerpt badge=r_badge date=r_date href=rel.url src=r_img alt=r_alt %}
+        {%- endunless -%}
+    {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+
+{%- comment -%} 3b. Collect audio snippets from music releases {%- endcomment -%}
+{%- capture mv_audio_cards -%}
+{%- for rel in releases -%}
+    {%- if rel.snippets -%}
+        {%- assign rel_date = rel.release_date | date: "%d %b %Y" | downcase -%}
+        {%- assign rel_title = rel.release_title | default: rel.title -%}
+        {%- for sn in rel.snippets -%}
+            {%- assign sn_src = sn.src | default: "" | strip -%}
+            {%- if sn_src != "" -%}
+                {%- capture tok %}|{{ sn_src }}|{% endcapture -%}
+                {%- unless seen_paths contains tok -%}
+                    {%- assign seen_paths = seen_paths | append: sn_src | append: "|" -%}
+                    {%- assign sn_title = sn.title | default: "audio snippet" -%}
+                    {%- assign sn_sub = sn.subtitle | default: rel_title | append: " · audio" -%}
+                    {%- assign sn_href = sn.page_url | default: rel.url -%}
+                    {%- assign sn_first = sn_src | slice: 0, 1 -%}
+                    {%- assign sn_protected = true -%}
+                    {%- if sn_first == "/" or sn_src contains "://" -%}
+                        {%- assign sn_protected = false -%}
+                    {%- endif -%}
+                    {%- assign sn_fmt = sn_src | split: "." | last | downcase -%}
+                    {%- assign sn_badge = "audio · " | append: sn_fmt -%}
+                    {%- assign mv_total = mv_total | plus: 1 -%}
+                    {%- assign mv_audio = mv_audio | plus: 1 -%}
+                    {%- assign mv_music = mv_music | plus: 1 -%}
+                    {%- capture a_search -%}{{ sn_title | downcase }} {{ sn_sub | downcase }} {{ rel_title | downcase }} {{ sn_fmt }} audio snippet music imav{%- endcapture -%}
+                    {% include mv_card.html card_class="mv-card--music" index=mv_total cats="audio music" search=a_search title=sn_title excerpt=sn_sub badge=sn_badge date=rel_date href=sn_href src=sn_src subtitle=sn_sub alt=sn_title is_audio=true is_protected=sn_protected spotify=sn.spotify youtube=sn.youtube apple=sn.apple tidal=sn.tidal %}
+                {%- endunless -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+
+{%- comment -%} 4. Collect inline blog figures & tech diagrams from /assets/images/ {%- endcomment -%}
+{%- capture mv_frame_cards -%}
+{%- assign reversed_images = site.static_files | where_exp: "f", "f.path contains '/assets/images/'" | reverse -%}
+{%- for file in reversed_images -%}
+    {%- assign p = file.path -%}
+    {%- assign is_ui_asset = false -%}
+    {%- if p contains "/emotes/" or p contains "/squiggles/" or p contains "bg-pattern-" or p contains "sparkles" or p contains "github-" or p contains "arrow-" or p contains "spiral-" or p contains "/bsod." or p contains "embed.png" or p contains "media-vault-cover" -%}
+        {%- assign is_ui_asset = true -%}
+    {%- endif -%}
+    {%- unless is_ui_asset -%}
+        {%- capture tok %}|{{ p }}|{% endcapture -%}
+        {%- unless seen_paths contains tok -%}
+            {%- assign seen_paths = seen_paths | append: p | append: "|" -%}
+            {%- assign f_title = file.basename | replace: "-", " " | replace: "_", " " -%}
+            {%- assign f_url = "/pages/archive.html" -%}
+            {%- assign f_badge = "frame" -%}
+            {%- assign f_date = "" -%}
+            {%- assign f_excerpt = "" -%}
+            {%- assign f_section = "" -%}
+            {%- assign matched_source_doc = nil -%}
+            {%- for post in site.posts -%}
+                {%- if post.content contains p -%}
+                    {%- assign matched_source_doc = post -%}
+                    {%- assign f_url = post.url -%}
+                    {%- if post.blog_no -%}
+                        {%- assign f_badge = "blog · #" | append: post.blog_no -%}
+                    {%- else -%}
+                        {%- assign f_badge = "blog" -%}
+                    {%- endif -%}
+                    {%- assign f_date = post.date | date: "%d %b %Y" | downcase -%}
+                    {%- assign f_excerpt = post.title -%}
+                    {%- break -%}
+                {%- endif -%}
+            {%- endfor -%}
+            {%- unless matched_source_doc -%}
+                {%- for pg in site.pages -%}
+                    {%- if pg.url != "/pages/media.html" and pg.content contains p -%}
+                        {%- assign matched_source_doc = pg -%}
+                        {%- assign f_url = pg.url -%}
+                        {%- assign f_excerpt = pg.title -%}
+                        {%- break -%}
+                    {%- endif -%}
+                {%- endfor -%}
+            {%- endunless -%}
+            {%- if matched_source_doc -%}
+                {%- capture f_section %}{% include section_anchor_lookup.html doc=matched_source_doc token=p %}{% endcapture -%}
+                {%- assign f_section = f_section | strip -%}
+                {%- if f_section != "" -%}
+                    {%- assign f_url = f_url | append: "#" | append: f_section -%}
+                {%- endif -%}
+            {%- endif -%}
+            {%- if file.name contains "blog-" -%}
+                {%- assign parts = file.basename | split: "-" -%}
+                {%- assign maybe_no = parts[1] | plus: 0 -%}
+                {%- assign prefix_rm = "blog-" | append: parts[1] | append: "-" -%}
+                {%- assign f_title = file.basename | remove_first: prefix_rm | replace: "-", " " | replace: "_", " " -%}
+                {%- unless matched_source_doc -%}
+                    {%- assign f_badge = "blog · #" | append: maybe_no -%}
+                {%- endunless -%}
+            {%- elsif file.name == "gtkwave.png" -%}
+                {%- assign f_title = "vr16 gtkwave waveform" -%}
+                {%- assign f_excerpt = "simulated instruction trace on vr16 cpu" -%}
+                {%- if f_section == "" -%}{%- assign f_section = "vr16-cpu" -%}{%- endif -%}
+                {%- assign f_url = "/pages/ventures/vr16.html#" | append: f_section -%}
+                {%- assign f_badge = "hardware · sim" -%}
+            {%- elsif file.name == "geralt.png" -%}
+                {%- assign f_title = "geralt bot" -%}
+                {%- assign f_excerpt = "discord bot avatar & cover visual" -%}
+                {%- assign f_url = "/pages/ventures/geralt.html" -%}
+                {%- assign f_badge = "venture · bot" -%}
+            {%- elsif file.name == "check-archives.jpg" -%}
+                {%- assign f_title = "check the archives" -%}
+                {%- assign f_excerpt = "from memory-map sitemap" -%}
+                {%- assign f_section = "blog-posts" -%}
+                {%- assign f_url = "/pages/sitemap.html#blog-posts" -%}
+                {%- assign f_badge = "archive · art" -%}
+            {%- endif -%}
+            {%- assign mv_total = mv_total | plus: 1 -%}
+            {%- assign mv_frames = mv_frames | plus: 1 -%}
+            {%- assign f_cls = "" -%}
+            {%- if matched_source_doc or f_section != "" -%}{%- assign f_cls = "mv-card--section" -%}{%- endif -%}
+            {%- capture full_f_badge -%}{{ f_badge }}{% if f_section != "" %} · #{{ f_section }}{% endif %}{%- endcapture -%}
+            {%- capture f_search -%}{{ f_title | downcase }} {{ f_excerpt | downcase }} {{ f_badge | downcase }} {{ f_section | downcase }} {{ p | downcase }}{%- endcapture -%}
+            {% include mv_card.html card_class=f_cls index=mv_total cats="frames" search=f_search title=f_title excerpt=f_excerpt badge=full_f_badge date=f_date href=f_url src=p alt=f_title %}
+        {%- endunless -%}
+    {%- endunless -%}
+{%- endfor -%}
+{%- endcapture -%}
+
+{%- comment -%} 5. Collect blog post cover art & GIFs {%- endcomment -%}
+{%- capture mv_cover_cards -%}
+{%- for post in site.posts -%}
+    {%- if post.media -%}
+        {%- capture tok %}|{{ post.media }}|{% endcapture -%}
+        {%- unless seen_paths contains tok -%}
+            {%- assign seen_paths = seen_paths | append: post.media | append: "|" -%}
+            {%- assign c_title = post.title -%}
+            {%- assign c_excerpt = post.excerpt | default: "" | strip_html | normalize_whitespace | truncatewords: 14 -%}
+            {%- assign c_badge = "cover · #" | append: post.blog_no -%}
+            {%- assign c_date = post.date | date: "%d %b %Y" | downcase -%}
+            {%- assign mv_total = mv_total | plus: 1 -%}
+            {%- assign mv_covers = mv_covers | plus: 1 -%}
+            {%- capture c_search -%}{{ c_title | downcase }} {{ c_excerpt | downcase }} {{ c_badge }} {{ post.tags | join: ' ' | downcase }}{%- endcapture -%}
+            {% include mv_card.html card_class="mv-card--cover" index=mv_total cats="covers" search=c_search title=c_title excerpt=c_excerpt badge=c_badge date=c_date href=post.url src=post.media alt=c_title %}
+        {%- endunless -%}
+    {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+
+<div class="mv-wrap" id="mv-wrap" data-media-base="{{ mv_media_base }}">
+    {%- assign mv_banner_src = page.new_image | default: "/assets/images/media-vault-cover.jpg" -%}
+    {%- assign mv_banner_mobile_src = "/assets/images/media-vault-cover-mobile.jpg" -%}
+    {%- assign mv_banner_alt = page.new_alt | default: "Media Wall banner collage" -%}
+    <figure class="mv-banner-wrap">
+        <picture>
+            <source media="(max-width: 576px)" srcset="{{ mv_banner_mobile_src }}?v={{ site.time | date: '%s' }}">
+            <img class="mv-banner-img" src="{{ mv_banner_src }}?v={{ site.time | date: '%s' }}" alt="{{ mv_banner_alt | escape }}" loading="eager" fetchpriority="high" decoding="async">
+        </picture>
+    </figure>
+
+    <section class="mv-gate" id="mv-gate" aria-label="Unlock protected media" data-media-base="{{ mv_media_base }}" data-unlock-url="{{ site.media_unlock_url | default: 'https://api.bsod2528.site/media/unlock' }}" data-turnstile-key="{{ site.turnstile_site_key | default: '' }}">
+        <div class="lg-gate-card mv-gate-card">
+            <div class="mv-gate-copy">
+                <span class="lg-gate-prompt">&gt;_ r2 wall locked</span>
+                <span class="mv-gate-sub">verify once to unlock protected videos, concert photos, and audio snippets</span>
+            </div>
+            <div class="mv-gate-widget-wrap">
+                <div class="lg-gate-widget"></div>
+                <div class="lg-gate-status" role="status" aria-live="polite">
+                    <span class="lg-gate-status-text"></span>
+                    <button type="button" class="lg-gate-retry" hidden>[retry]</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mv-sheet" id="mv-sheet" aria-label="All site media wall" data-view="masonry">
+        <div class="mv-ctrl">
+            <div class="mv-ctrl-top">
+                <div class="mv-title-group">
+                    <span class="mv-chip">&gt;_ MEDIA_WALL</span>
+                    <span class="mv-summary"><strong>{{ mv_total }}</strong> items &middot; {{ mv_videos }} videos &middot; {{ mv_audio }} audio</span>
+                </div>
+                <div class="mv-actions">
+                    <div class="mv-view-toggle" role="group" aria-label="Layout density">
+                        <button type="button" class="mv-view-btn is-active" data-mv-view="masonry">masonry</button>
+                        <button type="button" class="mv-view-btn" data-mv-view="grid">grid</button>
+                    </div>
+                    <button type="button" class="mv-slideshow-btn" id="mv-slideshow-btn" title="Open filtered media in fullscreen lightbox">slideshow &#x2922;</button>
+                </div>
+            </div>
+
+            <div class="mv-filter-tabs" role="tablist" aria-label="Filter by media type">
+                <button type="button" class="mv-tab is-active" role="tab" aria-selected="true" data-mv-cat="all">all <span class="mv-tab-count">{{ mv_total }}</span></button>
+                <button type="button" class="mv-tab" role="tab" aria-selected="false" data-mv-cat="videos">videos <span class="mv-tab-count">{{ mv_videos }}</span></button>
+                <button type="button" class="mv-tab" role="tab" aria-selected="false" data-mv-cat="concert">concert <span class="mv-tab-count">{{ mv_concert }}</span></button>
+                <button type="button" class="mv-tab" role="tab" aria-selected="false" data-mv-cat="music">music <span class="mv-tab-count">{{ mv_music }}</span></button>
+                <button type="button" class="mv-tab" role="tab" aria-selected="false" data-mv-cat="audio">audio <span class="mv-tab-count">{{ mv_audio }}</span></button>
+                <button type="button" class="mv-tab" role="tab" aria-selected="false" data-mv-cat="frames">frames <span class="mv-tab-count">{{ mv_frames }}</span></button>
+                <button type="button" class="mv-tab" role="tab" aria-selected="false" data-mv-cat="covers">covers <span class="mv-tab-count">{{ mv_covers }}</span></button>
+            </div>
+
+            <div class="mv-search-row">
+                <span class="mv-search-prompt" aria-hidden="true">grep /</span>
+                <input type="search" id="mv-search-input" class="mv-search-input" placeholder="filter by title, section, blog, or format..." autocomplete="off" spellcheck="false" aria-label="Filter media items">
+                <span class="mv-visible-count" id="mv-visible-count">{{ mv_total }} visible</span>
+            </div>
+        </div>
+
+        <div class="mv-grid mv-grid--masonry" id="mv-grid">
+            {{ mv_gallery_cards }}
+            {{ mv_video_cards }}
+            {{ mv_music_cards }}
+            {{ mv_audio_cards }}
+            {{ mv_frame_cards }}
+            {{ mv_cover_cards }}
+        </div>
+
+        <div class="mv-empty" id="mv-empty" hidden>no media matches that filter.</div>
+    </section>
+</div>
+<script src="/assets/js/mv_doodles.js?v={{ site.time | date: '%s' }}"></script>
+<script src="/assets/js/media_vault.js?v={{ site.time | date: '%s' }}"></script>

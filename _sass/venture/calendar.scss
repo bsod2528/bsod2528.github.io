@@ -1,0 +1,461 @@
+.v-calendar-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-bottom: 0;
+    transform: translateY(-6px) scale(0.985);
+    transform-origin: top center;
+    pointer-events: none;
+    transition:
+        grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.24s ease,
+        margin-bottom 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &.is-open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        margin-bottom: 24px;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+}
+
+.v-calendar-inner {
+    overflow: hidden;
+    min-height: 0;
+}
+
+.v-calendar {
+    margin: 0;
+    padding: 14px 18px;
+    background-color: color-mix(in srgb, var(--venture-bg, #373758) 16%, rgba(255, 255, 255, 0.02));
+    border: 1px solid color-mix(in srgb, var(--card-border) 36%, transparent);
+    box-shadow: none;
+    box-sizing: border-box;
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.v-cal-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid color-mix(in srgb, var(--card-border) 28%, transparent);
+}
+
+.v-cal-title {
+    font-weight: 700;
+    color: var(--heading);
+    font-size: 0.96em;
+}
+
+.v-cal-range {
+    font-size: 0.8em;
+    font-weight: 600;
+    color: var(--toc-link);
+    opacity: 0.85;
+}
+
+.v-cal-axis {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 6px;
+    border-left: 1px solid transparent;
+    border-right: 1px solid transparent;
+    margin-bottom: 6px;
+}
+
+.v-cal-axis-spacer {
+    width: 175px;
+    flex-shrink: 0;
+}
+
+.v-cal-years {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--year-cols), 1fr);
+    font-size: 0.74em;
+    font-weight: 600;
+    color: var(--fg);
+    opacity: 0.68;
+    text-align: center;
+}
+
+.v-cal-year {
+    border-left: 1px dashed color-mix(in srgb, var(--card-border) 34%, transparent);
+
+    &:last-child {
+        border-right: 1px dashed color-mix(in srgb, var(--card-border) 34%, transparent);
+    }
+}
+
+.v-cal-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.v-cal-row {
+    font-family: "Noto Sans Mono", monospace;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 6px;
+    background: transparent;
+    border: none;
+    color: var(--fg);
+    cursor: pointer;
+    text-align: left;
+    transition:
+        background-color 0.16s ease,
+        color 0.16s ease;
+
+    &:hover {
+        background-color: color-mix(in srgb, var(--fg) 6%, transparent);
+        color: var(--heading);
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.v-cal-label {
+    width: 175px;
+    flex-shrink: 0;
+    font-size: 0.8em;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.v-cal-track {
+    position: relative;
+    flex: 1;
+    height: 8px;
+    background-color: color-mix(in srgb, var(--fg) 7%, transparent);
+    border: none;
+    overflow: hidden;
+}
+
+.v-cal-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--year-cols), 1fr);
+    pointer-events: none;
+}
+
+.v-cal-grid-col {
+    border-left: 1px dashed color-mix(in srgb, var(--card-border) 34%, transparent);
+    opacity: 0.55;
+
+    &:first-child {
+        border-left: none;
+    }
+}
+
+.v-cal-span {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    min-width: 6px;
+    background-color: var(--link);
+
+    &--music {
+        background-color: var(--nav-link);
+    }
+}
+
+.v-cal-point {
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    background-color: var(--link);
+    transform: translate(-50%, -50%) rotate(45deg);
+
+    &--music {
+        background-color: var(--nav-link);
+    }
+}
+
+.v-cal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in srgb, var(--card-border) 24%, transparent);
+    font-size: 0.76em;
+}
+
+.v-cal-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.v-cal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fg);
+    opacity: 0.78;
+}
+
+.v-cal-swatch {
+    width: 9px;
+    height: 4px;
+    display: inline-block;
+
+    &--tech {
+        background-color: var(--link);
+    }
+
+    &--music {
+        background-color: var(--nav-link);
+    }
+}
+
+.v-cal-hint {
+    color: var(--toc-link);
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+@keyframes v-pulse {
+    0% {
+        box-shadow: 0 0 0 3px var(--link);
+    }
+    100% {
+        box-shadow: 0 4px 16px var(--shadow-color);
+    }
+}
+
+@keyframes v-bar-grow {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes v-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+[data-theme="light"] {
+    .v-calendar,
+    .venture-container {
+        background-color: color-mix(in srgb, var(--venture-bg, #e8e0f8) 38%, rgba(255, 255, 255, 0.35));
+        border-color: rgba(42, 26, 62, 0.14);
+    }
+
+    .venture-container {
+        .v-media-backdrop {
+            filter: blur(18px) saturate(1.15) brightness(0.95);
+            opacity: 0.45;
+        }
+
+        .v-link {
+            background-color: #e2e7f0;
+            color: #18202c;
+
+            &:hover {
+                background-color: #d2dbe8;
+                color: #18202c;
+            }
+
+            &--primary {
+                background-color: var(--vc-cta-rest, var(--mp-a));
+                color: #ffffff;
+
+                &:hover {
+                    background-color: var(--vc-cta-hover, var(--mp-b));
+                    color: #ffffff;
+                }
+            }
+        }
+
+        .v-link-icon {
+            content: url("/assets/images/github-light.svg");
+        }
+
+        .v-link--primary .v-link-arrow {
+            filter: none;
+        }
+    }
+}
+
+@media only screen and (max-width: 640px) {
+    .venture-container--media {
+        grid-template-columns: 1fr;
+
+        .v-media-stage {
+            order: -1;
+            height: 204px;
+            min-height: 0;
+            border-left: none;
+            border-bottom: 1px solid color-mix(in srgb, var(--card-border) 36%, transparent);
+        }
+    }
+}
+
+@media only screen and (max-width: 576px) {
+    .venture-grid {
+        gap: 18px;
+    }
+
+    .v-calendar-wrap.is-open {
+        margin-bottom: 16px;
+    }
+
+    .v-calendar {
+        padding: 12px 14px;
+    }
+
+    .v-cal-header {
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        margin-bottom: 10px;
+    }
+
+    .v-cal-title {
+        font-size: 0.98em;
+    }
+
+    .v-cal-range {
+        font-size: 0.8em;
+    }
+
+    .v-cal-axis {
+        padding: 0 4px;
+    }
+
+    .v-cal-axis-spacer {
+        display: none;
+    }
+
+    .v-cal-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 4px;
+    }
+
+    .v-cal-label {
+        width: 100%;
+        font-size: 0.8em;
+    }
+
+    .v-cal-track {
+        width: 100%;
+        flex: none;
+    }
+
+    .v-cal-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        margin-top: 10px;
+        font-size: 0.76em;
+    }
+
+    .v-filter {
+        gap: 8px 12px;
+        margin: 12px 0 16px;
+    }
+
+    .v-filter-btn,
+    .v-filter-cal {
+        padding: 2px 4px;
+        font-size: 0.88em;
+    }
+
+    .venture-container {
+        padding: 14px 15px;
+
+        .v-header {
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .v-title {
+            font-size: 1.2em;
+        }
+
+        .v-dates {
+            margin-bottom: 9px;
+        }
+
+        .v-date-pill {
+            font-size: 0.8em;
+        }
+
+        .v-description {
+            margin: 0 0 10px 0;
+            padding: 6px 10px;
+            font-size: 0.94em;
+        }
+
+        &:not([data-category="music"]) {
+            padding: 13px 14px;
+
+            .v-header {
+                margin-bottom: 4px;
+            }
+
+            .v-title {
+                font-size: 1.12em;
+            }
+
+            .v-dates {
+                margin-bottom: 7px;
+            }
+
+            .v-languages {
+                margin-bottom: 9px;
+            }
+        }
+
+        &--media {
+            padding: 0;
+
+            .v-media-stage {
+                height: 184px;
+                padding: 14px 12px 24px;
+            }
+
+            .v-media-img {
+                max-height: 130px;
+            }
+
+            .v-card-body {
+                padding: 13px 14px;
+            }
+        }
+    }
+}

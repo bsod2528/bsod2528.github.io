@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" {% include html_attrs.html %}>
     {% include head.html %}
     <body class="links-body">
         <main class="lstats-shell" id="lstats-app">
@@ -121,6 +121,7 @@
                     <div class="lstats-recent" id="ls-recent"></div>
                 </section>
             </div>
+            {% include footer.html %}
         </main>
         {% include corner_dock.html %}
         <script src="/assets/js/theme.js"></script>

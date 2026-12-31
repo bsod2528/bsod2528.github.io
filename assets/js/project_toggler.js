@@ -1,3 +1,4 @@
+(function () {
 const VENTURE_MONTHS = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -191,8 +192,9 @@ async function fetchRepoCommitDates(repo, knownFirstCommit) {
     return data;
 }
 
-function hydrateMissingRepoDates(cards, getActiveFilter) {
+function hydrateMissingRepoDates(cards, getActiveFilter, signal) {
     cards.forEach(async (card) => {
+        if (signal && signal.aborted) return;
         const repo = card.dataset.repo;
         if (!repo) return;
 
@@ -202,6 +204,7 @@ function hydrateMissingRepoDates(cards, getActiveFilter) {
         try {
             dates = await fetchRepoCommitDates(repo, knownStart);
         } catch (_) {}
+        if ((signal && signal.aborted) || !document.contains(card)) return;
 
         const pill = card.querySelector(".v-date-pill");
         if (!dates) {
@@ -233,9 +236,8 @@ function hydrateMissingRepoDates(cards, getActiveFilter) {
     });
 }
 
-function initLangTooltips() {
-    if (!document.querySelector(".v-lang-seg") || window.__vLangTipBound) return;
-    window.__vLangTipBound = true;
+function initLangTooltips(signal) {
+    if (!document.querySelector(".v-lang-seg")) return;
 
     let tip = document.querySelector(".v-lang-tooltip");
     if (!tip) {
@@ -253,6 +255,8 @@ function initLangTooltips() {
         tip.classList.remove("is-visible");
     };
 
+    const listenerOpts = signal ? { signal } : undefined;
+
     document.addEventListener("mousemove", (e) => {
         const seg =
             e.target instanceof Element ? e.target.closest(".v-lang-seg") : null;
@@ -267,21 +271,34 @@ function initLangTooltips() {
         tip.style.left = `${e.clientX}px`;
         tip.style.top = `${e.clientY - 12}px`;
         tip.classList.add("is-visible");
-    });
+    }, listenerOpts);
 
     document.querySelectorAll(".v-lang-bar").forEach((bar) => {
-        bar.addEventListener("mouseleave", hideTip);
+        bar.addEventListener("mouseleave", hideTip, listenerOpts);
     });
-    document.addEventListener("mouseleave", hideTip);
-    window.addEventListener("scroll", hideTip, { capture: true, passive: true });
-    window.addEventListener("blur", hideTip);
+    document.addEventListener("mouseleave", hideTip, listenerOpts);
+    window.addEventListener("scroll", hideTip, signal ? { capture: true, passive: true, signal } : { capture: true, passive: true });
+    window.addEventListener("blur", hideTip, listenerOpts);
 }
 
-function initVentureFilter() {
+let activeVenturesCleanup = null;
+
+function initVentureFilter(signal) {
+    if (typeof activeVenturesCleanup === "function") {
+        activeVenturesCleanup();
+        activeVenturesCleanup = null;
+    }
+
+    const activeSignal = signal || window.bsodCurrentSignal;
     const btns = document.querySelectorAll(".v-filter-btn");
     const cards = document.querySelectorAll(
         ".venture-container[data-category]",
     );
+    if (!btns.length && !cards.length) return;
+
+    const localAbort = new AbortController();
+    const combinedSignal = localAbort.signal;
+    const listenerOpts = { signal: combinedSignal };
     let activeFilter = "all";
 
     btns.forEach((btn) => {
@@ -298,8 +315,8 @@ function initVentureFilter() {
     });
 
     renderVentureCalendar(cards, activeFilter);
-    hydrateMissingRepoDates(cards, () => activeFilter);
-    initLangTooltips();
+    hydrateMissingRepoDates(cards, () => activeFilter, combinedSignal);
+    initLangTooltips(combinedSignal);
 
     const calBtn = document.getElementById("v-cal-toggle-btn");
     const calWrap = document.getElementById("venture-calendar-wrap");
@@ -308,7 +325,7 @@ function initVentureFilter() {
             const isOpen = calWrap.classList.toggle("is-open");
             calBtn.classList.toggle("active", isOpen);
             calBtn.setAttribute("aria-expanded", String(isOpen));
-        });
+        }, listenerOpts);
     }
 
     btns.forEach((btn) => {
@@ -330,6 +347,38 @@ function initVentureFilter() {
             });
 
             renderVentureCalendar(cards, activeFilter);
-        });
+        }, listenerOpts);
     });
+
+    const onExternalAbort = () => cleanupVentures();
+    if (activeSignal) {
+        if (activeSignal.aborted) {
+            localAbort.abort();
+            return;
+        }
+        activeSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+
+    function cleanupVentures() {
+        if (activeSignal) {
+            activeSignal.removeEventListener("abort", onExternalAbort);
+        }
+        localAbort.abort();
+        const tip = document.querySelector(".v-lang-tooltip");
+        if (tip) tip.classList.remove("is-visible");
+    }
+
+    activeVenturesCleanup = cleanupVentures;
 }
+
+window.bsodHooks = window.bsodHooks || {};
+window.bsodHooks.ventures = initVentureFilter;
+window.bsodHooks.venturesCleanup = () => {
+    if (typeof activeVenturesCleanup === "function") {
+        activeVenturesCleanup();
+        activeVenturesCleanup = null;
+    }
+};
+
+initVentureFilter(window.bsodCurrentSignal);
+})();

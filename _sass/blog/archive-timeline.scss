@@ -1,0 +1,543 @@
+.archive-timeline {
+    position: relative;
+    margin: 0;
+    padding: 18px 0 20px 34px;
+    box-sizing: border-box;
+    transition:
+        opacity 0.16s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &.is-leaving {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+        pointer-events: none;
+    }
+
+    &.is-entering {
+        animation: asc-view-fade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    // Minimalist hairline rail tapering softly at bottom
+    &::before {
+        content: "";
+        position: absolute;
+        left: 11px;
+        top: 22px;
+        bottom: 16px;
+        width: 1px;
+        background: linear-gradient(
+            to bottom,
+            color-mix(in srgb, var(--card-border) 68%, transparent) 0%,
+            color-mix(in srgb, var(--card-border) 42%, transparent) 78%,
+            transparent 100%
+        );
+    }
+
+    &::after {
+        display: none;
+    }
+
+    .timeline-year {
+        position: relative;
+        margin-bottom: 28px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    .timeline-year-title {
+        position: relative;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0;
+        margin: 0 0 16px 0;
+        padding: 2px 0 4px 0;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid var(--link);
+        color: var(--heading);
+        font-size: 1.52em;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        line-height: 1.15;
+        transition:
+            color 0.2s ease,
+            border-color 0.2s ease;
+
+        // Minimalist rail tick + 1px stem
+        &::before {
+            content: "";
+            position: absolute;
+            left: -23.5px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2px;
+            height: 12px;
+            background-color: color-mix(in srgb, var(--link) 68%, var(--card-border));
+            border: none;
+            z-index: 2;
+            transition:
+                background-color 0.22s ease,
+                transform 0.22s ease;
+        }
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: -22px;
+            top: 50%;
+            width: 14px;
+            border-top: 1px solid color-mix(in srgb, var(--card-border) 60%, transparent);
+            z-index: 1;
+            transition: border-color 0.22s ease;
+        }
+
+        &:hover {
+            border-bottom-color: var(--nav-link);
+
+            &::before {
+                background-color: var(--nav-link);
+                transform: translateY(-50%) scaleY(1.12);
+            }
+
+            &::after {
+                border-color: var(--nav-link);
+            }
+        }
+    }
+
+    .timeline-year-count {
+        margin-left: 8px;
+        font-size: 0.54em;
+        font-weight: 600;
+        color: var(--toc-link);
+        opacity: 0.88;
+        letter-spacing: 0.02em;
+    }
+
+    .timeline-month {
+        position: relative;
+        margin-bottom: 18px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    .timeline-month-title {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 10px 0;
+        font-size: 0.8em;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--nav-link);
+
+        // Minimalist 1px branch tick off the rail
+        &::before {
+            content: "";
+            position: absolute;
+            left: -23px;
+            top: 50%;
+            width: 15px;
+            height: 1px;
+            background-color: color-mix(in srgb, var(--card-border) 55%, transparent);
+        }
+
+        &::after {
+            content: "";
+            flex: 1 1 auto;
+            height: 1px;
+            background: linear-gradient(
+                to right,
+                color-mix(in srgb, var(--link) 32%, transparent),
+                transparent
+            );
+        }
+    }
+
+    .timeline-entries {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .timeline-entry {
+        position: relative;
+        z-index: 1;
+
+        // Minimalist 2x8 rail node + 1px hairline branch
+        &::before {
+            content: "";
+            position: absolute;
+            left: -23.5px;
+            top: 37px;
+            transform: translateY(-50%) scaleY(1);
+            transform-origin: center center;
+            width: 2px;
+            height: 8px;
+            background-color: color-mix(in srgb, var(--card-border) 72%, transparent);
+            z-index: 2;
+            transition:
+                background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        // Branch stem linking notch to the cover row
+        &::after {
+            content: "";
+            position: absolute;
+            left: -22px;
+            top: 37px;
+            width: 22px;
+            border-top: 1px solid color-mix(in srgb, var(--card-border) 42%, transparent);
+            z-index: 1;
+            transition: border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        &:hover,
+        &:focus-within {
+            z-index: 5;
+
+            &::before {
+                background-color: var(--nav-link);
+                transform: translateY(-50%) scaleY(1.35);
+            }
+
+            &::after {
+                border-color: var(--nav-link);
+            }
+
+            .timeline-entry-link {
+                height: 206px;
+                border-color: var(--nav-link);
+                box-shadow: 0 10px 28px rgba(6, 4, 14, 0.34);
+
+                &::after {
+                    opacity: 0.82;
+                }
+            }
+
+            .timeline-cover-img {
+                opacity: 0.96;
+                transform: translate3d(0, -50%, 0) scale(1.035);
+            }
+
+            .timeline-entry-title {
+                color: #ff869a;
+            }
+
+            .timeline-excerpt {
+                opacity: 1;
+                max-height: 3.1em;
+                padding-top: 4px;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .timeline-entry:hover {
+            &::before,
+            &::after,
+            .timeline-entry-link,
+            .timeline-cover-img,
+            .timeline-entry-title,
+            .timeline-excerpt {
+                transition-delay: 0.035s;
+            }
+        }
+    }
+
+    .timeline-entry-link {
+        position: relative;
+        isolation: isolate;
+        contain: layout style paint;
+        display: block;
+        width: 100%;
+        height: 74px;
+        overflow: hidden;
+        background-color: #0d0816;
+        border: 1px solid color-mix(in srgb, var(--card-border) 55%, transparent);
+        box-sizing: border-box;
+        text-decoration: none;
+        color: inherit;
+        transition:
+            height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+
+        // Dark cinematic scrim so overlaid metadata & title remain legible
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(
+                180deg,
+                rgba(13, 8, 22, 0.72) 0%,
+                rgba(13, 8, 22, 0.34) 46%,
+                rgba(13, 8, 22, 0.9) 100%
+            );
+            opacity: 1;
+            transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        &--fallback {
+            background-color: #160f24;
+            background-image: var(--bg-pattern);
+            background-repeat: repeat;
+            background-size: 200px 200px;
+        }
+    }
+
+    .timeline-cover-img {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        z-index: 0;
+        width: 100%;
+        height: 206px;
+        object-fit: cover;
+        object-position: var(--img-focus, center 25%);
+        display: block;
+        opacity: 0.7;
+        transform: translate3d(0, -50%, 0) scale(1);
+        backface-visibility: hidden;
+        will-change: transform, opacity;
+        transition:
+            opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.54s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .timeline-row-overlay {
+        position: relative;
+        z-index: 2;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 10px 14px 11px;
+        box-sizing: border-box;
+        min-width: 0;
+    }
+
+    .timeline-row-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.74em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-entry-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .timeline-date {
+        color: rgba(255, 255, 255, 0.92);
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        padding: 2px 7px;
+        background-color: rgba(12, 12, 16, 0.32);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    .timeline-no {
+        color: #ff9eb0;
+        font-weight: 800;
+        padding: 2px 7px;
+        background-color: rgba(12, 12, 16, 0.32);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    .timeline-words {
+        color: rgba(255, 255, 255, 0.86);
+        font-weight: 600;
+        padding: 2px 7px;
+        background-color: rgba(12, 12, 16, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    .timeline-row-bottom {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .timeline-entry-title {
+        display: block;
+        font-weight: 800;
+        font-size: 0.98em;
+        color: #ffffff;
+        line-height: 1.28;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.82);
+        transition: color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .timeline-excerpt {
+        display: block;
+        color: rgba(232, 238, 255, 0.86);
+        font-size: 0.76em;
+        line-height: 1.4;
+        max-height: 0;
+        opacity: 0;
+        padding-top: 0;
+        overflow: hidden;
+        transform: translate3d(0, 6px, 0);
+        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+        transition:
+            opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+            max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            padding-top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media only screen and (max-width: 576px) {
+        margin: 0;
+        padding: 14px 0 18px 24px;
+
+        &::before {
+            left: 7px;
+        }
+
+        .timeline-year {
+            margin-bottom: 22px;
+        }
+
+        .timeline-year-title {
+            font-size: 1.3em;
+            padding: 2px 0 3px 0;
+            margin-bottom: 12px;
+
+            &::before {
+                left: -17.5px;
+                width: 2px;
+                height: 10px;
+            }
+
+            &::after {
+                left: -16px;
+                width: 10px;
+            }
+        }
+
+        .timeline-month {
+            margin-bottom: 14px;
+        }
+
+        .timeline-month-title {
+            font-size: 0.76em;
+            margin-bottom: 8px;
+
+            &::before {
+                left: -17px;
+                width: 11px;
+            }
+        }
+
+        .timeline-entries {
+            gap: 8px;
+        }
+
+        .timeline-entry {
+            &::before {
+                left: -17.5px;
+                top: 35px;
+                width: 2px;
+                height: 7px;
+            }
+
+            &::after {
+                left: -16px;
+                top: 35px;
+                width: 16px;
+            }
+
+            &:hover,
+            &:focus-within {
+                &::before {
+                    transform: translateY(-50%) scaleY(1.3);
+                }
+
+                .timeline-entry-link {
+                    height: 175px;
+                }
+            }
+        }
+
+        .timeline-entry-link {
+            height: 70px;
+        }
+
+        .timeline-cover-img {
+            height: 175px;
+        }
+
+        .timeline-row-overlay {
+            padding: 9px 11px;
+        }
+
+        .timeline-row-top {
+            font-size: 0.7em;
+        }
+
+        .timeline-entry-title {
+            font-size: 0.9em;
+        }
+    }
+}
+
+[data-theme="light"] .archive-page {
+    .archive-toolbar {
+        border-bottom-color: color-mix(in srgb, var(--card-border) 55%, transparent);
+    }
+
+    .archive-scroll {
+        .asc-year-group {
+            box-shadow: none;
+
+            &:hover,
+            &:focus-within {
+                .asc-year-head {
+                    border-color: color-mix(in srgb, var(--toc-link) 46%, var(--card-border));
+                }
+            }
+        }
+
+        .asc-year-head {
+            background-color: color-mix(in srgb, var(--toc-link) 4%, rgba(252, 250, 255, 0.72));
+            border-color: color-mix(in srgb, var(--card-border) 68%, transparent);
+        }
+
+        .asc-gallery-dots {
+            background-color: rgba(38, 24, 59, 0.08);
+        }
+
+        .asc-dot {
+            border-right-color: rgba(38, 24, 59, 0.08);
+
+            &:hover,
+            &:focus-visible {
+                background: rgba(38, 24, 59, 0.1);
+            }
+        }
+    }
+}

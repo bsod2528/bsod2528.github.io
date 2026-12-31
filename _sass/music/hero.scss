@@ -1,0 +1,319 @@
+:root {
+    --mp-a: #56d4dd;
+    --mp-b: #f4c067;
+
+    &[data-music-palette="mint-apricot"] {
+        --mp-a: #7ae5b8;
+        --mp-b: #f39b6d;
+    }
+
+    &[data-music-palette="sky-lime"] {
+        --mp-a: #689cfd;
+        --mp-b: #b9f5a7;
+    }
+
+    &[data-music-palette="purple-red"] {
+        --mp-a: var(--nav-link);
+        --mp-b: var(--link);
+    }
+
+    &[data-music-palette="seafoam-sand"] {
+        --mp-a: #5fd4b3;
+        --mp-b: #f3d9a4;
+    }
+}
+
+[data-theme="light"] {
+    --mp-a: #0f766e;
+    --mp-b: #b45309;
+
+    &[data-music-palette="mint-apricot"] {
+        --mp-a: #15803d;
+        --mp-b: #c2410c;
+    }
+
+    &[data-music-palette="sky-lime"] {
+        --mp-a: #1d4ed8;
+        --mp-b: #15803d;
+    }
+
+    &[data-music-palette="purple-red"] {
+        --mp-a: var(--nav-link);
+        --mp-b: var(--link);
+    }
+
+    &[data-music-palette="seafoam-sand"] {
+        --mp-a: #0f766e;
+        --mp-b: #92400e;
+    }
+}
+
+.music-page {
+    --mh-art-rest: var(--mp-a);
+    --mh-art-hover: var(--mp-b);
+    --mh-kicker-rest: var(--mp-a);
+    --mh-link-rest: var(--mp-b);
+    --mh-link-hover: var(--mp-a);
+}
+
+[data-music-flip="true"] .music-page {
+    --mh-art-rest: var(--mp-b);
+    --mh-art-hover: var(--mp-a);
+    --mh-kicker-rest: var(--mp-b);
+    --mh-link-rest: var(--mp-a);
+    --mh-link-hover: var(--mp-b);
+}
+
+.music-hero {
+    display: grid;
+    grid-template-columns: 242px 1fr;
+    gap: 16px;
+    align-items: stretch;
+    padding: 4px 0;
+    margin: 12px 0 20px;
+    box-sizing: border-box;
+
+    &:has(.music-hero-art:hover) {
+        .music-hero-meta {
+            border-color: var(--mh-art-hover);
+
+            a {
+                color: var(--mh-link-hover);
+
+                &:hover {
+                    color: var(--link-hover);
+                }
+            }
+        }
+
+        .music-hero-links a {
+            border-bottom-color: var(--mh-link-hover);
+
+            &:hover {
+                border-bottom-color: var(--link-hover);
+            }
+        }
+
+        .music-kicker {
+            color: var(--mh-art-hover);
+        }
+    }
+}
+
+.music-hero-art {
+    width: 238px;
+    height: 238px;
+    flex-shrink: 0;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border: 1px solid var(--card-border);
+        box-shadow: 4px 4px 0 var(--mh-art-rest);
+        transition:
+            transform 0.18s ease,
+            box-shadow 0.18s ease,
+            border-color 0.18s ease;
+
+        &:hover {
+            transform: translate(-2px, -2px);
+            border-color: var(--mh-art-hover);
+            box-shadow: 6px 6px 0 var(--mh-art-hover);
+        }
+    }
+}
+
+.music-hero-meta {
+    min-width: 0;
+    min-height: 242px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 15px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-sizing: border-box;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease;
+
+    a {
+        transition:
+            color 0.18s ease,
+            border-bottom-color 0.18s ease;
+    }
+}
+
+.music-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mh-kicker-rest);
+    margin-bottom: 4px;
+    transition: color 0.18s ease;
+}
+
+.music-kicker-artist {
+    text-transform: lowercase;
+}
+
+.music-kicker-ft {
+    text-transform: lowercase;
+    font-weight: 600;
+    opacity: 0.78;
+}
+
+.music-kicker-feat {
+    text-transform: none;
+}
+
+.music-sep {
+    color: var(--card-border);
+    user-select: none;
+}
+
+.music-hero-title {
+    margin: 0 0 12px 0;
+    font-size: 1.85em;
+    line-height: 1.15;
+    color: var(--heading);
+}
+
+.music-specs {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 9px 0;
+    margin-bottom: 12px;
+    border-top: 1px dashed var(--card-border);
+    border-bottom: 1px dashed var(--card-border);
+    font-size: 0.82em;
+}
+
+.music-spec-row {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 10px;
+    align-items: baseline;
+}
+
+.music-spec-k {
+    color: var(--toc-link);
+    text-transform: lowercase;
+    opacity: 0.88;
+}
+
+.music-spec-v {
+    color: var(--heading);
+    font-weight: 700;
+}
+
+.music-liner-note {
+    margin: 0;
+    font-size: 0.88em;
+    line-height: 1.6;
+    color: var(--fg);
+
+    a {
+        color: var(--mh-link-rest);
+        font-weight: 700;
+
+        &:hover {
+            color: var(--link-hover);
+        }
+    }
+}
+
+.music-hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: 12px;
+    font-size: 0.86em;
+    font-weight: 700;
+
+    a {
+        color: var(--mh-link-rest);
+        border-bottom: 1px solid var(--mh-link-rest);
+        padding-bottom: 1px;
+
+        &:hover {
+            color: var(--link-hover);
+            border-bottom-color: var(--link-hover);
+        }
+    }
+}
+
+.music-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.music-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.76em;
+    font-weight: 700;
+    padding: 3px 8px;
+    background-color: var(--box-bg);
+    border: 1px solid var(--card-border);
+    color: var(--toc-link);
+
+    &--artist {
+        color: var(--mh-kicker-rest);
+        border-color: var(--mh-kicker-rest);
+        background-color: color-mix(in srgb, var(--mh-kicker-rest) 12%, transparent);
+    }
+}
+
+@media only screen and (max-width: 576px) {
+    .music-hero {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 4px 0 18px;
+        margin: 12px 0 18px;
+    }
+
+    .music-hero-art {
+        width: 210px;
+        height: 210px;
+        margin: 0 auto;
+    }
+
+    .music-hero-meta {
+        min-height: 0;
+        padding: 13px 15px;
+    }
+
+    .music-hero-title {
+        font-size: 1.48em;
+        margin-bottom: 10px;
+    }
+
+    .music-specs {
+        padding: 8px 0;
+        margin-bottom: 10px;
+        font-size: 0.8em;
+    }
+
+    .music-spec-row {
+        grid-template-columns: 90px 1fr;
+        gap: 8px;
+    }
+
+    .music-hero-links {
+        margin-top: 12px;
+        gap: 8px 12px;
+        font-size: 0.84em;
+    }
+}

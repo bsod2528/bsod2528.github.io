@@ -4,8 +4,8 @@
     width: 100%;
     color: var(--fg);
     background-color: rgba(116, 116, 255, 0.15);
-    @include squiggles.squiggle-bg("info.svg");
-    border-left: 3px solid rgb(116, 116, 255);
+    @include squiggles.squiggle-bg("#7474ff", 0.09, "#4444d6", 0.14);
+    border-left: 4px solid rgb(116, 116, 255);
     padding: 10px;
     box-sizing: border-box;
     transition: color 0.25s ease;

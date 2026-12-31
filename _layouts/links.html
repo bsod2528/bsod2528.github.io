@@ -1,70 +1,90 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" {% include html_attrs.html %}>
     {% include head.html %}
     <body class="links-body">
-        {% assign d = site.data.links %}
         <main class="links-shell">
             <header class="links-profile">
                 <a class="links-avatar-frame" href="/" title="Visit bsod2528.site" data-track-target="profile:home" data-track-label="Avatar -> Home">
-                    <img class="links-avatar" src="{{ d.profile.avatar }}" alt="{{ d.profile.avatar_alt }}">
+                    <img class="links-avatar" src="{{ page.profile.avatar }}" alt="{{ page.profile.avatar_alt }}" decoding="async">
                 </a>
-                <h1 class="links-name">{{ d.profile.name }}</h1>
+                <h1 class="links-name">{{ page.profile.name }}</h1>
                 <div class="links-handles">
-                    {% for h in d.profile.handles %}
+                    {% for h in page.profile.handles %}
                     <span class="links-handle-pill">{{ h }}</span>
                     {% endfor %}
                 </div>
-                <p class="links-bio">{{ d.profile.bio }}</p>
+                <p class="links-bio">{{ page.profile.bio }}</p>
             </header>
 
-            {% if d.releases.size > 0 %}
-            <section class="links-gallery" id="links-gallery" aria-label="Music releases gallery" tabindex="0">
-                <div class="links-gallery-bar">
-                    <div class="links-gallery-label">
-                        <span>imav · music</span>
-                        <span class="links-gallery-count" id="links-gallery-count">1 / {{ d.releases.size }}</span>
+            {% assign releases = site.pages | where: "music", "release" | sort: "release_date" | reverse %}
+            {% if releases.size > 0 %}
+            <section class="latest-gallery links-releases-gallery is-open{% if releases.size == 1 %} latest-gallery--single{% endif %}" id="links-gallery" aria-label="Music releases gallery" data-count="{{ releases.size }}" data-preserve-order="true">
+                <div class="lg-head">
+                    <div class="lg-head-left">
+                        <span class="lg-kicker">imav · music</span>
+                        <span class="lg-total">· {{ releases.size }} {% if releases.size == 1 %}release{% else %}releases{% endif %}</span>
                     </div>
-                    <div class="links-gallery-controls">
-                        <div class="links-gallery-dots" aria-hidden="true">
-                            {% for rel in d.releases %}
-                            <button type="button" class="links-gallery-dot{% if forloop.first %} is-active{% endif %}" data-slide="{{ forloop.index0 }}" tabindex="-1"></button>
-                            {% endfor %}
-                        </div>
-                        <button type="button" class="links-gallery-nav" id="links-prev" aria-label="Previous release">&larr;</button>
-                        <button type="button" class="links-gallery-nav" id="links-next" aria-label="Next release">&rarr;</button>
+                    <div class="lg-controls">
+                        {% if releases.size > 1 %}
+                        <span class="lg-counter" aria-live="polite">1 / {{ releases.size }}</span>
+                        <button type="button" class="lg-nav-btn lg-prev" data-dir="-1" aria-label="Previous release" disabled>&larr;</button>
+                        <button type="button" class="lg-nav-btn lg-next" data-dir="1" aria-label="Next release">&rarr;</button>
+                        {% endif %}
+                        <button type="button" class="lg-fs-btn" aria-label="Open gallery fullscreen" title="Fullscreen">
+                            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="5.5 2.5 2.5 2.5 2.5 5.5"/>
+                                <polyline points="10.5 2.5 13.5 2.5 13.5 5.5"/>
+                                <polyline points="13.5 10.5 13.5 13.5 10.5 13.5"/>
+                                <polyline points="2.5 10.5 2.5 13.5 5.5 13.5"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="lg-fold-btn" aria-expanded="true" aria-label="Collapse gallery">[-]</button>
                     </div>
                 </div>
-
-                <div class="links-gallery-track">
-                    {% for rel in d.releases %}
-                    <div class="links-slide{% if forloop.first %} is-active{% endif %}" data-slide-idx="{{ forloop.index0 }}"{% unless forloop.first %} hidden{% endunless %} style="--rel-accent: {{ rel.accent | default: '#9a63ff' }};">
-                        <div class="links-featured-top">
-                            <a class="links-featured-cover-wrap" href="{{ rel.page_url }}" data-track-target="release:{{ rel.title }}:page" data-track-label="{{ rel.title }} (Cover)">
-                                <img class="links-featured-cover" src="{{ rel.cover }}" alt="{{ rel.cover_alt }}">
-                            </a>
-                            <div class="links-featured-meta">
-                                <span class="links-featured-kicker">{{ rel.kicker }}</span>
-                                <a class="links-featured-title" href="{{ rel.page_url }}" data-track-target="release:{{ rel.title }}:page" data-track-label="{{ rel.title }} (Page)">{{ rel.title }}</a>
-                                {% if rel.released %}<span class="links-featured-date">released {{ rel.released }}</span>{% endif %}
-                                <span class="links-featured-sub">{{ rel.subtitle }}</span>
-                                <a class="links-featured-more" href="{{ rel.page_url }}" data-track-target="release:{{ rel.title }}:lyrics" data-track-label="{{ rel.title }} (Lyrics & Snippets)">lyrics &amp; snippets &rarr;</a>
-                            </div>
-                        </div>
-                        <div class="links-featured-plats">
-                            {% for p in rel.platforms %}
-                            <a class="links-plat-btn" href="{{ p.url }}" target="_blank" rel="noopener" style="--plat-c: {{ p.color }};" data-track-target="release:{{ rel.title }}:{{ p.label }}" data-track-label="{{ rel.title }} · {{ p.label }}">
-                                <span>{{ p.label }}</span>
-                                <span aria-hidden="true">&#8599;</span>
+                <div class="lg-fold-clip">
+                    <div class="lg-fold-inner">
+                        <div class="lg-track"{% if releases.size > 1 %} tabindex="0" role="region" aria-label="Music releases gallery"{% endif %}>
+                            {% for rel in releases %}
+                            {% assign rel_title = rel.release_title | default: rel.new_title | default: rel.title %}
+                            {% assign rel_kicker = rel.release_kicker | default: rel.new_label | default: "release" %}
+                            {% assign rel_cover = rel.cover | default: rel.new_image | default: rel.media %}
+                            {% assign rel_cover_mobile = rel.cover_mobile | default: rel.new_image_mobile %}
+                            {% assign rel_cover_alt = rel.cover_alt | default: rel.new_alt | default: rel_title %}
+                            {% assign rel_focus = rel.cover_position | default: rel.new_focus | default: "" | strip %}
+                            {% assign rel_raw_date = rel.release_date | default: rel.new_date | default: rel.date %}
+                            {% assign rel_date_display = "" %}
+                            {% if rel_raw_date %}{% assign rel_date_display = rel_raw_date | date: "%d %b %Y" | downcase | prepend: "released " %}{% endif %}
+                            {% assign rel_sub = "" %}
+                            {% if rel.release_subtitle %}{% assign rel_sub = rel.release_subtitle | append: " · lyrics & snippets" %}{% endif %}
+                            {% assign rel_loading = "lazy" %}
+                            {% assign rel_priority = "" %}
+                            {% if forloop.first %}{% assign rel_loading = "eager" %}{% assign rel_priority = "high" %}{% endif %}
+                            <a href="{{ rel.url }}" class="lg-slide{% if forloop.first %} is-active{% endif %}" data-title="{{ rel_title | escape }}" data-excerpt="{{ rel_sub | escape }}" data-label="{{ rel_kicker | escape }}" data-date-display="{{ rel_date_display | escape }}" data-track-target="release:{{ rel_title }}:page" data-track-label="{{ rel_title }} (Page)" style="--rel-accent: {{ rel.accent | default: '#9a63ff' }};">
+                                <span class="lg-title-bar">
+                                    <span class="links-release-title-stack">
+                                        <span class="lg-title">{{ rel_title }}<span class="lg-open-cue" aria-hidden="true"> &nearr;</span></span>
+                                        {% if rel.release_subtitle %}<span class="links-release-sub">{{ rel.release_subtitle }} · lyrics &amp; snippets</span>{% endif %}
+                                    </span>
+                                    <span class="lg-meta">
+                                        {% if rel_raw_date %}<span class="lg-date">{{ rel_date_display }}</span>{% endif %}
+                                        <span class="lg-badge lg-badge--music">{{ rel_kicker }}</span>
+                                    </span>
+                                </span>
+                                <span class="lg-media-wrap lg-media-wrap--photo">
+                                    {% include cover_img.html src=rel_cover mobile_src=rel_cover_mobile focus=rel_focus img_class="lg-preview" picture_class="lg-picture" alt=rel_cover_alt loading=rel_loading fetchpriority=rel_priority %}
+                                </span>
                             </a>
                             {% endfor %}
                         </div>
+                        {% if releases.size > 1 %}
+                        <div class="lg-dots" aria-label="Music releases slides"></div>
+                        {% endif %}
                     </div>
-                    {% endfor %}
                 </div>
             </section>
             {% endif %}
 
-            {% for grp in d.groups %}
+            {% for grp in page.groups %}
             <section class="links-group">
                 <h2 class="links-group-head">{{ grp.heading }}</h2>
                 <div class="links-stack">
@@ -81,13 +101,18 @@
             </section>
             {% endfor %}
 
-            <footer class="links-foot">
-                <span class="links-foot-sig">With <span class="heart">&#128156;</span> -- bsod2528</span>
-            </footer>
+            {% include footer.html %}
         </main>
         {% include corner_dock.html %}
         <script src="/assets/js/theme.js"></script>
         <script src="/assets/js/go_up.js"></script>
+        <script src="/assets/js/scroll.js?v={{ site.time | date: '%s' }}"></script>
+        <script src="/assets/js/cover_focus.js?v={{ site.time | date: '%s' }}"></script>
+        <script src="/assets/js/media_auth.js?v={{ site.time | date: '%s' }}"></script>
+        <script src="/assets/js/video_controls.js?v={{ site.time | date: '%s' }}"></script>
+        <script src="/assets/js/gallery_lightbox.js?v={{ site.time | date: '%s' }}"></script>
+        <script src="/assets/js/media_gate.js?v={{ site.time | date: '%s' }}"></script>
+        <script src="/assets/js/latest_gallery.js?v={{ site.time | date: '%s' }}"></script>
         <script src="/assets/js/analytics.js?v={{ site.time | date: '%s' }}"></script>
         <script src="/assets/js/links.js?v={{ site.time | date: '%s' }}"></script>
     </body>

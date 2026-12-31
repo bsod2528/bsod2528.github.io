@@ -1,6 +1,6 @@
 <div class="contact-card" id="contact-card">
     <div class="contact-head">
-        <span class="contact-cmd">&gt; send_mail --via worker</span>
+        <span class="contact-cmd"><span class="contact-prompt" aria-hidden="true">&gt;_</span> send_mail --via worker</span>
         <span class="contact-note">relayed straight to my inbox</span>
     </div>
     <form class="contact-form" id="contact-form" novalidate>
@@ -29,9 +29,19 @@
             <label>website <input type="text" name="website" id="contact-website" tabindex="-1" autocomplete="off" /></label>
         </div>
         <div class="contact-actions">
-            <button type="submit" class="contact-submit" id="contact-submit">send message</button>
-            <div class="contact-status" id="contact-status" role="status" aria-live="polite"></div>
+            <button type="submit" class="contact-submit" id="contact-submit">
+                <span class="contact-submit-dot" aria-hidden="true"></span>
+                <span class="contact-submit-label">send message</span>
+            </button>
+            <div class="contact-status" id="contact-status" role="status" aria-live="polite" hidden>
+                <span class="contact-status-icon" aria-hidden="true"></span>
+                <span class="contact-status-body">
+                    <span class="contact-status-title"></span>
+                    <span class="contact-status-sub"></span>
+                </span>
+            </div>
         </div>
+        <p class="contact-privacy">messages are relayed to email; undelivered copies are automatically deleted within 24 hours.</p>
     </form>
 </div>
 <script src="/assets/js/contact.js?v={{ site.time | date: '%s' }}"></script>

@@ -11,4 +11,7 @@ venture_name: "VR16 CPU"
 ---
 # VR16 CPU — Stats
 
-{% include stats_dashboard.html mode="repo" %}
+{%
+    include stats_dashboard.html
+    mode="repo"
+%}

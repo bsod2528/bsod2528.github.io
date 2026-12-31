@@ -1,1 +1,1 @@
-<span class="cb">{{ include.text }}</span>
+<code class="cb">{{ include.text | replace: '<', '&lt;' | replace: '>', '&gt;' }}</code>

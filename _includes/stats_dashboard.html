@@ -145,7 +145,7 @@
                             <span class="stats-cadence-val">{{ yr_words }} words</span>
                         </div>
                         <span class="stats-cadence-track">
-                            <span class="stats-cadence-fill" style="width: {{ w_pct }}%;"></span>
+                            <span class="stats-cadence-fill" style="--fill-w: {{ w_pct }}%;"></span>
                         </span>
                     </a>
                     {% endfor %}
@@ -253,7 +253,7 @@
                             {% assign pct = 0 %}
                         {% endif %}
                         {% if item.lines > 0 %}
-                    <div class="stats-dna-seg" data-ext="{{ item.ext }}" data-label="{{ item.label }}" data-lines="{{ item.lines }}" data-files="{{ item.files }}" data-pct="{{ pct }}" data-color="{{ item.color }}" style="width: {{ pct }}%; background-color: {{ item.color }};"></div>
+                    <div class="stats-dna-seg" data-ext="{{ item.ext }}" data-label="{{ item.label }}" data-lines="{{ item.lines }}" data-files="{{ item.files }}" data-pct="{{ pct }}" data-color="{{ item.color }}" style="--seg-w: {{ pct }}%; --seg-color: {{ item.color }};"></div>
                         {% endif %}
                     {% endfor %}
                 </div>
@@ -277,7 +277,7 @@
                                 <div class="stats-code-row" data-ext="{{ item.ext }}" data-lines="{{ item.lines }}" data-files="{{ item.files }}" style="--row-accent: {{ item.color }};">
                                     <div class="stats-code-top">
                                         <div class="stats-code-left">
-                                            <span class="stats-ext-badge"><i class="stats-ext-dot" style="background-color: {{ item.color }};"></i>{{ item.label }}</span>
+                                            <span class="stats-ext-badge"><i class="stats-ext-dot" style="--dot-color: {{ item.color }};"></i>{{ item.label }}</span>
                                             <span class="stats-code-files">{{ item.files }} {% if item.files == 1 %}file{% else %}files{% endif %}</span>
                                         </div>
                                         <div class="stats-code-right">
@@ -286,7 +286,7 @@
                                         </div>
                                     </div>
                                     <div class="stats-code-meter">
-                                        <span class="stats-code-meter-fill" style="width: {{ pct }}%; background-color: {{ item.color }};"></span>
+                                        <span class="stats-code-meter-fill" style="--seg-w: {{ pct }}%; --seg-color: {{ item.color }};"></span>
                                     </div>
                                 </div>
                                 {% endfor %}
@@ -340,7 +340,7 @@
                                     {% when "WAV" %}{% assign mcolor = "#c6538c" %}
                                     {% else %}{% assign mcolor = "#9a63ff" %}
                                 {% endcase %}
-                        <span class="stats-media-seg" data-media-ext="{{ m.label }}" data-count="{{ m.count }}" data-pct="{{ mpct }}" data-color="{{ mcolor }}" style="width: {{ mpct }}%; background-color: {{ mcolor }};"></span>
+                        <span class="stats-media-seg" data-media-ext="{{ m.label }}" data-count="{{ m.count }}" data-pct="{{ mpct }}" data-color="{{ mcolor }}" style="--seg-w: {{ mpct }}%; --seg-color: {{ mcolor }};"></span>
                             {% endif %}
                         {% endfor %}
                     </div>
@@ -375,7 +375,7 @@
                                                 {% else %}{% assign mcolor = "#9a63ff" %}
                                             {% endcase %}
                                         <div class="stats-media-pill {% if m.count == 0 %}is-zero{% endif %}" data-media-ext="{{ m.label }}" data-count="{{ m.count }}" data-pct="{{ mpct }}" data-color="{{ mcolor }}" style="--pill-color: {{ mcolor }};">
-                                            <span class="stats-media-ext"><i class="stats-media-dot" style="background-color: {{ mcolor }};"></i>{{ m.label }}</span>
+                                            <span class="stats-media-ext"><i class="stats-media-dot" style="--dot-color: {{ mcolor }};"></i>{{ m.label }}</span>
                                             <span class="stats-media-num">{{ m.count }}</span>
                                         </div>
                                         {% endfor %}
@@ -392,7 +392,7 @@
                                                 {% else %}{% assign mcolor = "#ff9f43" %}
                                             {% endcase %}
                                         <div class="stats-media-pill {% if m.count == 0 %}is-zero{% endif %}" data-media-ext="{{ m.label }}" data-count="{{ m.count }}" data-pct="{{ mpct }}" data-color="{{ mcolor }}" style="--pill-color: {{ mcolor }};">
-                                            <span class="stats-media-ext"><i class="stats-media-dot" style="background-color: {{ mcolor }};"></i>{{ m.label }}</span>
+                                            <span class="stats-media-ext"><i class="stats-media-dot" style="--dot-color: {{ mcolor }};"></i>{{ m.label }}</span>
                                             <span class="stats-media-num">{{ m.count }}</span>
                                         </div>
                                         {% endfor %}
@@ -409,7 +409,7 @@
                                                 {% else %}{% assign mcolor = "#56d4dd" %}
                                             {% endcase %}
                                         <div class="stats-media-pill {% if m.count == 0 %}is-zero{% endif %}" data-media-ext="{{ m.label }}" data-count="{{ m.count }}" data-pct="{{ mpct }}" data-color="{{ mcolor }}" style="--pill-color: {{ mcolor }};">
-                                            <span class="stats-media-ext"><i class="stats-media-dot" style="background-color: {{ mcolor }};"></i>{{ m.label }}</span>
+                                            <span class="stats-media-ext"><i class="stats-media-dot" style="--dot-color: {{ mcolor }};"></i>{{ m.label }}</span>
                                             <span class="stats-media-num">{{ m.count }}</span>
                                         </div>
                                         {% endfor %}
@@ -556,8 +556,8 @@
                         </div>
                     </div>
                 </div>
-                <script type="application/json" id="stats-commits-json">{{ contrib.commits_by_date | jsonify }}</script>
-                <script type="application/json" id="stats-activity-weeks-json">{"max":{{ max_wk }},"noun":{{ contrib_noun | jsonify }},"weeks":[{% for wk in contrib.weeks %}{"i":{{ wk.index }},"t":{{ wk.total }},"s":{{ wk.start | jsonify }},"m":{{ wk.month | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>
+                <script type="application/json" id="stats-commits-json">{{ contrib.commits_by_date | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }}</script>
+                <script type="application/json" id="stats-activity-weeks-json">{"max":{{ max_wk }},"noun":{{ contrib_noun | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"weeks":[{% for wk in contrib.weeks %}{"i":{{ wk.index }},"t":{{ wk.total }},"s":{{ wk.start | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }},"m":{{ wk.month | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }}}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>
             </div>
         </div>
         {% endif %}
@@ -584,9 +584,9 @@
                                             <span class="stats-contrib-swatch" aria-hidden="true"></span>
                                             <span class="stats-contributor-rank">#{{ forloop.index }}</span>
                                             {% if person.github and person.github != "" %}
-                                            <a class="stats-contributor-name" href="https://github.com/{{ person.github }}" target="_blank" rel="noopener">@{{ person.name }} ↗</a>
+                                            <a class="stats-contributor-name" href="https://github.com/{{ person.github | escape }}" target="_blank" rel="noopener">@{{ person.name | escape }} ↗</a>
                                             {% else %}
-                                            <span class="stats-contributor-name">{{ person.name }}</span>
+                                            <span class="stats-contributor-name">{{ person.name | escape }}</span>
                                             {% endif %}
                                         </div>
                                         <div class="stats-contributor-share">
@@ -596,10 +596,10 @@
                                     <div class="stats-contributor-diff">
                                         <span class="stats-diff-add">+{{ person.additions }}</span>
                                         <span class="stats-diff-del">-{{ person.deletions }}</span>
-                                        <span class="stats-contrib-span">{{ person.first_date }} → {{ person.last_date }}</span>
+                                        <span class="stats-contrib-span">{{ person.first_date | escape }} → {{ person.last_date | escape }}</span>
                                     </div>
                                     <div class="stats-contributor-meter">
-                                        <span class="stats-contributor-meter-fill" style="width: {{ person.pct }}%;"></span>
+                                        <span class="stats-contributor-meter-fill" style="--fill-w: {{ person.pct }}%;"></span>
                                     </div>
                                 </div>
                                 {% endfor %}
@@ -607,7 +607,7 @@
                         </div>
                     </div>
                 </div>
-                <script type="application/json" id="stats-contributors-json">{{ contributors | jsonify }}</script>
+                <script type="application/json" id="stats-contributors-json">{{ contributors | jsonify | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }}</script>
             </div>
         </div>
         {% endif %}
@@ -636,8 +636,8 @@
                         <span>{{ st.misc.size_without_git }} source · {{ st.misc.size_with_git }} with .git</span>
                     </div>
                     <div class="stats-footprint-bar">
-                        <span class="stats-footprint-src" style="width: {{ src_pct }}%;" title="Source files: {{ st.misc.size_without_git }} ({{ src_pct }}%)"></span>
-                        <span class="stats-footprint-git" style="width: {{ git_pct }}%;" title=".git history: {{ git_pct }}%"></span>
+                        <span class="stats-footprint-src" style="--fill-w: {{ src_pct }}%;" title="Source files: {{ st.misc.size_without_git }} ({{ src_pct }}%)"></span>
+                        <span class="stats-footprint-git" style="--fill-w: {{ git_pct }}%;" title=".git history: {{ git_pct }}%"></span>
                     </div>
                     <div class="stats-footprint-legend">
                         <span><i class="stats-dot stats-dot--src"></i> workspace ({{ src_pct }}% · {{ st.misc.size_without_git }})</span>
@@ -653,22 +653,22 @@
                             <div class="stats-misc-matrix">
                                 <div class="stats-misc-cell">
                                     <span class="stats-misc-label">most edited file</span>
-                                    <code class="stats-misc-val">{{ st.misc.most_edited_file }}</code>
+                                    <code class="stats-misc-val">{{ st.misc.most_edited_file | escape }}</code>
                                     <span class="stats-misc-sub">{{ st.misc.most_edited_count }} edits in git log</span>
                                 </div>
                                 <div class="stats-misc-cell">
                                     <span class="stats-misc-label">largest asset</span>
-                                    <code class="stats-misc-val">{{ st.misc.largest_file }}</code>
+                                    <code class="stats-misc-val">{{ st.misc.largest_file | escape }}</code>
                                     <span class="stats-misc-sub">{{ st.misc.largest_file_size }}</span>
                                 </div>
                                 <div class="stats-misc-cell">
                                     <span class="stats-misc-label">largest non-media file</span>
-                                    <code class="stats-misc-val">{{ st.misc.largest_non_media_file }}</code>
+                                    <code class="stats-misc-val">{{ st.misc.largest_non_media_file | escape }}</code>
                                     <span class="stats-misc-sub">{{ st.misc.largest_non_media_file_size }}</span>
                                 </div>
                                 <div class="stats-misc-cell">
                                     <span class="stats-misc-label">smallest file</span>
-                                    <code class="stats-misc-val">{{ st.misc.smallest_file }}</code>
+                                    <code class="stats-misc-val">{{ st.misc.smallest_file | escape }}</code>
                                     <span class="stats-misc-sub">{{ st.misc.smallest_file_size }}</span>
                                 </div>
                             </div>
@@ -700,11 +700,11 @@
                     {% if dash_mode == "repo" and st.git.first_date and st.git.first_date != "" %}
                     <div><span class="stats-neo-k">span</span>: {{ st.git.first_date }} -&gt; {{ st.git.latest_date }}</div>
                     {% endif %}
-                    <div><span class="stats-neo-k">top-file</span>: {{ st.misc.most_edited_file }} ({{ st.misc.most_edited_count }} edits)</div>
+                    <div><span class="stats-neo-k">top-file</span>: {{ st.misc.most_edited_file | escape }} ({{ st.misc.most_edited_count }} edits)</div>
                     <div><span class="stats-neo-k">disk</span>: {{ st.misc.size_without_git }} src / {{ st.misc.size_with_git }} total</div>
                     <div class="stats-neo-swatches">
                         {% for item in st.code %}
-                        <span class="stats-neo-swatch" style="background-color: {{ item.color }};" title="{{ item.label }}: {{ item.lines }} loc"></span>
+                        <span class="stats-neo-swatch" style="--dot-color: {{ item.color }};" title="{{ item.label }}: {{ item.lines }} loc"></span>
                         {% endfor %}
                     </div>
                 </div>

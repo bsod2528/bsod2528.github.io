@@ -1,5 +1,12 @@
 (function () {
+    let activeStatsCleanup = null;
+
     function initStats(signal) {
+    if (typeof activeStatsCleanup === "function") {
+        activeStatsCleanup();
+        activeStatsCleanup = null;
+    }
+    const activeSignal = signal || window.bsodCurrentSignal;
     const page = document.getElementById("stats-page");
     const hasMusicStats = !!document.getElementById("stats-music-bar");
     if (!page && !hasMusicStats) return;
@@ -15,8 +22,6 @@
     const neoLines = neoCard ? Array.from(neoCard.querySelectorAll(".stats-neo-lines > div")) : [];
     const rootEl = document.documentElement;
     const sysinfoCmd = (page && page.dataset.sysinfoCmd) || "./stats.sh --summary";
-    const reduceMotion =
-        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let activeTyping = null;
     let revealTimer = null;
     let neoTimers = [];
@@ -31,7 +36,7 @@
     if (termToggle) {
         termToggle.addEventListener("click", () => {
             tempUnfoldedForSysinfo = false;
-        });
+        }, activeSignal ? { signal: activeSignal } : undefined);
     }
 
     function resetNeofetch() {
@@ -185,7 +190,7 @@
     let lastTouchTime = 0;
     document.addEventListener("touchstart", () => {
         lastTouchTime = Date.now();
-    }, signal ? { passive: true, signal } : { passive: true });
+    }, activeSignal ? { passive: true, signal: activeSignal } : { passive: true });
 
     function hideTooltip() {
         if (!tooltip) return;
@@ -912,7 +917,11 @@
 
     renderContributorsXY();
 
+    const countRafIds = new Set();
+    let statsDisposed = false;
+
     const statsThemeObs = new MutationObserver(() => {
+        if (statsDisposed) return;
         renderActivityXY();
         renderContributorsXY();
     });
@@ -920,12 +929,19 @@
         attributes: true,
         attributeFilter: ["data-theme"]
     });
-    if (signal) {
-        signal.addEventListener("abort", () => {
-            statsThemeObs.disconnect();
-            stopTyping();
-            resetNeofetch();
-        });
+
+    function cleanupStats() {
+        if (statsDisposed) return;
+        statsDisposed = true;
+        statsThemeObs.disconnect();
+        clearSysinfoCommand();
+        countRafIds.forEach((id) => cancelAnimationFrame(id));
+        countRafIds.clear();
+    }
+    activeStatsCleanup = cleanupStats;
+
+    if (activeSignal) {
+        activeSignal.addEventListener("abort", cleanupStats, { once: true });
     }
 
     function dismissAllTooltips(target) {
@@ -943,8 +959,8 @@
         });
     }
 
-    document.addEventListener("pointerdown", (e) => dismissAllTooltips(e.target), signal ? { signal } : undefined);
-    window.addEventListener("scroll", () => hideTooltip(), signal ? { passive: true, signal } : { passive: true });
+    document.addEventListener("pointerdown", (e) => dismissAllTooltips(e.target), activeSignal ? { signal: activeSignal } : undefined);
+    window.addEventListener("scroll", () => hideTooltip(), activeSignal ? { passive: true, signal: activeSignal } : { passive: true });
 
     document.querySelectorAll(".stats-fold-toggle").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -959,25 +975,26 @@
         });
     });
 
-    if (!reduceMotion) {
-        document.querySelectorAll(".stats-count").forEach((el) => {
-            const target = parseInt(el.dataset.count || el.textContent, 10);
-            if (!Number.isFinite(target) || target <= 0) return;
-            const duration = 520;
-            const start = performance.now();
-            function tick(now) {
-                const t = Math.min(1, (now - start) / duration);
-                const eased = 1 - Math.pow(1 - t, 3);
-                el.textContent = String(Math.round(target * eased));
-                if (t < 1) {
-                    requestAnimationFrame(tick);
-                } else {
-                    el.textContent = String(target);
-                }
+    document.querySelectorAll(".stats-count").forEach((el) => {
+        const target = parseInt(el.dataset.count || el.textContent, 10);
+        if (!Number.isFinite(target) || target <= 0) return;
+        const duration = 520;
+        const start = performance.now();
+        function tick(now) {
+            if (statsDisposed) return;
+            const t = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = String(Math.round(target * eased));
+            if (t < 1) {
+                const id = requestAnimationFrame(tick);
+                countRafIds.add(id);
+            } else {
+                el.textContent = String(target);
             }
-            requestAnimationFrame(tick);
-        });
-    }
+        }
+        const initialId = requestAnimationFrame(tick);
+        countRafIds.add(initialId);
+    });
 
     const readerCard = document.getElementById("stats-reader-card");
     if (readerCard) {
@@ -1013,7 +1030,7 @@
             });
         });
 
-        fetch("https://api.bsod2528.site/posts", { mode: "cors", signal })
+        fetch("https://api.bsod2528.site/posts", activeSignal ? { mode: "cors", signal: activeSignal } : { mode: "cors" })
             .then((res) => (res.ok ? res.json() : null))
             .then((data) => {
                 const map = data && data.posts;
@@ -1069,5 +1086,11 @@
 
     window.bsodHooks = window.bsodHooks || {};
     window.bsodHooks.stats = initStats;
-    initStats();
+    window.bsodHooks.statsCleanup = () => {
+        if (typeof activeStatsCleanup === "function") {
+            activeStatsCleanup();
+            activeStatsCleanup = null;
+        }
+    };
+    initStats(window.bsodCurrentSignal);
 })();

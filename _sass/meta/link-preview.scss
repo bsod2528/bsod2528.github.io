@@ -1,0 +1,141 @@
+.lp-card {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9400;
+    width: 304px;
+    max-width: calc(100vw - 24px);
+    padding: 0;
+    font-family: "Noto Sans Mono", monospace;
+    background-color: var(--bg);
+    border: 1px solid color-mix(in srgb, var(--lp-accent, var(--link)) 58%, var(--card-border));
+    box-shadow: 0 16px 38px var(--shadow-color);
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.975);
+    transform-origin: var(--lp-origin, top center);
+    pointer-events: none;
+    transition:
+        opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &.is-open {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        pointer-events: auto;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.lp-graph-wrap {
+    position: relative;
+    height: 186px;
+    width: 100%;
+    background-color: var(--bg);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+}
+
+.lp-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+
+    &.is-dragging {
+        cursor: grabbing;
+    }
+
+    &.is-hovering {
+        cursor: pointer;
+    }
+}
+
+.lp-cover-link {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 122px;
+    border-top: 1px solid color-mix(in srgb, var(--card-border) 55%, transparent);
+    background-color: var(--bg);
+    overflow: hidden;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &:hover .lp-cover.is-active,
+    &:focus-visible .lp-cover.is-active {
+        transform: scale(1.03);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--toc-link);
+        outline-offset: -2px;
+    }
+}
+
+.lp-cover {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+    opacity: 0;
+    transform: scale(1.035) translateZ(0);
+    pointer-events: none;
+    transition:
+        opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &.is-prev {
+        opacity: 1;
+        z-index: 1;
+        transform: scale(1) translateZ(0);
+    }
+
+    &.is-active {
+        opacity: 1;
+        z-index: 2;
+        transform: scale(1) translateZ(0);
+    }
+
+    &[data-focus-lock="1"] {
+        object-fit: cover;
+        object-position: 50% 50%;
+    }
+}
+
+[data-theme="light"] {
+    .lp-card {
+        border-color: color-mix(in srgb, var(--lp-accent, var(--link)) 52%, var(--card-border));
+        box-shadow: 0 14px 34px rgba(34, 18, 60, 0.16);
+    }
+
+    .lp-cover-link {
+        border-top-color: color-mix(in srgb, var(--card-border) 70%, transparent);
+    }
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 640px) {
+    .lp-card {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lp-card {
+        transition: opacity 0.1s linear;
+        transform: none;
+    }
+
+    .lp-cover {
+        transition: opacity 0.12s linear;
+        transform: none;
+    }
+}

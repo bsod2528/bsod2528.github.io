@@ -121,13 +121,15 @@
             return Promise.resolve(state.blobMap.get(src));
         }
         if (!state.blobPending.has(src)) {
-            const p = fetch(src)
+            const p = fetch(src, { credentials: "include" })
                 .then((res) => {
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    return res.arrayBuffer();
+                    const mime = (res.headers.get("Content-Type") || "").split(";")[0].trim()
+                        || (/\.wav(?:$|\?)/i.test(src) ? "audio/wav" : "audio/mpeg");
+                    return res.arrayBuffer().then((buf) => ({ buf, mime }));
                 })
-                .then((buf) => {
-                    const objUrl = URL.createObjectURL(new Blob([buf], { type: "audio/mpeg" }));
+                .then(({ buf, mime }) => {
+                    const objUrl = URL.createObjectURL(new Blob([buf], { type: mime }));
                     state.blobMap.set(src, objUrl);
                     return objUrl;
                 })

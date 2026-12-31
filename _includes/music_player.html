@@ -1,12 +1,30 @@
-<div class="music-player" data-music-player{% if include.page_url %} data-page-url="{{ include.page_url }}"{% endif %}{% if include.spotify %} data-spotify="{{ include.spotify }}"{% endif %}{% if include.youtube %} data-youtube="{{ include.youtube }}"{% endif %}{% if include.apple %} data-apple="{{ include.apple }}"{% endif %}{% if include.tidal %} data-tidal="{{ include.tidal }}"{% endif %}>
-    <audio preload="metadata" src="{{ include.src }}"></audio>
+{%- assign mp_src = include.src | default: "" | strip -%}
+{%- assign mp_first = mp_src | slice: 0, 1 -%}
+{%- assign mp_protected = false -%}
+{%- if include.protected == true or include.protected == "true" -%}
+    {%- assign mp_protected = true -%}
+{%- elsif mp_src != "" and mp_first != "/" -%}
+    {%- unless mp_src contains "://" -%}
+        {%- assign mp_protected = true -%}
+    {%- endunless -%}
+{%- endif -%}
+{%- assign mp_key = mp_src -%}
+{%- if mp_protected and mp_first == "/" -%}
+    {%- assign mp_len = mp_src | size | minus: 1 -%}
+    {%- assign mp_key = mp_src | slice: 1, mp_len -%}
+{%- endif -%}
+{%- assign mp_media_base = include.media_base | default: "https://api.bsod2528.site/media" -%}
+{%- assign mp_unlock_url = include.unlock_url | default: "https://api.bsod2528.site/media/unlock" -%}
+{%- assign mp_site_key = include.site_key | default: site.turnstile_site_key | default: "" -%}
+<div class="music-player{% if mp_protected %} is-locked{% endif %}" data-music-player{% if mp_protected %} data-protected-src="{{ mp_key | escape }}" data-media-base="{{ mp_media_base | escape }}" data-unlock-url="{{ mp_unlock_url | escape }}" data-turnstile-key="{{ mp_site_key | escape }}"{% endif %}{% if include.page_url %} data-page-url="{{ include.page_url }}"{% endif %}{% if include.spotify %} data-spotify="{{ include.spotify }}"{% endif %}{% if include.youtube %} data-youtube="{{ include.youtube }}"{% endif %}{% if include.apple %} data-apple="{{ include.apple }}"{% endif %}{% if include.tidal %} data-tidal="{{ include.tidal }}"{% endif %}>
+    <audio preload="metadata"{% unless mp_protected %} src="{{ mp_src }}"{% endunless %} controlsList="nodownload"></audio>
     <div class="music-player-top">
         <button type="button" class="music-player-btn" aria-label="Play {{ include.title | default: 'audio snippet' }}" aria-pressed="false"><span class="music-player-icon" aria-hidden="true"></span></button>
         <div class="music-player-meta">
             <span class="music-player-title">{{ include.title | default: "audio snippet" }}</span>
             {% if include.subtitle %}<span class="music-player-sub">{{ include.subtitle }}</span>{% endif %}
         </div>
-        <span class="music-player-time">0:00 / --:--</span>
+        <span class="music-player-time">{% if mp_protected %}locked{% else %}0:00 / --:--{% endif %}</span>
         <button type="button" class="music-player-fold-btn" aria-expanded="false" aria-label="Show volume rocker" title="Volume rocker">[+]</button>
     </div>
     <div class="music-player-controls">

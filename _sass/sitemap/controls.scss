@@ -1,0 +1,229 @@
+.mmap-wrap {
+    --sm-music: #f783ac;
+    --sm-feeds: #56d4dd;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 14px 0 22px;
+}
+
+.mmap-ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+    background-color: var(--box-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--link) 30%, transparent);
+}
+
+.mmap-ctrl-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    font-size: 0.8em;
+}
+
+.mmap-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+}
+
+.mmap-chip {
+    padding: 2px 7px;
+    font-weight: 800;
+    font-size: 0.88em;
+    letter-spacing: 0.05em;
+    color: var(--heading);
+    background-color: color-mix(in srgb, var(--link) 22%, transparent);
+    border: 1px solid color-mix(in srgb, var(--link) 55%, var(--card-border));
+}
+
+.mmap-total {
+    color: var(--heading-sub);
+
+    strong {
+        color: var(--heading);
+    }
+}
+
+.mmap-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.mmap-action-btn {
+    font-family: "Noto Sans Mono", monospace;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--heading-sub);
+    font-size: 0.94em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.14s ease;
+
+    &:hover,
+    &:focus-visible {
+        color: var(--nav-link);
+        outline: none;
+    }
+}
+
+.mmap-action-link {
+    color: var(--toc-link);
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+        color: var(--link-hover);
+        text-decoration: underline;
+    }
+}
+
+.mmap-alloc-bar {
+    display: flex;
+    gap: 3px;
+    height: 22px;
+    padding: 2px;
+    background-color: color-mix(in srgb, var(--bg) 65%, transparent);
+    border: 1px solid var(--card-border);
+
+    &:hover .mmap-alloc-seg {
+        opacity: 0.38;
+    }
+}
+
+.mmap-alloc-seg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-basis: 0;
+    flex-grow: var(--seg-grow, 1);
+    min-width: 24px;
+    text-decoration: none;
+    background-color: color-mix(in srgb, var(--seg-color, var(--link)) 26%, transparent);
+    border-bottom: 3px solid var(--seg-color, var(--link));
+    color: var(--heading);
+    font-size: 0.64em;
+    font-weight: 800;
+    transition:
+        background-color 0.14s ease,
+        transform 0.14s ease,
+        opacity 0.16s ease;
+
+    span {
+        pointer-events: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+        opacity: 1 !important;
+        background-color: color-mix(in srgb, var(--seg-color, var(--link)) 45%, transparent);
+        transform: translateY(-1px);
+        outline: none;
+    }
+}
+
+.mmap-tooltip {
+    position: fixed;
+    z-index: 9600;
+    pointer-events: none;
+    transform: translate(-50%, -100%);
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 0;
+    font-family: "Noto Sans Mono", monospace;
+    font-size: 0.78em;
+    font-weight: 700;
+    color: var(--heading);
+    background-color: var(--box-bg);
+    border: 1px solid var(--card-border);
+    border-left: 3px solid var(--tip-color, var(--link));
+    box-shadow: 0 6px 18px var(--shadow-color);
+    white-space: nowrap;
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 100%;
+        transform: translateX(-50%);
+        border: 5px solid transparent;
+        border-top-color: var(--tip-color, var(--link));
+    }
+
+    &.is-visible {
+        display: inline-flex;
+    }
+}
+
+.mmap-tooltip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.mmap-tooltip-addr {
+    color: var(--heading-sub);
+}
+
+.mmap-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--card-border);
+    background-color: color-mix(in srgb, var(--card-bg) 50%, transparent);
+    font-size: 0.82em;
+}
+
+.mmap-filter-prompt {
+    flex: 0 0 auto;
+    color: var(--nav-link);
+    font-weight: 800;
+    user-select: none;
+}
+
+.mmap-filter-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--heading);
+    font-family: "Noto Sans Mono", monospace;
+    font-size: 0.96em;
+    outline: none;
+
+    &::placeholder {
+        color: var(--heading-sub);
+        opacity: 0.72;
+    }
+
+    &::-webkit-search-cancel-button {
+        display: none;
+    }
+}
+
+.mmap-filter-count {
+    flex: 0 0 auto;
+    font-size: 0.82em;
+    color: var(--heading-sub);
+}
+
+.mmap-bento {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+

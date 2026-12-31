@@ -1,5 +1,10 @@
 // core styles
-@use "base.scss";
+@use "core/fonts.scss";
+@use "core/tokens.scss";
+@use "core/shell.scss";
+@use "core/nav.scss";
+@use "core/prose.scss";
+@use "meta/corner-dock.scss";
 
 // alerts
 @use "alerts/info.scss";
@@ -13,31 +18,54 @@
 @use "meta/diff.scss";
 @use "meta/box-1.scss";
 @use "meta/embed.scss";
+@use "meta/latest-gallery.scss";
+@use "meta/media-gate.scss";
+@use "meta/gallery-lightbox.scss";
+@use "meta/video-controls.scss";
 @use "meta/purple.scss";
 @use "meta/credits.scss";
-@use "meta/venture.scss";
+@use "venture/cards.scss";
+@use "venture/calendar.scss";
 @use "meta/paginate.scss";
 @use "meta/codeblocks.scss";
 @use "meta/tech-stack.scss";
 @use "meta/sidenav.scss";
 @use "meta/toc.scss";
 @use "meta/graph.scss";
-@use "meta/stats.scss";
-@use "meta/music.scss";
+@use "stats/dashboard.scss";
+@use "stats/writing.scss";
+@use "stats/git.scss";
+@use "stats/activity.scss";
+@use "stats/music-stats.scss";
+@use "stats/responsive.scss";
+@use "stats/reads.scss";
+@use "music/hero.scss";
+@use "music/platforms.scss";
+@use "music/player.scss";
+@use "music/track.scss";
 @use "meta/dump.scss";
 @use "meta/not-found.scss";
 @use "meta/stopcode.scss";
 @use "meta/dock-player.scss";
 @use "meta/contact.scss";
-@use "meta/links.scss";
+@use "links/profile.scss";
+@use "links/link-stats.scss";
 @use "meta/spotlight.scss";
-@use "meta/sitemap.scss";
+@use "meta/link-preview.scss";
+@use "sitemap/controls.scss";
+@use "sitemap/timeline.scss";
+@use "sitemap/sectors.scss";
+@use "media/vault-controls.scss";
+@use "media/vault-grid.scss";
+@use "media/vault-doodles.scss";
 
 // discord bot docs styles
 @use "bot/command.scss";
 
 // blog related
-@use "blog/archive.scss";
+@use "blog/archive-toolbar.scss";
+@use "blog/archive-scroll.scss";
+@use "blog/archive-timeline.scss";
 @use "blog/card.scss";
 @use "blog/post.scss";
 @use "blog/tags.scss";

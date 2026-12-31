@@ -1,0 +1,67 @@
+{%- assign mvc_title = include.title | default: "" -%}
+{%- assign mvc_excerpt = include.excerpt | default: "" -%}
+{%- assign mvc_badge = include.badge | default: "" -%}
+{%- assign mvc_date = include.date | default: "" -%}
+{%- assign mvc_href = include.href | default: "#" -%}
+{%- assign mvc_src = include.src | default: "" -%}
+{%- assign mvc_sd_src = include.sd_src | default: "" -%}
+{%- assign mvc_subtitle = include.subtitle | default: "" -%}
+{%- assign mvc_alt = include.alt | default: mvc_title -%}
+{%- assign mvc_cats = include.cats | default: "" -%}
+{%- assign mvc_search = include.search | default: "" -%}
+{%- assign mvc_cls = include.card_class | default: "" -%}
+<article class="mv-card{% if mvc_cls != "" %} {{ mvc_cls }}{% endif %}{% if include.is_video %} mv-card--video{% endif %}{% if include.is_audio %} mv-card--audio{% endif %}{% if include.is_protected %} mv-card--protected is-locked{% endif %}" data-mv-index="{{ include.index }}" data-mv-cats="{{ mvc_cats }}" data-mv-search="{{ mvc_search }}" data-title="{{ mvc_title | escape }}" data-excerpt="{{ mvc_excerpt | escape }}" data-badge="{{ mvc_badge | escape }}" data-date="{{ mvc_date | escape }}" data-href="{{ mvc_href }}"{% if mvc_subtitle != "" %} data-subtitle="{{ mvc_subtitle | escape }}"{% endif %}{% if include.spotify %} data-spotify="{{ include.spotify | escape }}"{% endif %}{% if include.youtube %} data-youtube="{{ include.youtube | escape }}"{% endif %}{% if include.apple %} data-apple="{{ include.apple | escape }}"{% endif %}{% if include.tidal %} data-tidal="{{ include.tidal | escape }}"{% endif %}{% if include.is_protected %} data-mv-protected="true" data-mv-locked="true"{% endif %}>
+    <div class="mv-media-box">
+        {%- if include.is_audio -%}
+            <div class="mv-audio-player">
+                {%- if include.is_protected -%}
+                <audio class="mv-audio mv-stage-media" data-protected-src="{{ mvc_src | escape }}" preload="none" controlsList="nodownload"></audio>
+                {%- else -%}
+                <audio class="mv-audio mv-stage-media" src="{{ mvc_src }}" preload="metadata" controlsList="nodownload"></audio>
+                {%- endif -%}
+                <div class="mv-audio-top">
+                    <span class="mv-audio-badge">{{ mvc_badge }}</span>
+                    <button type="button" class="mv-stage mv-audio-fs" aria-label="Open {{ mvc_title | escape }} fullscreen" title="Fullscreen player">&#x2922;</button>
+                </div>
+                <div class="mv-audio-bar" data-mv-audio-bar>
+                    <button type="button" class="mv-audio-play" aria-label="Play {{ mvc_title | escape }}" aria-pressed="false">
+                        <span class="mv-audio-icon" aria-hidden="true"></span>
+                    </button>
+                    <div class="mv-audio-seek" role="slider" tabindex="0" aria-label="Seek {{ mvc_title | escape }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div class="mv-audio-seek-fill"></div>
+                    </div>
+                    <span class="mv-audio-time">{% if include.is_protected %}locked{% else %}0:00{% endif %}</span>
+                </div>
+            </div>
+        {%- else -%}
+        <button type="button" class="mv-stage" aria-label="Open {{ mvc_title | escape }} fullscreen">
+            {%- if include.is_protected -%}
+                {%- if include.is_video -%}
+                <video class="mv-video lg-video mv-stage-media" data-protected-src="{{ mvc_src | escape }}"{% if mvc_sd_src != "" %} data-protected-src-1080p="{{ mvc_sd_src | escape }}"{% endif %} muted playsinline preload="none" controlsList="nodownload"></video>
+                {%- else -%}
+                <img class="mv-backdrop" data-protected-src="{{ mvc_src | escape }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="mv-img mv-stage-media" data-protected-src="{{ mvc_src | escape }}" alt="{{ mvc_alt | escape }}" loading="lazy" decoding="async">
+                {%- endif -%}
+                <span class="mv-lock-overlay" aria-hidden="true">
+                    <span class="mv-lock-cmd">&gt;_ r2 vault locked</span>
+                    <span class="mv-lock-sub">verify above to stream</span>
+                </span>
+            {%- else -%}
+                {%- if include.is_video -%}
+                <video class="mv-video lg-video mv-stage-media" src="{{ mvc_src }}#t=0.1" muted loop playsinline preload="metadata" aria-label="{{ mvc_alt | escape }}"></video>
+                {%- else -%}
+                <img class="mv-backdrop" src="{{ mvc_src }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="mv-img mv-stage-media" src="{{ mvc_src }}" alt="{{ mvc_alt | escape }}" loading="lazy" decoding="async">
+                {%- endif -%}
+            {%- endif -%}
+        </button>
+        {%- endif -%}
+    </div>
+    <div class="mv-card-foot">
+        <div class="mv-card-row">
+            <a class="mv-title-link mv-title" href="{{ mvc_href }}">{{ mvc_title }} <span class="mv-arrow" aria-hidden="true">&nearr;</span></a>
+            {%- if mvc_date != "" -%}<span class="mv-date">{{ mvc_date }}</span>{%- endif -%}
+        </div>
+        {%- if mvc_excerpt != "" -%}<p class="mv-excerpt">{{ mvc_excerpt }}</p>{%- endif -%}
+    </div>
+</article>

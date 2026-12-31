@@ -8,9 +8,17 @@ sidenav: true
 
 # CORDIC Accelerator
 
-{% include callout.html type="date-added" text="27-02-2026" %}
+{%
+    include callout.html
+    type="date-added"
+    text="27-02-2026"
+%}
 
-{% include repo_bar.html repo="https://github.com/ApoorvaGithubAmargol/Cordic_Peripheral_SBC" stats="/pages/ventures/cordic/stats.html" %}
+{%
+    include repo_bar.html
+    repo="https://github.com/ApoorvaGithubAmargol/Cordic_Peripheral_SBC"
+    stats="/pages/ventures/cordic/stats.html"
+%}
 
 So there was this competition announced back in August of 2025, and a friend of mine got joined forces to create this.
 

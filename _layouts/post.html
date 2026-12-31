@@ -1,17 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-page-music="{{ page.music | default: '' }}" data-page-url="{{ page.url }}">
+<html lang="en" {% include html_attrs.html %}>
     {% include head.html %}
     <body>
         <div class="post-progress" id="post-progress" aria-hidden="true"></div>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
         <div class="container">
             {% include sparkles.html %}
             <div class="child-container">
-                <div class="sidenav">
-                    {% if page.sidenav %}
-                        {% include sidenav.html collection=page.collection %}
-                    {% endif %}
-                </div>
+                <div class="sidenav">{%- if page.sidenav -%}{% include sidenav.html collection=page.collection %}{%- endif -%}</div>
                 <div class="content">
                     {% include site_nav.html %}
 
@@ -42,7 +37,7 @@
 
                                     {% if page.media %}
                                     <div class="post-media-wrapper">
-                                        <img class="post-media" src="{{ page.media }}" alt="{{ page.title }}">
+                                        <img class="post-media" src="{{ page.media }}" alt="{{ page.title }}" decoding="async">
                                     </div>
                                     {% endif %}
 
@@ -97,11 +92,7 @@
 
                     {% include footer.html %}
                 </div>
-                <div class="toc">
-                    {% if page.toc %}
-                        {% include toc.html html=content class="table-of-contents" %}
-                    {% endif %}
-                </div>
+                <div class="toc">{%- if page.toc -%}{% include toc.html html=content class="table-of-contents" %}{%- endif -%}</div>
             </div>
         </div>
         {% include layout_scripts.html post=true %}

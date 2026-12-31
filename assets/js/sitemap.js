@@ -1,5 +1,6 @@
 (function () {
     function initSitemap(signal) {
+        const activeSignal = signal || window.bsodCurrentSignal;
         const root = document.getElementById("sitemap-page");
         if (!root) return;
 
@@ -16,7 +17,7 @@
         const tipAddr = tooltip ? tooltip.querySelector(".mmap-tooltip-addr") : null;
         const tipText = tooltip ? tooltip.querySelector(".mmap-tooltip-text") : null;
         const allocSegments = Array.from(root.querySelectorAll(".mmap-alloc-seg[data-seg-type]"));
-        const evtOpt = signal ? { signal } : undefined;
+        const evtOpt = activeSignal ? { signal: activeSignal } : undefined;
 
         function hideSegTip() {
             if (!tooltip) return;
@@ -65,10 +66,10 @@
             seg.addEventListener("blur", hideSegTip, evtOpt);
         });
 
-        window.addEventListener("scroll", hideSegTip, signal ? { capture: true, passive: true, signal } : { capture: true, passive: true });
+        window.addEventListener("scroll", hideSegTip, activeSignal ? { capture: true, passive: true, signal: activeSignal } : { capture: true, passive: true });
         window.addEventListener("blur", hideSegTip, evtOpt);
-        if (signal) {
-            signal.addEventListener("abort", hideSegTip);
+        if (activeSignal) {
+            activeSignal.addEventListener("abort", hideSegTip, { once: true });
         }
 
         function setCardOpen(card, open) {
@@ -164,5 +165,5 @@
 
     window.bsodHooks = window.bsodHooks || {};
     window.bsodHooks.sitemap = initSitemap;
-    initSitemap();
+    initSitemap(window.bsodCurrentSignal);
 })();
