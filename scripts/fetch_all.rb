@@ -30,11 +30,14 @@ def run_media_cover
   script = File.join(ROOT, "scripts/generate_media_cover.py")
   py = %w[python3 python].find { |cmd| system(cmd, "--version", out: File::NULL, err: File::NULL) }
   unless py
-    raise "scripts/generate_media_cover.py requires Python 3 (python3 or python) on PATH"
+    warn "Skipping media cover generation: Python 3 not found. Using the checked-in cover images."
+    return
   end
+
   unless ensure_pillow(py)
-    raise "scripts/generate_media_cover.py requires Pillow; install it with: " \
-          "#{py} -m pip install --require-hashes -r scripts/requirements-media-cover.txt"
+    warn "Skipping media cover generation: Pillow is not installed. Using the checked-in cover images. " \
+         "To regenerate locally, run: #{py} -m pip install --require-hashes -r scripts/requirements-media-cover.txt"
+    return
   end
 
   t0 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
